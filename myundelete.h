@@ -1,6 +1,6 @@
-// --- cMenuRecordingUndeleteItem ----------------------------------------------
+// --- myMenuRecordingUndeleteItem ----------------------------------------------
 
-class cMenuRecordingUndeleteItem : public cOsdItem {
+class myMenuRecordingUndeleteItem : public cOsdItem {
 private:
 #if VDRVERSNUM >= 20301
   cRecording *recording;
@@ -14,11 +14,11 @@ private:
   int totalEntries, newEntries;
 public:
 #if VDRVERSNUM >= 20301
-  cMenuRecordingUndeleteItem(cRecording *Recording, int Level);
+  myMenuRecordingUndeleteItem(cRecording *Recording, int Level);
 #else
-  cMenuRecordingUndeleteItem(cRecording *Recording, int Level);
+  myMenuRecordingUndeleteItem(cRecording *Recording, int Level);
 #endif
-  ~cMenuRecordingUndeleteItem();
+  ~myMenuRecordingUndeleteItem();
   void IncrementCounter(bool New);
   const char *FileName(void) { return filename; }
   const char *Name(void) { return name; }
@@ -31,9 +31,9 @@ public:
 #endif
 };
 
-// --- cMenuRecordingsUndelete --------------------------------------------
+// --- myMenuRecordingsUndelete --------------------------------------------
 
-class cMenuRecordingsUndelete : public cOsdMenu {
+class myMenuRecordingsUndelete : public cOsdMenu {
 private:
   char *base;
   int level;
@@ -57,8 +57,8 @@ private:
 protected:
   cString DirectoryName(void);
 public:
-  cMenuRecordingsUndelete(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
-  ~cMenuRecordingsUndelete(void);
+  myMenuRecordingsUndelete(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
+  ~myMenuRecordingsUndelete(void);
   virtual eOSState ProcessKey(eKeys Key);
 };
 

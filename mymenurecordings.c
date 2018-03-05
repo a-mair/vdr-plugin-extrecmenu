@@ -24,65 +24,29 @@
 
 using namespace std;
 
-// --- myMenuRecording --------------------------------------------------------
-// this class is mostly a copy of VDR's cMenuRecording class, I only adjusted
-// the Display()-method
-// ----------------------------------------------------------------------------
-
-class myMenuRecording : public cOsdMenu {
-private:
-  const cRecording *recording;
-  cString originalFileName;
-#if VDRVERSNUM >= 20301
-  cStateKey recordingsStateKey;
-#else
-  int recordingsState;
-#endif
-  bool withButtons;
-  bool RefreshRecording(void);
-  eOSState Play();
-  eOSState Rewind();
-public:
-  myMenuRecording(const cRecording *Recording, bool WithButtons = false);
-  virtual void Display(void);
-  virtual eOSState ProcessKey(eKeys Key);
-#ifdef USE_GRAPHTFT
-  virtual const char* MenuKind(){return "MenuExtRecording";}
-#endif
-};
-
-myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons)
+myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, bool DeletedRecording)
 :cOsdMenu(trVDR("Recording info"))
 {
-  if (mysetup.SetRecordingCat){
-    SetMenuCategory(mcRecordingInfo);
-  }
+  SetMenuCategory(mcRecordingInfo);
   recording = Recording;
   originalFileName = recording->FileName();
   withButtons = WithButtons;
+  deletedRecording = DeletedRecording;
   if(withButtons)
     SetHelp(tr("Button$Play"), tr("Button$Rewind"), NULL, tr("Button$Back"));
 }
 
 bool myMenuRecording::RefreshRecording(void)
 {
-#if VDRVERSNUM >= 20301
-  if (const cRecordings *Recordings = cRecordings::GetRecordingsRead(recordingsStateKey)) {
-#else
-  if (cRecordings.StateChanged(recordingsState)) {
-#endif
+  if (const cRecordings *Recordings = deletedRecording ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) {
      if ((recording = Recordings->GetByName(originalFileName)) != NULL)
         Display();
      else {
-#if VDRVERSNUM >= 20301
         recordingsStateKey.Remove();
-#endif
         Skins.Message(mtWarning, tr("Recording vanished!"));
         return false;
         }
-#if VDRVERSNUM >= 20301
      recordingsStateKey.Remove();
-#endif
      }
   return true;
 }
@@ -123,12 +87,8 @@ void myMenuRecording::Display(void)
     else
        text << tr("Name") << ": " << recname << "\n";
 
-#if VDRVERSNUM >= 20301
     LOCK_CHANNELS_READ
     const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
-#else
-    cChannel *channel = Channels.GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
-#endif
     if (channel)
        text << tr("Channel") << ": " << *ChannelString(channel,0) << "\n";
 
@@ -177,10 +137,11 @@ eOSState myMenuRecording::ProcessKey(eKeys Key)
   if (state == osUnknown) {
     switch (Key) {
       case kRed:    if (withButtons)
-                       Key=kOk;
+                       Key=kOk; // will play the recording, even if recording commands are defined
       case kGreen:  if (!withButtons)
                        break;
                     cRemote::Put(Key, true);
+                    // continue with osBack to close the info menu and process the key
       case kBlue:
       case kOk:     return osBack;
       default: break;
@@ -190,11 +151,7 @@ eOSState myMenuRecording::ProcessKey(eKeys Key)
 }
 
 // --- myMenuRecordingItem ---------------------------------------------------
-#if VDRVERSNUM >= 20301
 myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
-#else
-myMenuRecordingItem::myMenuRecordingItem(cRecording *Recording, int Level)
-#endif
 {
   recording = Recording;
   level = Level;
@@ -206,12 +163,14 @@ myMenuRecordingItem::myMenuRecordingItem(cRecording *Recording, int Level)
   filename = Recording->FileName();
   int savedlevel = level;
   // get the level of this recording
+  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
   level = 0;
   const char *s = Recording->Name();
   while (*++s) {
      if (*s == '~')
         level++;
      }
+  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
   // create the title of this item
   if (Level < level) { // directory entry
      s = Recording->Name();
@@ -513,10 +472,6 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   deletedRec = false;
   buttonRed = NULL;
 
-#if VDRVERSNUM < 20301
-  Recordings.StateChanged(recordingsstate);
-#endif
-
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
 
   if (wasdvd && !cControl::Control()) {
@@ -595,12 +550,8 @@ int myMenuRecordings::FreeMB()
               struct statvfs fsstat;
               if (!statvfs(path.c_str(), &fsstat)) {
                  freediskspace = int((double)fsstat.f_bavail / (double)(1024.0 * 1024.0 / fsstat.f_bsize));
-#if VDRVERSNUM >= 20301
                  LOCK_DELETEDRECORDINGS_READ
                  for (const cRecording *rec = DeletedRecordings->First(); rec; rec = DeletedRecordings->Next(rec)) {
-#else
-                 for (cRecording *rec = DeletedRecordings.First(); rec; rec = DeletedRecordings.Next(rec)) {
-#endif
                     if (!stat(rec->FileName(), &statdir)) {
                        if (statdir.st_dev == fsid) {
                           int ds = DirSizeMB(rec->FileName());
@@ -655,12 +606,8 @@ void myMenuRecordings::Title()
 
 //  if(mysetup.SetRecordingCat == 0){
     int freemb = FreeMB();
-#if VDRVERSNUM >= 20301
     LOCK_RECORDINGS_READ
     double MBperMinute = Recordings->MBperMinute();
-#else
-    double MBperMinute = Recordings.MBperMinute();
-#endif
     int minutes = int(double(freemb) / (MBperMinute > 0 ? MBperMinute : MB_PER_MINUTE));
 
     buffer << " ("
@@ -710,11 +657,11 @@ void myMenuRecordings::SetHelpKeys(void)
       }
       if (newhelpkeys != helpkeys || deletedrec != deletedRec) {
          if (newhelpkeys == 1)
-	    buttonRed = deletedRec ? tr("Button$Undelete") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
+	    buttonRed = deletedRec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
          else if (newhelpkeys > 1 && newhelpkeys < 6)
-            buttonRed = deletedRec ? tr("Button$Undelete") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
+            buttonRed = deletedRec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
          else
-            buttonRed = deletedRec ? tr("Button$Undelete") : tr("Button$Open");
+            buttonRed = deletedRec ? tr("Button$UNDELETE") : tr("Button$Open");
 
          switch (newhelpkeys) {
            case 0: SetHelp(NULL); break;
@@ -801,20 +748,17 @@ void myMenuRecordings::Set(bool Refresh)
      }
 }
 
+/*
 // returns the corresponding recording to an item
 cRecording *myMenuRecordings::GetRecording(myMenuRecordingItem *Item)
 {
-#if VDRVERSNUM >= 20301
   LOCK_RECORDINGS_READ
   cRecording *recording = (cRecording *)Recordings->GetByName(Item->FileName());
-#else
-  cRecording *recording = Recordings.GetByName(Item->FileName());
-#endif
   if (!recording)
      Skins.Message(mtError, trVDR("Error while accessing recording!"));
   return recording;
 }
-
+*/
 void myMenuRecordings::SetPath(const char *Path)
 {
   path = Path;
@@ -864,7 +808,7 @@ eOSState myMenuRecordings::Play(void)
   myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri) {
 #ifdef USE_PINPLUGIN
-    if (cStatus::MsgReplayProtected(GetRecording(ri), ri->Name(), base, ri->IsDirectory()) == true)
+    if (cStatus::MsgReplayProtected(ri->Recording(), ri->Name(), base, ri->IsDirectory()) == true)
       return osContinue;
 #endif
     if (ri->IsDirectory())
@@ -1022,20 +966,11 @@ eOSState myMenuRecordings::Delete(void)
         if (cRecordControl *rc = cRecordControls::GetRecordControl(ri->Recording()->FileName())) {
            if (Interface->Confirm(trVDR("Timer still recording - really delete?"))) {
               if (cTimer *Timer = rc->Timer()) {
-#if VDRVERSNUM >= 20301
                  LOCK_TIMERS_WRITE;
                  Timer->Skip();
                  cRecordControls::Process(Timers, time(NULL));
-#else
-                 Timer->Skip();
-                 cRecordControls::Process(time(NULL));
-#endif
                  if (Timer->IsSingleEvent()) {
-#if VDRVERSNUM >= 20301
                     Timers->Del(Timer);
-#else
-                    Timers.Del(Timer);
-#endif
                     isyslog("deleting timer %s", *Timer->ToDescr());
                     }
                  }
@@ -1062,34 +997,21 @@ eOSState myMenuRecordings::Delete(void)
         cRecording *Recording = Recordings->GetByName(FileName);
         if (!Recording || Recording->Delete()) {
            myReplayControl::ClearLastReplayed(FileName);
-#if VDRVERSNUM >= 20301
            Recordings->DelByName(FileName);
-#else
-           Recordings.DelByName(FileName);
-#endif
            cOsdMenu::Del(Current());
            SetHelpKeys();
            ForceFreeMbUpdate();
-#if VDRVERSNUM >= 20301
            Recordings->SetModified();
            recordingsStateKey.Remove();
-#endif
-	   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
            Display();
-           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
            if (!Count()) {
-              dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
               return osBack;
-	   }
-           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+              }
            return osUser2;
            }
         else
            Skins.Message(mtError, trVDR("Error while deleting recording!"));
-#if VDRVERSNUM >= 20301
         recordingsStateKey.Remove();
-#endif
-        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
         }
      }
   SetHelpKeys();
@@ -1206,7 +1128,7 @@ eOSState myMenuRecordings::Red(void)
      return osContinue;
   myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
   if (deletedRec)
-     return AddSubMenu(new cMenuRecordingsUndelete());
+     return AddSubMenu(new myMenuRecordingsUndelete());
   else
      (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
   return osContinue;
@@ -1229,15 +1151,11 @@ eOSState myMenuRecordings::Yellow(void)
         else
            path = ri->Name();
         if (Interface->Confirm(tr("Cancel moving?"))) {
-#if VDRVERSNUM >= 20301
            LOCK_RECORDINGS_READ
-           for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
-#else
-           for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
-#endif
+           for (const cRecording *recording = Recordings->First(); recording; recording = Recordings->Next(recording))
            {
-               if (!strncmp(path.c_str(), rec->Name(), path.length()))
-                  MoveCutterThread->CancelMove(rec->FileName());
+               if (!strncmp(path.c_str(), recording->Name(), path.length()))
+                  MoveCutterThread->CancelMove(recording->FileName());
                }
            Set(true);
            }
@@ -1247,21 +1165,20 @@ eOSState myMenuRecordings::Yellow(void)
         }
      }
   else {
-     cRecording *rec = GetRecording(ri);
-     if (rec) {
+     if (const cRecording *recording = ri->Recording()) {
 #ifdef USE_PINPLUGIN
-        if (cStatus::MsgReplayProtected(rec, item->Name(), base, item->IsDirectory()) == true)
+        if (cStatus::MsgReplayProtected(recording, item->Name(), base, item->IsDirectory()) == true)
            break;
 #endif
-        if (MoveCutterThread->IsCutting(rec->FileName())) {
+        if (MoveCutterThread->IsCutting(recording->FileName())) {
            if (Interface->Confirm(trVDR("Cancel editing?"))) {
-              MoveCutterThread->CancelCut(rec->FileName());
+              MoveCutterThread->CancelCut(recording->FileName());
               Set(true);
               }
            }
-        else if (MoveCutterThread->IsMoving(rec->FileName())) {
+        else if (MoveCutterThread->IsMoving(recording->FileName())) {
            if (Interface->Confirm(tr("Cancel moving?"))) {
-              MoveCutterThread->CancelMove(rec->FileName());
+              MoveCutterThread->CancelMove(recording->FileName());
               Set(true);
               }
            }
@@ -1374,11 +1291,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         Recordings->TouchUpdate();
         }
      Set(true);
-#if VDRVERSNUM >= 20301
     if (Key != kNone)
-#else
-    if ((!HasSubMenu() && Key != kNone) || stateChanged)
-#endif
       SetHelpKeys();
   }
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);

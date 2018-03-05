@@ -1,3 +1,23 @@
+// --- myMenuRecording --------------------------------------------------------
+class myMenuRecording : public cOsdMenu {
+private:
+  const cRecording *recording;
+  cString originalFileName;
+  cStateKey recordingsStateKey;
+  bool withButtons;
+  bool deletedRecording;
+  bool RefreshRecording(void);
+//  eOSState Play();
+//  eOSState Rewind();
+public:
+  myMenuRecording(const cRecording *Recording, bool WithButtons = false, bool DeletedRecording = false);
+  virtual void Display(void);
+  virtual eOSState ProcessKey(eKeys Key);
+#ifdef USE_GRAPHTFT
+  virtual const char* MenuKind(){return "MenuExtRecording";}
+#endif
+};
+
 // --- myMenuRecordingItem ---------------------------------------------------
 class myMenuRecordingItem : public cOsdItem {
 private:
@@ -47,14 +67,10 @@ class myMenuRecordings : public cOsdMenu
   static dev_t fsid;
   static time_t lastDiskSpaceCheck;
   static int lastFreeMB;
-#if VDRVERSNUM >= 20301
   cStateKey recordingsStateKey;
   const cRecordingFilter *filter;
   static cString path;
   static cString fileName;
-#else
-  int recordingsstate;
-#endif
   char *base;
   int level;
   int helpkeys;
