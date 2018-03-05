@@ -1048,11 +1048,11 @@ eOSState myMenuRecordings::Delete(void)
 #endif
            cOsdMenu::Del(Current());
            SetHelpKeys();
-           ForceFreeMbUpdate();
 #if VDRVERSNUM >= 20301
            Recordings->SetModified();
            recordingsStateKey.Remove();
 #endif
+           ForceFreeMbUpdate();
            Display();
            if (!Count())
               return osBack;
@@ -1065,6 +1065,7 @@ eOSState myMenuRecordings::Delete(void)
 #endif
         }
      }
+  SetHelpKeys();
   return osContinue;
 }
 
@@ -1072,17 +1073,12 @@ eOSState myMenuRecordings::Delete(void)
 eOSState myMenuRecordings::Rename(void)
 {
   if (HasSubMenu() || Count() == 0)
-    return osContinue;
-
-  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if (ri) {
-    if (ri->IsDirectory())
-      return AddSubMenu(new myMenuRenameRecording(NULL, base, ri->Name()));
-    else {
-      if (ri->Recording()) {
-        return AddSubMenu(new myMenuRenameRecording(ri->Recording(), NULL, NULL));
-        }
-      }
+     return osContinue;
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
+     if (ri->IsDirectory())
+        return AddSubMenu(new myMenuPathEdit(cString(ri->Recording()->Name(), strchrn(ri->Recording()->Name(), FOLDERDELIMCHAR, ri->Level() + 1)), false));
+     else if (ri->Recording())
+        return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 1));
   }
   return osContinue;
 }
@@ -1091,14 +1087,11 @@ eOSState myMenuRecordings::Rename(void)
 eOSState myMenuRecordings::Details(void)
 {
   if (HasSubMenu() || Count() == 0)
-    return osContinue;
-  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if(ri && !ri->IsDirectory()) {
-    if (ri->Recording()) {
-      cRecording *recording = GetRecording(ri);
-      return AddSubMenu(new myMenuRecordingDetails(recording));
-      }
-    }
+     return osContinue;
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
+     if (ri->Recording())
+        return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 0));
+     }
   return osContinue;
 }
 

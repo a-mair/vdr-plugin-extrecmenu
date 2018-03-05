@@ -90,26 +90,9 @@ class myMenuRecordings : public cOsdMenu
   void ForceFreeMbUpdate() {lastDiskSpaceCheck = 0;};
 };
 
-// --- myMenuRenameRecording --------------------------------------------------
-class myMenuRenameRecording:public cOsdMenu
-{
- private:
-  bool isdir;
-  char *dirbase,*dirname;
-  char name[MaxFileName];
-  char path[MaxFileName];
-  const cRecording *recording;
-  myMenuRecordings *menurecordings;
- public:
-  myMenuRenameRecording(const cRecording *Recording, const char *DirBase, const char *DirName);
-  ~myMenuRenameRecording();
-  virtual eOSState ProcessKey(eKeys Key);
-};
-
 // --- myMenuMoveRecording ----------------------------------------------------
-class myMenuMoveRecording:public cOsdMenu
-{
- private:
+class myMenuMoveRecording : public cOsdMenu {
+private:
   int level;
   char *base;
   char *dirbase, *dirname;
@@ -119,22 +102,61 @@ class myMenuMoveRecording:public cOsdMenu
   eOSState Open();
   eOSState MoveRec();
   eOSState Create();
- public:
-  myMenuMoveRecording(const cRecording *Recording, const char *DirBase, const char *DirName, const char *Base=NULL, int Level=0);
+public:
+  myMenuMoveRecording(const cRecording *Recording, const char *DirBase, const char *DirName, const char *Base = NULL, int Level = 0);
   ~myMenuMoveRecording();
   virtual eOSState ProcessKey(eKeys Key);
   static bool clearall;
 };
 
-// --- myMenuRecordingDetails -------------------------------------------------
-class myMenuRecordingDetails:public cOsdMenu
-{
- private:
-  int priority,lifetime;
-  cRecording *recording;
-  myMenuRecordings *menurecordings;
- public:
-  myMenuRecordingDetails(cRecording *Recording);
+// --- myMenuPathEdit ---------------------------------------------------------
+
+class myMenuPathEdit : public cOsdMenu {
+private:
+  cString path;
+  char folder[PATH_MAX];
+  char name[NAME_MAX];
+  cMenuEditStrItem *folderItem;
+  bool whatTodoPath;
+  int pathIsInUse;
+  eOSState SetFolder(void);
+  eOSState Folder(void);
+  eOSState ApplyChanges(void);
+public:
+  myMenuPathEdit(const char *Path, bool WhatTodoPath);
   virtual eOSState ProcessKey(eKeys Key);
-  static bool ModifyInfo(cRecording *Recording, const char *Info);
-};
+  };
+
+// --- myMenuRecordingEdit ----------------------------------------------------
+
+class myMenuRecordingEdit : public cOsdMenu {
+private:
+  const cRecording *recording;
+  cString originalFileName;
+  cStateKey recordingsStateKey;
+  int whatTodoRec;
+  char folder[PATH_MAX];
+  char name[NAME_MAX];
+  int priority;
+  int lifetime;
+  cMenuEditStrItem *folderItem;
+  cMenuEditStrItem *nameItem;
+  const char *buttonFolder;
+  const char *buttonAction;
+  const char *buttonDeleteMarks;
+  const char *actionCancel;
+  const char *doCut;
+  int recordingIsInUse;
+  void Set(void);
+  void SetHelpKeys(void);
+  bool RefreshRecording(void);
+  eOSState SetFolder(void);
+  eOSState Folder(void);
+  eOSState Action(void);
+  eOSState RemoveName(void);
+  eOSState DeleteMarks(void);
+  eOSState ApplyChanges(void);
+public:
+  myMenuRecordingEdit(const cRecording *Recording, int WhatTodoRec);
+  virtual eOSState ProcessKey(eKeys Key);
+  };
