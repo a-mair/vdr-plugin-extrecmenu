@@ -504,7 +504,6 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
 
   SetCols(2, c[0], c[1], c[2], c[3]);
 
-  edit = false;
   base = Base ? strdup(Base) : NULL;
   level = Level;
   filter = Filter;
@@ -820,16 +819,16 @@ cString myMenuRecordings::DirectoryName(void)
 bool myMenuRecordings::Open(bool OpenSubMenus)
 {
   myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if(ri && ri->IsDirectory() && (!*path || strcountchr(path, FOLDERDELIMCHAR) > 0)) {
-    const char *t = ri->Name();
-    cString buffer;
-    if (base) {
-      buffer = cString::sprintf("%s%c%s", base, FOLDERDELIMCHAR, t);
-      t = buffer;
-    }
-    AddSubMenu(new myMenuRecordings(t, level+1, OpenSubMenus, filter));
-    return true;
-  }
+  if (ri && ri->IsDirectory() && (!*path || strcountchr(path, FOLDERDELIMCHAR) > 0)) {
+     const char *t = ri->Name();
+     cString buffer;
+     if (base) {
+        buffer = cString::sprintf("%s%c%s", base, FOLDERDELIMCHAR, t);
+        t = buffer;
+        }
+     AddSubMenu(new myMenuRecordings(t, level + 1, OpenSubMenus, filter));
+     return true;
+     }
   return false;
 }
 
@@ -1081,6 +1080,7 @@ eOSState myMenuRecordings::Rename(void)
         return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 1));
   }
   return osContinue;
+//  return osUser1;
 }
 
 // edit details of a recording
@@ -1214,10 +1214,11 @@ eOSState myMenuRecordings::Yellow(void)
         if (Interface->Confirm(tr("Cancel moving?"))) {
 #if VDRVERSNUM >= 20301
            LOCK_RECORDINGS_READ
-           for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec)) {
+           for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
 #else
-           for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec)) {
+           for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
 #endif
+           {
                if (!strncmp(path.c_str(), rec->Name(), path.length()))
                   MoveCutterThread->CancelMove(rec->FileName());
                }
@@ -1225,8 +1226,8 @@ eOSState myMenuRecordings::Yellow(void)
            }
         }
      else {
-        edit = true;
         SetHelp(tr("Button$Rename"), tr("Button$Move"));
+        return state = osUser3;
         }
      }
   else {
@@ -1249,8 +1250,8 @@ eOSState myMenuRecordings::Yellow(void)
               }
            }
         else {
-           edit = true;
            SetHelp(tr("Button$Rename"), tr("Button$Move"), tr("Button$Delete"), !ri->IsDVD() && !ri->IsHDD() ? tr("Details") : NULL);
+           return state = osUser3;
            }
         }
      }
@@ -1260,45 +1261,52 @@ eOSState myMenuRecordings::Yellow(void)
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
-  eOSState state = cOsdMenu::ProcessKey(Key);
+  eOSState mystate = cOsdMenu::ProcessKey(Key);
 
-  if (edit) {
-    myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-    if(Key==kRed || Key==kGreen || Key==kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key==kBlue) || Key==kBack) {
-      edit = false;
-      helpkeys = -1;
-      }
-    switch(Key) {
-      case kRed: return Rename();
-      case kGreen: return MoveRec();
-      case kYellow: return Delete();
-      case kBlue: if (ri && !ri->IsDVD() && !ri->IsHDD())
-                    return Details();
-                  else
-                    break;
-      case kBack: SetHelpKeys();
-      default: break;
-      }
-    state = osContinue;
-    }
-  else if (state == osUnknown) {
-      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
+  if (!(state == osUser3))
+     state = mystate;
 
-      switch(Key) {
-        case kPlayPause:
-        case kPlay:
-        case kOk:     return Play();
-        case kRed:    return (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
-        case kGreen:  return Rewind();
-        case kYellow: return Yellow();
-        case kInfo:
-        case kBlue:   return Info();
-        case k1...k9: return Commands(Key);
-        case k0:      return Sort();
+  if (!(state == osUnknown))
+     dsyslog ("state = %i", state);
+
+  if (state == osUnknown) {
+     myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
+
+     switch(Key) {
+       case kPlayPause:
+       case kPlay:
+       case kOk:     return Play();
+       case kRed:    return (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
+       case kGreen:  return Rewind();
+       case kYellow: return Yellow();
+       case kInfo:
+       case kBlue:   return Info();
+       case k1...k9: return Commands(Key);
+       case k0:      return Sort();
 //        case k0:      return ChangeSorting();
-        default: break;
+       default: break;
+       }
+     }
+  else if (state == osUser3) {
+     // edit menu
+     myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
+
+     if (Key == kRed || Key == kGreen || Key == kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key == kBlue) || Key == kBack) {
+        state = mystate;
+        helpkeys = -1;
         }
-      }
+     switch(Key) {
+       case kRed: return Rename();
+       case kGreen: return MoveRec();
+       case kYellow: return Delete();
+       case kBlue: if (ri && !ri->IsDVD() && !ri->IsHDD())
+                     return Details();
+                   else
+                     break;
+       case kBack: SetHelpKeys();
+       default: break;
+       }
+     }
   else if (state == osUser1) {
      // a recording or path was renamed, so let's refresh the menu
      CloseSubMenu(false);
@@ -1306,8 +1314,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         return state; // closes all recording menus except for the top one
      Set(); // this is the top level menu, so we refresh it...
      Open(true); // ...and open any necessary submenus to show the new name
-     if (!HasSubMenu())
+     if (!HasSubMenu()) {
+        LOCK_RECORDINGS_READ;
         Display();
+        }
      path = NULL;
      fileName = NULL;
      }

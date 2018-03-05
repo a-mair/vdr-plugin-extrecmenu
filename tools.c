@@ -523,7 +523,7 @@ void WorkerThread::Cut(string From, string To)
            lastmark = true;
         }
      if (mysetup.LimitBandwidth)
-        usleep(10);
+        usleep(100);
      }
   if (!Running() || cancelcut || error) {
      if (error)

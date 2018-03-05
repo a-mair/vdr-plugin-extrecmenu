@@ -41,7 +41,6 @@ public:
 class myMenuRecordings : public cOsdMenu
 {
  private:
-  bool edit;
   static bool wasdvd;
   static bool washdd;
   static bool golastreplayed;
@@ -75,6 +74,7 @@ class myMenuRecordings : public cOsdMenu
   eOSState Commands(eKeys Key=kNone);
   eOSState ChangeSorting(void);
   eOSState Yellow(void);
+  eOSState state;
   int FreeMB();
  protected:
   cString DirectoryName(void);
