@@ -12,6 +12,7 @@
 myMenuCommands::myMenuCommands(const char *Title, cList<cNestedItem> *Commands, const char *Parameters)
 : cOsdMenu(Title)
 {
+  SetMenuCategory(mcRecording);
   SetHasHotkeys();
   commands = Commands;
   result = NULL;

@@ -1047,24 +1047,27 @@ eOSState myMenuRecordings::Delete(void)
 #endif
            cOsdMenu::Del(Current());
            SetHelpKeys();
+           ForceFreeMbUpdate();
 #if VDRVERSNUM >= 20301
            Recordings->SetModified();
            recordingsStateKey.Remove();
 #endif
-           ForceFreeMbUpdate();
            Display();
            if (!Count())
               return osBack;
-           return osUser2;
+           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+           return state = osUser2;
            }
         else
            Skins.Message(mtError, trVDR("Error while deleting recording!"));
 #if VDRVERSNUM >= 20301
         recordingsStateKey.Remove();
 #endif
+        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
         }
      }
   SetHelpKeys();
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return osContinue;
 }
 
@@ -1080,7 +1083,7 @@ eOSState myMenuRecordings::Rename(void)
         return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 1));
   }
   return osContinue;
-//  return osUser1;
+//  return state = osUser1;
 }
 
 // edit details of a recording
@@ -1263,11 +1266,11 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   bool HadSubMenu = HasSubMenu();
   eOSState mystate = cOsdMenu::ProcessKey(Key);
 
-  if (!(state == osUser3))
+  if (!(state == osUser3 || state == osUser2))
      state = mystate;
 
   if (!(state == osUnknown))
-     dsyslog ("state = %i", state);
+     dsyslog ("[ExtRecMenu] %s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
 
   if (state == osUnknown) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
@@ -1308,6 +1311,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
        }
      }
   else if (state == osUser1) {
+     dsyslog ("[ExtRecMenu] %s %s %d state = osUser1\n", __FILE__, __func__,  __LINE__);
      // a recording or path was renamed, so let's refresh the menu
      CloseSubMenu(false);
      if (base)
@@ -1320,18 +1324,23 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         }
      path = NULL;
      fileName = NULL;
+     dsyslog ("[ExtRecMenu] %s %s %d state = osUser1\n", __FILE__, __func__,  __LINE__);
      }
   else if (state == osUser2) {
+     dsyslog ("[ExtRecMenu] %s %s %d state = osUser2\n", __FILE__, __func__,  __LINE__);
      // a recording in a sub folder was deleted, so update the current item
      cOsdMenu *m = HasSubMenu() ? SubMenu() : this;
      if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
         if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
            ri->SetRecording(riSub->Recording());
         }
+     Set();
+     state = mystate;
      }
   if (!HasSubMenu()) {
      if (HadSubMenu) {
         if (Key == kYellow) {
+           dsyslog ("[ExtRecMenu] %s %s %d kYellow\n", __FILE__, __func__,  __LINE__);
            // the last recording in a subdirectory was deleted, so let's go back up
            cOsdMenu::Del(Current());
            if (!Count())
