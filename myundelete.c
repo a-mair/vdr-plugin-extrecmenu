@@ -153,60 +153,51 @@ void myMenuRecordingsUndelete::SetHelpKeys(void)
 void myMenuRecordingsUndelete::Set(bool Refresh)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-  const char *CurrentRecording = *fileName;
-  myMenuRecordingUndeleteItem *LastItem = NULL;
-#if VDRVERSNUM >= 20301
-  if (cRecordings::GetDeletedRecordingsRead(recordingsStateKey))
+  if (cRecordings::GetDeletedRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
-  cRecordings *pDeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
-  if (!pDeletedRecordings) {
-     return;
-     }
-  cRecordings& DeletedRecordings = *pDeletedRecordings;
-#else
-  cThreadLock RecordingsLock(&DeletedRecordings);
-#endif
-  Clear();
-  DeletedRecordings.Sort();
-  for (cRecording *recording = DeletedRecordings.First(); recording; recording = DeletedRecordings.Next(recording)) { 
-     if ((!filter || filter->Filter(recording)) && (!base || (strstr(recording->Name(), base) == recording->Name() && recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
-        myMenuRecordingUndeleteItem *Item = new myMenuRecordingUndeleteItem(recording, level);
-        myMenuRecordingUndeleteItem *LastDir = NULL;
-        if (Item->IsDirectory()) {
-           // Sorting may ignore non-alphanumeric characters, so we need to explicitly handle directories in case they only differ in such characters:
-           for (myMenuRecordingUndeleteItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingUndeleteItem *>(p->Prev())) {
-              if (p->Name() && strcmp(p->Name(), Item->Name()) == 0) {
-                 LastDir = p;
-                 break;
+     const char *CurrentRecording = *fileName;
+     cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
+     myMenuRecordingUndeleteItem *LastItem = NULL;
+     Clear();
+     DeletedRecordings->Sort();
+     for (cRecording *recording = DeletedRecordings->First(); recording; recording = DeletedRecordings->Next(recording)) { 
+        if ((!filter || filter->Filter(recording)) && (!base || (strstr(recording->Name(), base) == recording->Name() && recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
+           myMenuRecordingUndeleteItem *Item = new myMenuRecordingUndeleteItem(recording, level);
+           myMenuRecordingUndeleteItem *LastDir = NULL;
+           if (Item->IsDirectory()) {
+              // Sorting may ignore non-alphanumeric characters, so we need to explicitly handle directories in case they only differ in such characters:
+              for (myMenuRecordingUndeleteItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingUndeleteItem *>(p->Prev())) {
+                 if (p->Name() && strcmp(p->Name(), Item->Name()) == 0) {
+                    LastDir = p;
+                    break;
+                    }
                  }
               }
-           }
-        if (*Item->Text() && !LastDir) {
-           Add(Item); 
-           LastItem = Item;
-           if (Item->IsDirectory())
-              LastDir = Item;
-           }
-        else
-           delete Item;
-        if (LastItem || LastDir) {
-           if (*path) {
-              if (strcmp(path, recording->Folder()) == 0)
+           if (*Item->Text() && !LastDir) {
+              Add(Item); 
+              LastItem = Item;
+              if (Item->IsDirectory())
+                 LastDir = Item;
+              }
+           else
+              delete Item;
+           if (LastItem || LastDir) {
+              if (*path) {
+                 if (strcmp(path, recording->Folder()) == 0)
+                    SetCurrent(LastDir ? LastDir : LastItem);
+                 }
+              else if (CurrentRecording && strcmp(CurrentRecording, recording->FileName()) == 0)
                  SetCurrent(LastDir ? LastDir : LastItem);
               }
-           else if (CurrentRecording && strcmp(CurrentRecording, recording->FileName()) == 0)
-              SetCurrent(LastDir ? LastDir : LastItem);
+           if (LastDir)
+              LastItem->IncrementCounter(recording->IsNew());
            }
-        if (LastDir)
-           LastItem->IncrementCounter(recording->IsNew());
         }
-     }
-#if VDRVERSNUM >= 20301
      recordingsStateKey.Remove(false);
-#endif
      if (Refresh)
         Display();
      dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+     }
 }
 
 cString myMenuRecordingsUndelete::DirectoryName(void)
