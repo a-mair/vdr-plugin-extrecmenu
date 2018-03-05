@@ -17,35 +17,32 @@ using namespace std;
 extern bool VfatFileSytem;
 
 #define CONFIGFILE "/extrecmenu.sort.conf"
-#define BUFFERSIZE 20972 // (2*1024*1024)/100
+#define BUFFERSIZE 20972 // (2 * 1024 * 1024) / 100
 
 SortList *mySortList;
 WorkerThread *MoveCutterThread;
 
-string myStrEscape(string S,const char *Chars)
+string myStrEscape(string S, const char *Chars)
 {
-  int i=0;
-  while(Chars[i]!=0)
-  {
-    string::size_type j=0;
-    while((j=S.find(Chars[i],j))!=string::npos)
-    {
-      S.insert(j,1,'\\');
-      j+=2;
-     }
+  int i = 0;
+  while (Chars[i] != 0) {
+     string::size_type j = 0;
+     while ((j = S.find(Chars[i], j)) != string::npos) {
+        S.insert(j, 1, '\\');
+        j += 2;
+        }
      i++;
-  }
+     }
   return S;
 }
 
-string myStrReplace(string S,char C1,const char* C2)
+string myStrReplace(string S, char C1, const char* C2)
 {
-  string::size_type i=0;
-  while((i=S.find(C1,i))!=string::npos)
-  {
-    S.replace(i,1,C2);
-    i++;
-  }
+  string::size_type i = 0;
+  while ((i = S.find(C1, i)) != string::npos) {
+     S.replace(i, 1, C2);
+     i++;
+     }
   return S;
 }
 
@@ -53,39 +50,36 @@ string myStrReplace(string S,char C1,const char* C2)
 void SortList::ReadConfigFile()
 {
   string configfile(cPlugin::ConfigDirectory());
-  configfile+=CONFIGFILE;
+  configfile += CONFIGFILE;
 
   ifstream in(configfile.c_str());
-  if(in)
-  {
-    string buf;
-    while(!in.eof())
-    {
-      getline(in,buf);
-      if(buf.length()>0)
-        Add(new SortListItem(buf));
-    }
-  }
+  if (in) {
+     string buf;
+     while(!in.eof()) {
+        getline(in, buf);
+        if (buf.length() > 0)
+           Add(new SortListItem(buf));
+        }
+     }
 }
 
 void SortList::WriteConfigFile()
 {
   string configfile(cPlugin::ConfigDirectory());
-  configfile+=CONFIGFILE;
+  configfile += CONFIGFILE;
 
   ofstream outfile(configfile.c_str());
 
-  for(SortListItem *item=First();item;item=Next(item))
-    outfile << item->Path() << endl;
+  for (SortListItem *item = First(); item; item = Next(item))
+     outfile << item->Path() << endl;
 }
 
 bool SortList::Find(string Path)
 {
-  for(SortListItem *item=First();item;item=Next(item))
-  {
-   if(item->Path()==Path)
-     return true;
-  }
+  for (SortListItem *item = First(); item; item = Next(item)) {
+     if (item->Path() == Path)
+        return true;
+     }
   return false;
 }
 
@@ -93,113 +87,107 @@ bool SortList::Find(string Path)
 // creates the necassery directories and renames the given old name to the new name
 bool MoveRename(const char *OldName, const char *NewName, const cRecording *Recording, bool Move)
 {
-  char *buf=NULL;
+  char *buf = NULL;
+  cStateKey StateKey;
+  bool Modified = false;
 
-  if(!strcmp(OldName,NewName))
-    return true;
-
-  if(Recording)
-  {
-    isyslog("[extrecmenu] moving %s to %s",OldName,NewName);
-
-    if(!MakeDirs(NewName,true))
-    {
-      Skins.Message(mtError,tr("Creating directories failed!"));
-      return false;
-    }
-
-    if(rename(OldName,NewName)==-1)
-    {
-      remove(NewName); // remove created directory
-      Skins.Message(mtError,tr("Rename/Move failed!"));
-      esyslog("[extrecmenu] MoveRename() - rename() - %s",strerror(errno));
-      return false;
-    }
-
+  if (!strcmp(OldName, NewName))
+     return true;
+  if (Recording) {
+     cRecordings *Recordings = cRecordings::GetRecordingsWrite(StateKey);
+     isyslog("[extrecmenu] moving %s to %s", OldName, NewName);
+     if (!MakeDirs(NewName, true)) {
+        Skins.Message(mtError,tr("Creating directories failed!"));
+        StateKey.Remove(Modified);
+        return false;
+        }
+     if (rename(OldName, NewName) == -1) {
+        remove(NewName); // remove created directory
+        Modified = true;
+        Skins.Message(mtError, tr("Rename/Move failed!"));
+        esyslog("[extrecmenu] MoveRename() - rename() - %s", strerror(errno));
+        StateKey.Remove(Modified);
+	return false;
+        }
+     Modified = true;
 #if VDRVERSNUM >= 20301
-    LOCK_RECORDINGS_WRITE
-    Recordings->DelByName(OldName);
-    Recordings->AddByName(NewName);
+     isyslog("[extrecmenu] MoveRename %s", NewName);
+     Recordings->DelByName(OldName);
+     Recordings->AddByName(NewName);
+     StateKey.Remove(Modified);
 #else
-    cThreadLock RecordingsLock(&Recordings);
-    Recordings.DelByName(OldName);
-    Recordings.AddByName(NewName);
+     cThreadLock RecordingsLock(&Recordings);
+     Recordings.DelByName(OldName);
+     Recordings.AddByName(NewName);
 #endif
 
     // set user command for '-r'-option of VDR
-    if(-1!=asprintf(&buf,"%s \"%s\"",Move?"move":"rename",*strescape(OldName,"'\\\"$")))
-    {
-      cRecordingUserCommand::InvokeCommand(buf,NewName);
-      free(buf);
-    }
-    buf=NULL;
-  }
-  else
-  {
-    // is the new path within the old?
-    if(-1!=asprintf(&buf,"%s/",OldName)) // we have to append a / to make sure that we search for a directory
-    {
-      if(!strncmp(buf,NewName,strlen(buf)))
-      {
-        Skins.Message(mtError,tr("Moving into own sub-directory not allowed!"));
+     if (-1 != asprintf(&buf, "%s \"%s\"", Move ? "move" : "rename", *strescape(OldName, "'\\\"$"))) {
+        cRecordingUserCommand::InvokeCommand(buf, NewName);
         free(buf);
-        return false;
-      }
-      free(buf);
-    }
-    buf=NULL;
-
-    myRecList *list=new myRecList();
-#if VDRVERSNUM >= 20301
-    LOCK_RECORDINGS_READ
-    for(const cRecording *recording=Recordings->First();recording;recording=Recordings->Next(recording))
-#else
-    for(cRecording *recording=Recordings.First();recording;recording=Recordings.Next(recording))
-#endif
-      list->Add(new myRecListItem(recording));
-
-    myRecListItem *item=list->First();
-    while(item)
-    {
-      if(!strncmp(OldName,item->recording->FileName(),strlen(OldName)))
-      {
-#if APIVERSNUM > 20101
-        buf=strdup(OldName+strlen(cVideoDirectory::Name())+1);
-#else
-        buf=strdup(OldName+strlen(VideoDirectory)+1);
-#endif
-        if(buf)
-        {
-          buf=ExchangeChars(buf,false);
-
-          if(strcmp(item->recording->Name(),buf))
-          {
-            free(buf);
-            if(-1!=asprintf(&buf,"%s%s",NewName,item->recording->FileName()+strlen(OldName)))
-            {
-              if(!MakeDirs(buf,true))
-              {
-                Skins.Message(mtError,tr("Creating directories failed!"));
-                free(buf);
-                delete list;
-                return false;
-              }
-              if(MoveRename(item->recording->FileName(),buf,item->recording,Move)==false)
-              {
-                free(buf);
-                delete list;
-                return false;
-              }
-            }
-            buf=NULL;
-          }
-          free(buf);
         }
-      }
-      item=list->Next(item);
-    }
-    delete list;
-  }
+     buf = NULL;
+     }
+  else {
+     // is the new path within the old?
+     if (-1 != asprintf(&buf, "%s/", OldName)) { // we have to append a / to make sure that we search for a directory
+        if (!strncmp(buf, NewName, strlen(buf))) {
+           Skins.Message(mtError, tr("Moving into own sub-directory not allowed!"));
+           free(buf);
+           return false;
+           }
+        free(buf);
+        }
+     buf = NULL;
+
+     isyslog("[extrecmenu] MoveRename Directory 1");
+     myRecList *list = new myRecList();
+#if VDRVERSNUM >= 20301
+     {
+     LOCK_RECORDINGS_READ
+     for (const cRecording *recording = Recordings->First(); recording; recording = Recordings->Next(recording))
+#else
+     for (cRecording *recording = Recordings.First(); recording; recording = Recordings.Next(recording))
+#endif
+        list->Add(new myRecListItem(recording));
+     }
+     myRecListItem *item = list->First();
+     while (item) {
+        if (!strncmp(OldName, item->recording->FileName(), strlen(OldName))) {
+#if APIVERSNUM > 20101
+        buf = strdup(OldName + strlen(cVideoDirectory::Name()) + 1);
+#else
+        buf = strdup(OldName + strlen(VideoDirectory) + 1);
+#endif
+           if (buf) {
+              buf = ExchangeChars(buf, false);
+              if (strcmp(item->recording->Name(), buf)) {
+                 free(buf);
+                 if (-1 != asprintf(&buf, "%s%s", NewName, item->recording->FileName() + strlen(OldName))) {
+                    if (!MakeDirs(buf, true)) {
+                       Skins.Message(mtError,tr("Creating directories failed!"));
+                       free(buf);
+                       delete list;
+                       return false;
+                       }
+                    if (MoveRename(item->recording->FileName(), buf, item->recording, Move) == false) {
+                       free(buf);
+                       delete list;
+                       return false;
+                       }
+                    isyslog("[extrecmenu] MoveRename Directory x OK");
+                    }
+                 buf = NULL;
+                 }
+              free (buf);
+              }
+           }
+        item = list->Next(item);
+        }
+     delete list;
+     isyslog("[extrecmenu] MoveRename Directory all OK");
+     }
+  isyslog("[extrecmenu] MoveRename Ende");
   return true;
 }
 
@@ -689,11 +677,7 @@ bool WorkerThread::Move(string From,string To)
 
                   isyslog("[extrecmenu] moving canceled");
 
-#if APIVERSNUM > 20101
                   cVideoDirectory::RemoveVideoFile(To.c_str());
-#else
-                  RemoveVideoFile(To.c_str());
-#endif
 
                   return true;
                 }

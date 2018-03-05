@@ -2,17 +2,15 @@
 class myMenuRecordingItem : public cOsdItem {
 private:
 #if VDRVERSNUM >= 20301
-  const cRecording *recording_copy;
   const cRecording *recording;
 #else
-  cRecording *recording_copy;
   cRecording *recording;
 #endif
   bool dirismoving;
   bool isdvd;
   bool ishdd;
   int level, isdirectory;
-  int totalentries, newentries;
+  int totalEntries, newEntries;
   char *title;
   char *name;
   const char *filename;
@@ -24,7 +22,6 @@ public:
   myMenuRecordingItem(cRecording *Recording, int Level);
 #endif
   ~myMenuRecordingItem();
-  inline void rec_copy(void);
   void IncrementCounter(bool New);
   const char *Name() { return name; }
   const char *FileName() { return filename; }
@@ -41,7 +38,7 @@ public:
 };
 
 // --- myMenuRecordings -------------------------------------------------------
-class myMenuRecordings:public cOsdMenu
+class myMenuRecordings : public cOsdMenu
 {
  private:
   bool edit;
@@ -73,11 +70,14 @@ class myMenuRecordings:public cOsdMenu
   eOSState Rename(void);
   eOSState MoveRec(void);
   eOSState Info(void);
+  eOSState Sort(void);
   eOSState Details(void);
   eOSState Commands(eKeys Key=kNone);
   eOSState ChangeSorting(void);
   eOSState Yellow(void);
   int FreeMB();
+ protected:
+  cString DirectoryName(void);
  public:
   myMenuRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
   ~myMenuRecordings();

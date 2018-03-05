@@ -15,38 +15,35 @@ using namespace std;
 
 // --- myMenuRenameRecording --------------------------------------------------
 myMenuRenameRecording::myMenuRenameRecording(const cRecording *Recording, const char *DirBase, const char *DirName)
-:cOsdMenu(tr("Rename"),12)
+:cOsdMenu(tr("Rename"), 12)
 {
- isdir=false;
- recording=Recording;
- dirbase=DirBase?ExchangeChars(strdup(DirBase),true):NULL;
- dirname=DirName?ExchangeChars(strdup(DirName),true):NULL;
- strn0cpy(name,"",sizeof(name));
- strn0cpy(path,"",sizeof(path));
+ isdir = false;
+ recording = Recording;
+ dirbase = DirBase ? ExchangeChars(strdup(DirBase), true) : NULL;
+ dirname = DirName ? ExchangeChars(strdup(DirName), true) : NULL;
+ strn0cpy(name, "", sizeof(name));
+ strn0cpy(path, "", sizeof(path));
 
- if(recording)
- {
-  char *p=(char*)strrchr(recording->Name(),'~'); //TODO
-  if(p)
-  {
-   strn0cpy(name,++p,sizeof(name));
-   strn0cpy(path,recording->Name(),sizeof(path));
+ if (recording) {
+    char *p = (char*)strrchr(recording->Name(), '~'); //TODO
+    if (p) {
+       strn0cpy(name, ++p, sizeof(name));
+       strn0cpy(path, recording->Name(), sizeof(path));
 
-   p=strrchr(path,'~');
-   if(p)
-    *p=0;
-  }
-  else
-   strn0cpy(name,recording->Name(),sizeof(name));
- }
- else
- {
-  isdir=true;
-  strn0cpy(name,DirName,sizeof(name));
-  if(DirBase)
-   strn0cpy(path,DirBase,sizeof(path));
- }
- Add(new cMenuEditStrItem(trVDR("Name"),name,sizeof(name),trVDR(FileNameChars)));
+       p = strrchr(path, '~');
+       if (p)
+          *p=0;
+       }
+    else
+       strn0cpy(name, recording->Name(), sizeof(name));
+    }
+ else {
+    isdir = true;
+    strn0cpy(name, DirName, sizeof(name));
+    if (DirBase)
+       strn0cpy(path, DirBase, sizeof(path));
+    }
+ Add(new cMenuEditStrItem(trVDR("Name"), name, sizeof(name), trVDR(FileNameChars)));
  cRemote::Put(kRight);
 }
 
@@ -124,7 +121,7 @@ eOSState myMenuRenameRecording::ProcessKey(eKeys Key)
 }
 
 // --- myMenuNewName ----------------------------------------------------------
-bool myMenuMoveRecording::clearall=false;
+bool myMenuMoveRecording::clearall = false;
 char newname[128]; //TODO
 
 class myMenuNewName:public cOsdMenu
@@ -171,63 +168,59 @@ eOSState myMenuNewName::ProcessKey(eKeys Key)
 }
 
 // --- myMenuMoveRecordingItem ------------------------------------------------
-class myMenuMoveRecordingItem:public cOsdItem
+class myMenuMoveRecordingItem : public cOsdItem
 {
- private:
+private:
   int level;
   char *title;
- public:
-  myMenuMoveRecordingItem(const char *Title,int Level);
+public:
+  myMenuMoveRecordingItem(const char *Title, int Level);
 #if VDRVERSNUM >= 20301
-  myMenuMoveRecordingItem(const cRecording *Recording,int Level);
+  myMenuMoveRecordingItem(const cRecording *Recording, int Level);
 #else
-  myMenuMoveRecordingItem(cRecording *Recording,int Level);
+  myMenuMoveRecordingItem(cRecording *Recording, int Level);
 #endif
   int Level(){return level;}
-  void SetLevel(int _Level){level=_Level;}
+  void SetLevel(int _Level) {level=_Level;}
 };
 
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(const char *Title,int _Level)
+myMenuMoveRecordingItem::myMenuMoveRecordingItem(const char *Title, int _Level)
 {
- level=_Level;
- title=strdup(Title);
+ level = _Level;
+ title = strdup(Title);
  SetText(title);
 }
 
 #if VDRVERSNUM >= 20301
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(const cRecording *Recording,int _Level)
+myMenuMoveRecordingItem::myMenuMoveRecordingItem(const cRecording *Recording, int _Level)
 #else
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording,int _Level)
+myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording, int _Level)
 #endif
 {
- level=0;
+  level = 0;
 
- const char *s=Recording->Name();
- while(*++s)
- {
-  if(*s=='~')
-   level++;
- }
- if(_Level<level)
- {
-  s=Recording->Name();
-  const char *p=s;
-  while(*++s)
-  {
-   if(*s=='~')
-   {
-    if(_Level--)
-     p=s+1;
-    else
-     break;
-   }
-  }
-  title=MALLOC(char,s-p+1);
-  strn0cpy(title,p,s-p+1);
-  SetText(title);
- }
- else
-  SetText("");
+  const char *s = Recording->Name();
+  while (*++s) {
+     if (*s == '~')
+        level++;
+     }
+  if (_Level < level) {
+     s = Recording->Name();
+     const char *p = s;
+     while (*++s) {
+        if (*s == '~') {
+           if (_Level--)
+              p = s+1;
+           else
+              break;
+           }
+        }
+     title = MALLOC(char, s-p+1);
+     strn0cpy(title, p, s-p+1);
+     SetText(title);
+     }
+  else
+     SetText("");
 }
 
 // --- myMenuMoveRecording ----------------------------------------------------
@@ -242,7 +235,7 @@ myMenuMoveRecording::myMenuMoveRecording(const cRecording *Recording, const char
 
  level = Level;
  Set();
- SetHelp(tr("Button$Cancel"),NULL,tr("Button$Create"),tr("Button$Move"));
+ SetHelp(tr("Button$Cancel"), NULL, tr("Button$Create"), tr("Button$Move"));
 }
 
 myMenuMoveRecording::~myMenuMoveRecording()
@@ -254,8 +247,8 @@ myMenuMoveRecording::~myMenuMoveRecording()
 
 void myMenuMoveRecording::Set()
 {
-  if(level==0)
-    Add(new myMenuMoveRecordingItem(tr("[base dir]"),0));
+  if (level == 0)
+    Add(new myMenuMoveRecordingItem(tr("[base dir]"), 0));
 
 #if VDRVERSNUM >= 20301
   LOCK_RECORDINGS_WRITE
@@ -265,38 +258,34 @@ void myMenuMoveRecording::Set()
   Recordings.Sort();
 #endif
 
-  char *lastitemtext=NULL;
-  myMenuMoveRecordingItem *lastitem=NULL;
+  char *lastitemtext = NULL;
+  myMenuMoveRecordingItem *lastitem = NULL;
 #if VDRVERSNUM >= 20301
-  for(const cRecording *_recording=Recordings->First();_recording;_recording=Recordings->Next(_recording))
+  for (const cRecording *_recording = Recordings->First(); _recording; _recording = Recordings->Next(_recording))
 #else
-  for(cRecording *_recording=Recordings.First();_recording;_recording=Recordings.Next(_recording))
+  for (cRecording *_recording = Recordings.First(); _recording; _recording = Recordings.Next(_recording))
 #endif
   {
-    if(!base||(strstr(_recording->Name(),base)==_recording->Name()&&_recording->Name()[strlen(base)]=='~'))
-    {
-      myMenuMoveRecordingItem *item=new myMenuMoveRecordingItem(_recording,level);
-      if(*item->Text())
-      {
-        if(lastitemtext&&!strcmp(lastitemtext,item->Text())) // same text
-        {
-          if(lastitem&&lastitem->Level()<item->Level()) // if level of the previous item is lower, set it to the new value
-            lastitem->SetLevel(item->Level());
+     if (!base || (strstr(_recording->Name(), base) == _recording->Name() && _recording->Name() [strlen(base)] == '~')) {
+        myMenuMoveRecordingItem *item = new myMenuMoveRecordingItem(_recording, level);
+        if (*item->Text()) {
+           if (lastitemtext && !strcmp(lastitemtext, item->Text())) { // same text
+              if (lastitem && lastitem->Level() < item->Level()) // if level of the previous item is lower, set it to the new value
+                 lastitem->SetLevel(item->Level());
 
-          delete item;
-        }
+              delete item;
+              }
+           else {
+              Add (item); // different text means a new item to add
+              lastitem = item;
+              free(lastitemtext);
+              lastitemtext = strdup(lastitem->Text());
+              }
+           }
         else
-        {
-          Add(item); // different text means a new item to add
-          lastitem=item;
-          free(lastitemtext);
-          lastitemtext=strdup(lastitem->Text());
+           delete item;
         }
-      }
-      else
-        delete item;
-    }
-  }
+     }
   free(lastitemtext);
 }
 
@@ -319,173 +308,156 @@ eOSState myMenuMoveRecording::Open()
 
 eOSState myMenuMoveRecording::MoveRec()
 {
-  char *oldname=NULL;
-  char *_newname=NULL;
-  char *dir=NULL;
-  char *tmpdirbase=dirbase?ExchangeChars(strdup(dirbase),true):NULL;
-  char *tmpdirname=dirname?ExchangeChars(strdup(dirname),true):NULL;
+  char *oldname = NULL;
+  char *_newname = NULL;
+  char *dir = NULL;
+  char *tmpdirbase = dirbase ? ExchangeChars(strdup(dirbase), true) : NULL;
+  char *tmpdirname = dirname ? ExchangeChars(strdup(dirname), true) : NULL;
 
-  eOSState state=osContinue;
+  eOSState state = osContinue;
 
-  if(dirname)
-  {
-#if APIVERSNUM > 20101
-    if(-1==asprintf(&oldname,"%s%s%s/%s",cVideoDirectory::Name(),dirbase?"/":"",tmpdirbase?tmpdirbase:"",tmpdirname))
-#else
-    if(-1==asprintf(&oldname,"%s%s%s/%s",VideoDirectory,dirbase?"/":"",tmpdirbase?tmpdirbase:"",tmpdirname))
-#endif
-      oldname=NULL;
-  }
+  if (dirname) {
+     if (-1 == asprintf(&oldname, "%s%s%s/%s", cVideoDirectory::Name(), dirbase ? "/" : "", tmpdirbase ? tmpdirbase : "", tmpdirname))
+        oldname = NULL;
+     }
   else
-    oldname=strdup(recording->FileName());
+     oldname = strdup(recording->FileName());
 
-  if(oldname)
-  {
-    myMenuMoveRecordingItem *item=(myMenuMoveRecordingItem*)Get(Current());
-    if(item)
-    {
-      if(strcmp(tr("[base dir]"),item->Text()))
-      {
-        if(dirname)
-        {
-          if(-1==asprintf(&dir,"%s%s%s",base?base:"",base?"~":"",item->Text()))
-            dir=NULL;
-        }
-        else  // needed for move recording menu
-        {
-          const char *p=strrchr(recording->Name(),'~');
-          if(-1==asprintf(&dir,"%s%s%s~%s",base?base:"",base?"~":"",item->Text(),p?p+1:recording->Name()))
-            dir=NULL;
-        }
-      }
-      else
-      {
-        if(!dirname)
-        {
-          const char *p=strrchr(recording->Name(),'~');
-          if(-1==asprintf(&dir,"%s",p?++p:recording->Name()))
-            dir=NULL;
-        }
-      }
-    }
-    else
-    {
-      if(dirname)
-      {
-        if(-1==asprintf(&dir,"%s",base))
-          dir=NULL;
-      }
-      else
-      {
-        const char *p=strrchr(recording->Name(),'~');
-        if(-1==asprintf(&dir,"%s~%s",base,p?p:recording->Name()))
-          dir=NULL;
-      }
-    }
-    if(dir)
-      dir=ExchangeChars(dir,true);
+  if (oldname) {
+    if (myMenuMoveRecordingItem *item = (myMenuMoveRecordingItem*)Get(Current())) {
+       if (strcmp(tr("[base dir]"), item->Text())) {
+          if (dirname) {
+             if (-1 == asprintf(&dir, "%s%s%s", base ? base : "", base ? "~": "", item->Text()))
+                dir = NULL;
+             }
+          else {  // needed for move recording menu
+             const char *p = strrchr(recording->Name(), '~');
+             if (-1 == asprintf(&dir, "%s%s%s~%s", base ? base : "", base ? "~" : "", item->Text(), p ? p+1 : recording->Name()))
+                dir=NULL;
+             }
+          }
+       else {
+          if (!dirname) {
+             const char * p = strrchr(recording->Name(), '~');
+             if (-1 == asprintf(&dir, "%s", p ? ++p : recording->Name()))
+                dir = NULL;
+             }
+          }
+       }
+    else {
+       if (dirname) {
+          if (-1 == asprintf(&dir, "%s", base))
+             dir = NULL;
+          }
+       else {
+          const char *p = strrchr(recording->Name(), '~');
+          if (-1 == asprintf(&dir, "%s~%s", base, p ? p : recording->Name()))
+             dir = NULL;
+          }
+       }
+    if (dir)
+       dir = ExchangeChars(dir, true);
 
-#if APIVERSNUM > 20101
     if (-1 == asprintf(&_newname, "%s%s%s%s", cVideoDirectory::Name(), dir?"/":"", dir ? dir : "", strrchr(dirname ? oldname : recording->FileName(), '/')))
-#else
-    if (-1 == asprintf(&_newname, "%s%s%s%s", VideoDirectory, dir ? "/" : "", dir ? dir : "", strrchr(dirname ? oldname : recording->FileName(), '/')))
-#endif
-      _newname = NULL;
+       _newname = NULL;
 
     if (_newname) {
-      // getting existing part of target path
-      string path = _newname;
-      string::size_type pos = string::npos;
-      do
-        pos = path.rfind('/', pos)-1;
-      while(access(path.substr(0,pos+1).c_str(), R_OK));
+       // getting existing part of target path
+       string path = _newname;
+       string::size_type pos = string::npos;
+       do
+          pos = path.rfind('/', pos)-1;
+       while (access(path.substr(0, pos+1).c_str(), R_OK));
 
-      path = path.substr(0,pos+1);
+       path = path.substr(0, pos+1);
 
-      struct stat stat1, stat2;
-      stat(oldname, &stat1);
-      stat(path.c_str(), &stat2);
-      // are source and target at the same filesystem?
-      if (stat1.st_dev == stat2.st_dev) {
-        if (MoveRename(oldname, _newname, dirname ? NULL : recording, true)) {
-           clearall = true;
-           state = osBack;
-           }
-        }
-      else {
-        struct statvfs fsstat;
-        if (!statvfs(path.c_str(), &fsstat)) {
-          int freemb = int((double)fsstat.f_bavail / (1024.0 * 1024.0 / fsstat.f_bsize));
-          int recmb = 0;
+       struct stat stat1, stat2;
+       stat(oldname, &stat1);
+       stat(path.c_str(), &stat2);
+       // are source and target at the same filesystem?
+       if (stat1.st_dev == stat2.st_dev) {
+          if (MoveRename(oldname, _newname, dirname ? NULL : recording, true)) {
+             clearall = true;
+             state = osBack;
+             }
+          }
+       else {
+          struct statvfs fsstat;
+          if (!statvfs(path.c_str(), &fsstat)) {
+             int freemb = int((double)fsstat.f_bavail / (1024.0 * 1024.0 / fsstat.f_bsize));
+             int recmb = 0;
 
-          // moving a single recording
-          if (recording) {
-            recmb = DirSizeMB(recording->FileName());
-            if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
-              MoveCutterThread->AddToMoveList(oldname, _newname);
-              clearall = true;
-              state = osBack;
-              }
-            }
-          // moving a directory
-          else {
-            string buf = oldname;
-            buf += "/";
-            if (!buf.compare(0, buf.length(), _newname))
-              Skins.Message(mtError,tr("Moving into own sub-directory not allowed!"));
-            else {
-#if VDRVERSNUM >= 20301
-              LOCK_RECORDINGS_READ
-              for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
-#else
-              cThreadLock RecordingsLock(&Recordings);
-              for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
-#endif
-              {
-                if (!strncmp(oldname, rec->FileName(), strlen(oldname)))
-                  recmb += DirSizeMB(rec->FileName());
+             // moving a single recording
+             if (recording) {
+                recmb = DirSizeMB(recording->FileName());
+                if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
+                   isyslog("MoveRec Recording 1a");
+                   MoveCutterThread->AddToMoveList(oldname, _newname);
+		   isyslog("MoveRec Recording 1b");
+                   clearall = true;
+                   state = osBack;
+                   }
                 }
-
-              if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
+             // moving a directory
+             else {
+                string buf = oldname;
+                buf += "/";
+                if (!buf.compare(0, buf.length(), _newname))
+                   Skins.Message(mtError,tr("Moving into own sub-directory not allowed!"));
+                else {
 #if VDRVERSNUM >= 20301
-                for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
+                   LOCK_RECORDINGS_READ
+                   for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
 #else
-                for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
+                   cThreadLock RecordingsLock(&Recordings);
+                   for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
 #endif
-                {
-                  if (!strncmp(oldname, rec->FileName(), strlen(oldname))) {
-                    char *_buf = ExchangeChars(strdup(oldname+strlen(cVideoDirectory::Name()) + 1), false);
-                    if (strcmp(rec->Name(), _buf)) {
-                      free(_buf);
-                      if (-1 == asprintf(&_buf, "%s%s", _newname, rec->FileName()+strlen(oldname)))
-                        _buf = NULL;
-
-                      if (_buf)
-                        MoveCutterThread->AddToMoveList(rec->FileName(), _buf);
+                   {
+                      if (!strncmp(oldname, rec->FileName(), strlen(oldname)))
+                         recmb += DirSizeMB(rec->FileName());
                       }
-                    free(_buf);
-                    _buf = NULL;
-                    }
-                  }
-                clearall = true;
-                state = osBack;
+
+                   if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
+#if VDRVERSNUM >= 20301
+                      for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
+#else
+                      for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
+#endif
+                      {
+                         if (!strncmp(oldname, rec->FileName(), strlen(oldname))) {
+                            char *_buf = ExchangeChars(strdup(oldname+strlen(cVideoDirectory::Name()) + 1), false);
+                            if (strcmp(rec->Name(), _buf)) {
+                               free(_buf);
+                               if (-1 == asprintf(&_buf, "%s%s", _newname, rec->FileName()+strlen(oldname)))
+                                  _buf = NULL;
+                               if (_buf) {
+                                  isyslog("MoveRec Directory 1a");
+                                  MoveCutterThread->AddToMoveList(rec->FileName(), _buf);
+                                  isyslog("MoveRec Directory 1b");
+                                  }
+                               }
+                            free(_buf);
+                            _buf = NULL;
+                            }
+                         }
+                      clearall = true;
+                      state = osBack;
+                      }
+                   }
                 }
-              }
-            }
+             }
+          else {
+             Skins.Message(mtError, tr("Can't get filesystem information"));
+             esyslog("[extrecmenu] %s", strerror(errno));
+             }
           }
-        else {
-          Skins.Message(mtError, tr("Can't get filesystem information"));
-          esyslog("[extrecmenu] %s", strerror(errno));
-          }
-        }
-      free(_newname);
-      }
+       free(_newname);
+       }
     free(oldname);
     }
   free(dir);
   free(tmpdirbase);
   free(tmpdirname);
-
   return state;
 }
 

@@ -197,9 +197,8 @@ myMenuRecordingItem::myMenuRecordingItem(cRecording *Recording, int Level)
 {
   recording = Recording;
   level = Level;
-  recording_copy = NULL;
   name = NULL;
-  totalentries = newentries = 0;
+  totalEntries = newEntries = 0;
   isdvd = false;
   ishdd = false;
   dirismoving = true;
@@ -208,309 +207,247 @@ myMenuRecordingItem::myMenuRecordingItem(cRecording *Recording, int Level)
   // get the level of this recording
   level = 0;
   const char *s = Recording->Name();
-  while(*++s)
-  {
-    if(*s=='~')
-      level++;
-  }
-
+  while (*++s) {
+     if (*s == '~')
+        level++;
+     }
   // create the title of this item
-  if(Level<level) // directory entry
-  {
-    s=Recording->Name();
-    const char *p=s;
-    while(*++s)
-    {
-      if(*s=='~')
-      {
-        if(Level--)
-          p=s+1;
+  if (Level < level) { // directory entry
+     s = Recording->Name();
+     const char *p = s;
+     while (*++s) {
+        if (*s == '~') {
+           if (Level--)
+              p = s + 1;
+           else
+              break;
+           }
+        }
+     title = MALLOC(char, s - p + 1);
+     strn0cpy(title, p, s - p +1);
+     name = strdup(title);
+     }
+  else {
+     if (Level == level) { // recording entry
+        string buffer;
+        stringstream titlebuffer;
+        stringstream idbuffer;
+        // date and time of recording
+        struct tm tm_r;
+        time_t start = Recording->Start();
+        struct tm *t=localtime_r(&start,&tm_r);
+        // display symbol
+        buffer = filename;
+        if (Recording->IsPesRecording())
+           buffer += "/001.vdr";
         else
-          break;
-      }
-    }
-    title=MALLOC(char,s-p+1);
-    strn0cpy(title,p,s-p+1);
-    name=strdup(title);
-  }
-  else
-  {
-    if(Level==level) // recording entry
-    {
-      string buffer;
-      stringstream titlebuffer;
-      stringstream idbuffer;
-
-      // date and time of recording
-      struct tm tm_r;
-#if VDRVERSNUM > 10720
-      time_t start = Recording->Start();
-#else
-      time_t start = Recording->start;
-#endif
-      struct tm *t=localtime_r(&start,&tm_r);
-
-      // display symbol
-      buffer=filename;
-      if (Recording->IsPesRecording())
-        buffer+="/001.vdr";
-      else
-        buffer+="/00001.ts";
-
-      if(access(buffer.c_str(),R_OK))
-      {
-        buffer=filename;
-        buffer+="/dvd.vdr";
-        isdvd=!access(buffer.c_str(),R_OK);
-        buffer=filename;
-        buffer+="/hdd.vdr";
-        ishdd=!access(buffer.c_str(),R_OK);
-      }
-
-      if(MoveCutterThread->IsMoving(filename))
-        titlebuffer << Icons::MovingRecording(); // moving recording
-      else if(ishdd)
-        titlebuffer << Icons::HDD(); // archive hdd
-      else if(isdvd)
-        titlebuffer << Icons::DVD(); // archive dvd
-      else if(MoveCutterThread->IsCutting(filename))
-        titlebuffer << Icons::Scissor(); // cutting recording
-      else if(Recording->IsNew() && !mysetup.PatchNew)
-        titlebuffer << '*';
-      else if(!Recording->IsNew() && mysetup.PatchNew)
-        titlebuffer << Icons::Continue(); // alternative to new marker / rewind / continue
-      else titlebuffer << ' '; // no icon
-
-      titlebuffer << '\t';
-
-
-      // loop all columns and write each output to ostringstream
-      for (int i=0; i<MAX_RECLIST_COLUMNS; i++) {
-        ostringstream sbuffer;
-
-        if(mysetup.RecListColumn[i].Type == COLTYPE_DATE) {
-          sbuffer << setw(2) << setfill('0') << t->tm_mday << '.'
-                  << setw(2) << setfill('0') << t->tm_mon+1 << '.'
-                  << setw(2) << setfill('0') << t->tm_year%100;
-        }
-
-        if(mysetup.RecListColumn[i].Type == COLTYPE_TIME) {
-          sbuffer << setw(2) << setfill('0') << t->tm_hour << '.'
-                  << setw(2) << setfill('0') << t->tm_min;
-        }
-
-        if(mysetup.RecListColumn[i].Type == COLTYPE_DATETIME) {
-          sbuffer << setw(2) << setfill('0') << t->tm_mday << '.'
-                  << setw(2) << setfill('0') << t->tm_mon+1 << '.'
-                  << setw(2) << setfill('0') << t->tm_year%100;
-          sbuffer << Icons::FixedBlank();
-          sbuffer << setw(2) << setfill('0') << t->tm_hour << '.'
-                  << setw(2) << setfill('0') << t->tm_min;
-        }
-
-        if(mysetup.RecListColumn[i].Type == COLTYPE_LENGTH) {
-          buffer=filename;
-          if (Recording->IsPesRecording())
-            buffer+="/index.vdr";
-          else
-            buffer+="/index";
-
-          struct stat statbuf;
-          if(!stat(buffer.c_str(),&statbuf))
-          {
-#if APIVERSNUM >= 10714
-            sbuffer << (int)(statbuf.st_size/480/Recording->FramesPerSecond()) << "'";
-#else
-            sbuffer << (int)(statbuf.st_size/12000) << "'";
-#endif
-          }
-          else
-          {
-            // get recording length from file 'length.vdr'
-            buffer=filename;
-            buffer+="/length.vdr";
-
-            ifstream in(buffer.c_str());
-            if(in)
-            {
-              if(!in.eof())
-                getline(in,buffer);
-              sbuffer << buffer << "'";
-              in.close();
-            }
-          }
-        }
-
-        if(mysetup.RecListColumn[i].Type == COLTYPE_RATING) {
-          // get recording rating from file 'rated.vdr'
-          buffer=filename;
-          buffer+="/rated.vdr";
-
-          ifstream in(buffer.c_str());
-          if(in)
-          {
-            if(!in.eof())
-              getline(in,buffer);
-            int rated=atoi(buffer.c_str());
-            if (rated>10)
-              rated=10;
-
-            if (rated>0) {
-              while (rated>1) {
-                sbuffer << Icons::StarFull();
-                rated = rated-2;
+           buffer += "/00001.ts";
+        if (access(buffer.c_str(), R_OK)) {
+           buffer = filename;
+           buffer += "/dvd.vdr";
+           isdvd =! access(buffer.c_str(), R_OK);
+           buffer = filename;
+           buffer += "/hdd.vdr";
+           ishdd =! access(buffer.c_str(), R_OK);
+           }
+        if (MoveCutterThread->IsMoving(filename))
+           titlebuffer << Icons::MovingRecording(); // moving recording
+        else if (ishdd)
+           titlebuffer << Icons::HDD(); // archive hdd
+        else if (isdvd)
+           titlebuffer << Icons::DVD(); // archive dvd
+        else if(MoveCutterThread->IsCutting(filename))
+           titlebuffer << Icons::Scissor(); // cutting recording
+        else if(Recording->IsNew() && !mysetup.PatchNew)
+           titlebuffer << '*';
+        else if(!Recording->IsNew() && mysetup.PatchNew)
+           titlebuffer << Icons::Continue(); // alternative to new marker / rewind / continue
+        else titlebuffer << ' '; // no icon
+        titlebuffer << '\t';
+        // loop all columns and write each output to ostringstream
+        for (int i = 0; i < MAX_RECLIST_COLUMNS; i++) {
+           ostringstream sbuffer;
+           if (mysetup.RecListColumn[i].Type == COLTYPE_DATE) {
+              sbuffer << setw(2) << setfill('0') << t->tm_mday << '.'
+                      << setw(2) << setfill('0') << t->tm_mon+1 << '.'
+                      << setw(2) << setfill('0') << t->tm_year%100;
               }
-              if (rated>0) {
-                sbuffer << Icons::StarHalf();
-                rated--;
+           if (mysetup.RecListColumn[i].Type == COLTYPE_TIME) {
+              sbuffer << setw(2) << setfill('0') << t->tm_hour << '.'
+                      << setw(2) << setfill('0') << t->tm_min;
               }
-            }
-            in.close();
-          }
-        }
+           if (mysetup.RecListColumn[i].Type == COLTYPE_DATETIME) {
+              sbuffer << setw(2) << setfill('0') << t->tm_mday << '.'
+                      << setw(2) << setfill('0') << t->tm_mon+1 << '.'
+                      << setw(2) << setfill('0') << t->tm_year%100;
+              sbuffer << Icons::FixedBlank();
+              sbuffer << setw(2) << setfill('0') << t->tm_hour << '.'
+                      << setw(2) << setfill('0') << t->tm_min;
+              }
+           if (mysetup.RecListColumn[i].Type == COLTYPE_LENGTH) {
+              buffer = filename;
+              if (Recording->IsPesRecording())
+                 buffer += "/index.vdr";
+              else
+                 buffer += "/index";
+              struct stat statbuf;
+              if (!stat(buffer.c_str(), &statbuf)) {
+                 sbuffer << (int)(statbuf.st_size / 480 / Recording->FramesPerSecond()) << "'";
+                 }
+              else {
+                 // get recording length from file 'length.vdr'
+                 buffer = filename;
+                 buffer += "/length.vdr";
 
-        if(mysetup.RecListColumn[i].Type == COLTYPE_FILE ||
-           mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
-          // get content from file
-          buffer=filename;
-          buffer+="/";
-          buffer+=mysetup.RecListColumn[i].Op1;
-
-          ifstream in(buffer.c_str());
-          if(in)
-          {
-            if(!in.eof())
-              getline(in,buffer);
-
-            // cut to maximum width
-            buffer = buffer.substr(0, mysetup.RecListColumn[i].Width);
-            sbuffer << buffer;
-            in.close();
-          }
-          else
-          {
-            if(mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
-              // execute the command given by Op2
-              char result [1024];
-              strcpy(result, mysetup.RecListColumn[i].Op2);
-              strcat(result, " \"");
-              strcat(result, filename);
-              strcat(result, "\"");
-              FILE *fp = popen(result, "r");
-              int read = fread(result, 1, sizeof(result), fp);
-              pclose (fp);
-
-              if(read>0) {
-                // use output of command
-                // strip trailing whitespaces
-                result[read]=0;
-                while (strlen(result)>0 && 
-                       (result[strlen(result)-1]==0x0a || result[strlen(result)-1]==0x0d || result[strlen(result)-1]==' ')) {
-                  result[strlen(result)-1]=0;
-                }
-                result[mysetup.RecListColumn[i].Width]=0;
-                sbuffer << result;
-              } else {
-                // retry reading the file (useful when the execution of the command created the file)
-                buffer=filename;
-                buffer+="/";
-                buffer+=mysetup.RecListColumn[i].Op1;
-
-                ifstream in(buffer.c_str());
-                if(in)
-                {
-                  if(!in.eof())
+                 ifstream in(buffer.c_str());
+                 if (in) {
+                    if (!in.eof())
+                       getline(in,buffer);
+                    sbuffer << buffer << "'";
+                    in.close();
+                    }
+                 }
+              }
+           if (mysetup.RecListColumn[i].Type == COLTYPE_RATING) {
+              // get recording rating from file 'rated.vdr'
+              buffer = filename;
+              buffer += "/rated.vdr";
+              ifstream in(buffer.c_str());
+              if (in) {
+                 if (!in.eof())
                     getline(in,buffer);
-
-                  // cut to maximum width
-                  buffer = buffer.substr(0, mysetup.RecListColumn[i].Width);
-                  sbuffer << buffer;
-                  in.close();
-                }
+                 int rated=atoi(buffer.c_str());
+                 if (rated > 10)
+                    rated = 10;
+                 if (rated > 0) {
+                    while (rated > 1) {
+                       sbuffer << Icons::StarFull();
+                       rated = rated - 2;
+                       }
+                    if (rated > 0) {
+                       sbuffer << Icons::StarHalf();
+                       rated--;
+                       }
+                    }
+                    in.close();
+                 }
               }
-            }
-          }
+           if (mysetup.RecListColumn[i].Type == COLTYPE_FILE || mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
+              // get content from file
+              buffer = filename;
+              buffer += "/";
+              buffer += mysetup.RecListColumn[i].Op1;
+              ifstream in(buffer.c_str());
+              if (in) {
+                 if (!in.eof())
+                    getline(in, buffer);
+                 // cut to maximum width
+                 buffer = buffer.substr(0, mysetup.RecListColumn[i].Width);
+                 sbuffer << buffer;
+                 in.close();
+                 }
+              else {
+                 if (mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
+                    // execute the command given by Op2
+                    char result [1024];
+                    strcpy(result, mysetup.RecListColumn[i].Op2);
+                    strcat(result, " \"");
+                    strcat(result, filename);
+                    strcat(result, "\"");
+                    FILE *fp = popen(result, "r");
+                    int read = fread(result, 1, sizeof(result), fp);
+                    pclose (fp);
+                    if (read > 0) {
+                       // use output of command
+                       // strip trailing whitespaces
+                       result[read] = 0;
+                       while (strlen(result) > 0 && (result[strlen(result) - 1] == 0x0a || result[strlen(result) - 1] == 0x0d || result[strlen(result) - 1] == ' ')) {
+                          result[strlen(result) - 1] = 0;
+                          }
+                       result[mysetup.RecListColumn[i].Width] = 0;
+                       sbuffer << result;
+                       }
+                    else {
+                       // retry reading the file (useful when the execution of the command created the file)
+                       buffer = filename;
+                       buffer += "/";
+                       buffer += mysetup.RecListColumn[i].Op1;
+                       ifstream in(buffer.c_str());
+                       if (in) {
+                          if (!in.eof())
+                             getline(in, buffer);
+                          // cut to maximum width
+                          buffer = buffer.substr(0, mysetup.RecListColumn[i].Width);
+                          sbuffer << buffer;
+                          in.close();
+                          }
+                       }
+                    }
+                 }
+              }
+           // adjust alignment
+           int iLeftBlanks = 0;
+           switch (mysetup.RecListColumn[i].Align) {
+              case 1:
+                 // center alignment
+                 iLeftBlanks = (mysetup.RecListColumn[i].Width - strlen(sbuffer.str().c_str())) / 2; // sbuffer.width()) / 2;
+                 break;
+              case 2:
+                 // right alignment
+                 iLeftBlanks = (mysetup.RecListColumn[i].Width - strlen(sbuffer.str().c_str())); // sbuffer.width());
+                 break;
+              default:
+                 // left alignment
+                 break;
+              }
+           if (iLeftBlanks > 0) {
+              for (int j = 0; j < iLeftBlanks; j++) {
+                 titlebuffer << Icons::FixedBlank();
+                 }
+              }
+           titlebuffer << sbuffer.str() << '\t';
+           } // loop all columns
+        // recording title
+        string _s = Recording->Name();
+        string::size_type i = _s.rfind('~');
+        if (i != string::npos) {
+           titlebuffer << _s.substr(i + 1,_s.length() - i);
+           }
+        else {
+           titlebuffer << _s;
+           }
+        title = strdup(titlebuffer.str().c_str());
         }
-
-        // adjust alignment
-        int iLeftBlanks=0;
-        switch (mysetup.RecListColumn[i].Align) {
-          case 1:
-            // center alignment
-            iLeftBlanks = (mysetup.RecListColumn[i].Width - strlen(sbuffer.str().c_str())) / 2; // sbuffer.width()) / 2;
-            break;
-          case 2:
-            // right alignment
-            iLeftBlanks = (mysetup.RecListColumn[i].Width - strlen(sbuffer.str().c_str())); // sbuffer.width());
-            break;
-          default:
-            // left alignment
-            break;
+     else {
+        if (Level > level) // any other
+           title = strdup("");
         }
-
-        if(iLeftBlanks>0) {
-          for (int j=0; j<iLeftBlanks; j++) {
-            titlebuffer << Icons::FixedBlank();
-          }
-        }
-
-        titlebuffer << sbuffer.str() << '\t';
-      } // loop all columns
-
-      // recording title
-      string _s=Recording->Name();
-      string::size_type i=_s.rfind('~');
-      if(i!=string::npos)
-      {
-        titlebuffer << _s.substr(i+1,_s.length()-i);
-      }
-      else
-      {
-        titlebuffer << _s;
-      }
-
-      title=strdup(titlebuffer.str().c_str());
-    }
-    else
-    {
-      if(Level>level) // any other
-        title=strdup("");
-    }
-  }
-	level=savedlevel;
+     }
+  level = savedlevel;
   SetText(title);
 }
 
 myMenuRecordingItem::~myMenuRecordingItem()
 {
-  delete recording_copy;
   free(title);
   free(name);
 }
 
-void myMenuRecordingItem::rec_copy(void)
-{
-  if(mysetup.SetRecordingCat)
-    recording_copy = new cRecording(recording->FileName());
-  else
-    recording_copy = NULL;
-}
-
 void myMenuRecordingItem::IncrementCounter(bool New)
 {
-  totalentries++;
+  totalEntries++;
   if (New)
-     newentries++;
+     newEntries++;
 
   ostringstream entries;
-  entries << setw(mysetup.RecsPerDir+1) << totalentries;
+  entries << setw(mysetup.RecsPerDir + 1) << totalEntries;
 
   if (mysetup.ShowNewRecs) {
      SetText(cString::sprintf("%s\t%s\t(%d)\t\t\t%s",
                             GetDirIsMoving() ? Icons::MovingDirectory() : Icons::Directory(),
                             // replace leading spaces with fixed blank (right align)
                             myStrReplace(entries.str(), ' ', Icons::FixedBlank()).c_str(),
-                            newentries,
+                            newEntries,
                             name));
      }
   else {
@@ -524,7 +461,7 @@ void myMenuRecordingItem::IncrementCounter(bool New)
 
 void myMenuRecordingItem::SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable)
 {
-  if (!(recording_copy && DisplayMenu->SetItemRecording(recording_copy, Index, Current, Selectable, level, totalentries, newentries)))
+  if (!DisplayMenu->SetItemRecording(recording, Index, Current, Selectable, level, totalEntries, newEntries))
     DisplayMenu->SetItem(Text(), Index, Current, Selectable);
 }
 
@@ -642,11 +579,7 @@ int myMenuRecordings::FreeMB()
      int freediskspace = 0;
      isyslog("FreeMB");
      if (mysetup.FileSystemFreeMB) {
-#if APIVERSNUM > 20101
         string path = cVideoDirectory::Name();
-#else
-        string path = VideoDirectory;
-#endif
         path += "/";
         char *tmpbase = base ? ExchangeChars(strdup(base), true) : NULL;
         if (tmpbase)
@@ -692,11 +625,7 @@ int myMenuRecordings::FreeMB()
         free(tmpbase);
         }
      else {
-#if APIVERSNUM > 20101
         cVideoDirectory::VideoDiskSpace(&freediskspace);
-#else
-        VideoDiskSpace(&freediskspace);
-#endif
         }
      lastFreeMB = freediskspace;
      lastDiskSpaceCheck = time(NULL);
@@ -794,46 +723,20 @@ void myMenuRecordings::SetHelpKeys(void)
 // create the menu list
 void myMenuRecordings::Set(bool Refresh)
 {
-isyslog("Set 1");
-#if VDRVERSNUM >= 20301
-  if (cRecordings::GetRecordingsRead(recordingsStateKey)) // {
+  if (cRecordings::GetRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
-  cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
-#else
-  cThreadLock RecordingsLock(&Recordings);
-#endif
+     cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
   const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
   myMenuRecordingItem *LastItem = NULL;
-     fsid = 0;
-     if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current()))
-        CurrentRecording = ri->Recording()->FileName();
+//     fsid = 0;
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current()))
+     CurrentRecording = ri->Recording()->FileName();
   int current = Current();
   Clear();
-
-  // create my own recordings list from VDR's
-  myRecList *list = new myRecList();
-#if VDRVERSNUM >= 20301
-  for(const cRecording *Recording = Recordings->First(); Recording; Recording = Recordings->Next(Recording))
-#else
-  for(cRecording *Recording = Recordings.First(); Recording; Recording = Recordings.Next(Recording))
-#endif
-    list->Add(new myRecListItem(Recording));
-  // sort my recordings list
-  string path = cVideoDirectory::Name();
-  path+="/";
-  if (base)
-    path += base;
-  list->Sort(mySortList->Find(path));
-
-#ifdef USE_PINPLUGIN
-   bool hidepinprotectedrecs=false;
-   cPlugin *pinplugin = cPluginManager::GetPlugin("pin");
-   if (pinplugin)
-     hidepinprotectedrecs=pinplugin->SetupParse("hideProtectedRecordings", "1");
-#endif
-
-  for (myRecListItem *ListItem = list->First(); ListItem; ListItem = list->Next(ListItem)) {
-    cRecording *Recording = ListItem->recording;
+  GetRecordingsSortMode(DirectoryName());
+  Recordings->Sort();
+  isyslog("Set 1");
+  for (const cRecording *Recording = Recordings->First(); Recording; Recording = Recordings->Next(Recording)) {
     if ((!filter || filter->Filter(Recording)) && (!base || (strstr(Recording->Name(), base) == Recording->Name() && Recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
       myMenuRecordingItem *Item = new myMenuRecordingItem(Recording, level);
       myMenuRecordingItem *LastDir = NULL;
@@ -847,31 +750,23 @@ isyslog("Set 1");
           }
         }
       if (*Item->Text() && !LastDir) {
-#ifdef USE_PINPLUGIN
-        if (!(hidepinprotectedrecs && cStatus::MsgReplayProtected(Recording, Item->Name(), base, Item->IsDirectory(),true))) {
-#endif
-          Item->rec_copy();
           Add(Item);
           LastItem = Item;
           if (Item->IsDirectory())
              LastDir = Item;
-#ifdef USE_PINPLUGIN
-          }
-        else
-          Item = NULL;
-#endif
         }
-      else {
+      else
          delete Item;
-         Item = NULL;
-         }
       if (LastItem || LastDir) {
          if (LastItem) {
             if (!MoveCutterThread->IsMoving(Recording->FileName()))
                LastItem->SetDirIsMoving(false);
                }
-
-         if (CurrentRecording && strcmp(CurrentRecording, Recording->FileName()) == 0) {
+         if (*path) {
+            if (strcmp(path, Recording->Folder()) == 0)
+               SetCurrent(LastDir ? LastDir : LastItem);
+            }
+         else if (CurrentRecording && strcmp(CurrentRecording, Recording->FileName()) == 0) {
             SetCurrent(LastDir ? LastDir : LastItem);
             if (Item && !Item->IsDirectory() && (Item->IsDVD() || Item->IsHDD()) && !cControl::Control())
                cReplayControl::ClearLastReplayed(cReplayControl::LastReplayed());
@@ -883,16 +778,17 @@ isyslog("Set 1");
     }
   if (Current() < 0)
      SetCurrent(Get(current)); // last resort, in case the recording was deleted
-  delete list;
-#if VDRVERSNUM >= 20301
+  isyslog("Set 2");
+  SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
   recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
 //  }
-#endif
   ForceFreeMbUpdate();
   Title();
-  if(Refresh)
-isyslog("Set 2");
+  if(Refresh) {
+    isyslog("Set 3");
     Display();
+    }
+  }
 }
 
 // returns the corresponding recording to an item
@@ -917,6 +813,17 @@ void myMenuRecordings::SetPath(const char *Path)
 void myMenuRecordings::SetRecording(const char *FileName)
 {
   fileName = FileName;
+}
+
+cString myMenuRecordings::DirectoryName(void)
+{
+  cString d(cVideoDirectory::Name());
+  if (base) {
+     char *s = ExchangeChars(strdup(base), true);
+     d = AddDirectory(d, s);
+     free(s);
+     }
+  return d;
 }
 
 // opens a subdirectory
@@ -1210,17 +1117,13 @@ eOSState myMenuRecordings::MoveRec(void)
 {
   if (HasSubMenu() || Count() == 0)
     return osContinue;
-  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if (ri) {
-    myMenuMoveRecording::clearall = false;
-    if (ri->IsDirectory())
-      return AddSubMenu(new myMenuMoveRecording(NULL, base, ri->Name()));
-    else {
-      if (ri->Recording()) {
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
+     myMenuMoveRecording::clearall = false;
+     if (ri->IsDirectory())
+        return AddSubMenu(new myMenuMoveRecording(NULL, base, ri->Name()));
+     else 
         return AddSubMenu(new myMenuMoveRecording(ri->Recording(), NULL, NULL));
-        }
-      }
-  }
+     }
   return osContinue;
 }
 
@@ -1305,6 +1208,16 @@ eOSState myMenuRecordings::ChangeSorting(void)
 
   Skins.Message(mtInfo, tr("Sort by name"), 1);
 
+  return osContinue;
+}
+
+eOSState myMenuRecordings::Sort(void)
+{
+  if (HasSubMenu())
+     return osContinue;
+  IncRecordingsSortMode(DirectoryName());
+  recordingsStateKey.Reset();
+  Set(true);
   return osContinue;
 }
 
@@ -1406,21 +1319,11 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         case kInfo:
         case kBlue:   return Info();
         case k1...k9: return Commands(Key);
-        case k0:      return ChangeSorting();
+        case k0:      return Sort();
+//        case k0:      return ChangeSorting();
         default: break;
         }
       }
-/*
-#if VDRVERSNUM >= 20301
-    //TODO???
-    if (MoveCutterThread->IsCutterQueueEmpty())
-      Set(true);
-#else
-    bool stateChanged = Recordings.StateChanged(recordingsstate);
-    if(stateChanged || MoveCutterThread->IsCutterQueueEmpty())
-      Set(true);
-#endif
-*/
   else if (state == osUser1) {
      // a recording or path was renamed, so let's refresh the menu
      CloseSubMenu(false);
@@ -1450,10 +1353,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
               return osBack;
            }
         }
-     if (MoveCutterThread->IsCutterQueueEmpty()) {
+//     if (MoveCutterThread->IsCutterQueueEmpty()) {
         isyslog("ProcessKey 1");
         Set(true);
-        }
+//        }
 #if VDRVERSNUM >= 20301
     if (Key != kNone)
 #else
@@ -1461,10 +1364,16 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 #endif
       SetHelpKeys();
   }
-  isyslog("ProcessKey 2");
-  if (MoveCutterThread->IsCutterQueueEmpty()) {
+/*
+  if (cRecordings::GetRecordingsRead(recordingsStateKey)) {
+     recordingsStateKey.Remove();
+     isyslog("ProcessKey 2");
+     Set(true);
+     }
+  else if (MoveCutterThread->IsCutterQueueEmpty()) {
      Set(true);
      isyslog("ProcessKey 3");
      }
+*/
   return state;
 }
