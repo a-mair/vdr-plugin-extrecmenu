@@ -59,7 +59,7 @@ class myMenuRecordings : public cOsdMenu
   int level;
   int helpkeys;
   bool editMenu;
-  bool secondMenu;
+  bool deletedRec;
   const char *buttonRed;
   void Set(bool Refresh=false);
   bool Open(bool OpenSubMenus = false);

@@ -17,6 +17,7 @@
 #include "mymenurecordings.h"
 #include "mymenusetup.h"
 #include "mymenucommands.h"
+#include "myundelete.h"
 #include "tools.h"
 
 #define DISKSPACECHEK     5 // seconds between disk space checks
@@ -509,7 +510,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   filter = Filter;
   helpkeys = -1;
   editMenu = false;
-  secondMenu = false;
+  deletedRec = false;
   buttonRed = NULL;
 
 #if VDRVERSNUM < 20301
@@ -674,6 +675,7 @@ void myMenuRecordings::Title()
 
 void myMenuRecordings::SetHelpKeys(void)
 {
+  bool deletedrec = false;
   buttonRed = NULL;
   if (!HasSubMenu()) {
     myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
@@ -699,14 +701,20 @@ void myMenuRecordings::SetHelpKeys(void)
             newhelpkeys = 3;
           }
         }
-      if (newhelpkeys != helpkeys) {
-         LOCK_DELETEDRECORDINGS_READ;
+      {
+      LOCK_DELETEDRECORDINGS_READ;
+      if (DeletedRecordings->Count())
+         deletedRec = true;
+      else
+         deletedRec = false;
+      }
+      if (newhelpkeys != helpkeys || deletedrec != deletedRec) {
          if (newhelpkeys == 1)
-	    buttonRed = DeletedRecordings->Count() ? tr("Button$Undelete") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
+	    buttonRed = deletedRec ? tr("Button$Undelete") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
          else if (newhelpkeys > 1 && newhelpkeys < 6)
-            buttonRed = DeletedRecordings->Count() ? tr("Button$Undelete") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
+            buttonRed = deletedRec ? tr("Button$Undelete") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
          else
-            buttonRed = DeletedRecordings->Count() ? tr("Button$Undelete") : tr("Button$Open");
+            buttonRed = deletedRec ? tr("Button$Undelete") : tr("Button$Open");
 
          switch (newhelpkeys) {
            case 0: SetHelp(NULL); break;
@@ -719,6 +727,7 @@ void myMenuRecordings::SetHelpKeys(void)
            }
       }
       helpkeys = newhelpkeys;
+      deletedrec = deletedRec;
     }
   }
 }
@@ -1196,13 +1205,10 @@ eOSState myMenuRecordings::Red(void)
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
-  LOCK_DELETEDRECORDINGS_READ;
-  if (DeletedRecordings->Count())
-     return osContinue;
+  if (deletedRec)
+     return AddSubMenu(new cMenuRecordingsUndelete());
   else
-//  secondMenu = true;
-     helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
-//  SetHelp(tr("Button$Play"), tr("Button$Copy"), tr("Button$Undelete"), tr("Button$Info"));
+     (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
   return osContinue;
 }
 
@@ -1281,15 +1287,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   if (state == osUnknown || state == osBack) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
-     if (editMenu || secondMenu) {
+     if (editMenu) {
         dsyslog ("%s %s %d Edit\n", __FILE__, __func__,  __LINE__);
-        if (Key == kRed || Key == kGreen || Key == kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key == kBlue) || Key == kBack) {
+        if (Key == kRed || Key == kGreen || Key == kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key == kBlue) || Key == kBack)
            helpkeys = -1;
-           if (editMenu)
-              dsyslog ("%s %s %d Edit\n", __FILE__, __func__,  __LINE__);
-           else
-              dsyslog ("%s %s %d Second\n", __FILE__, __func__,  __LINE__);
-           }
         }
 
      switch(Key) {
@@ -1324,8 +1325,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                      else
                         return Commands(Key);
        case k0:      return Sort();
-       case kBack:   if (editMenu || secondMenu) {
-                        secondMenu = false;
+       case kBack:   if (editMenu) {
                         editMenu = false;
                         SetHelpKeys();
                         return osContinue;

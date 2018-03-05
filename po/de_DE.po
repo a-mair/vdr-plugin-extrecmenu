@@ -162,6 +162,18 @@ msgstr "Umbenennen"
 msgid "Button$Delete"
 msgstr "Löschen"
 
+msgid "Deleted Recordings"
+msgstr "gelöschte Aufnahmen"
+
+msgid "Button$Undelete"
+msgstr "Wiederherst."
+
+msgid "Button$Destroy"
+msgstr "Löschen"
+
+msgid "Info"
+msgstr "Info"
+
 msgid "ascending"
 msgstr "aufsteigend"
 
@@ -272,3 +284,21 @@ msgstr "Name der Aufzeichnung"
 
 msgid "(fixed to the last position)"
 msgstr "(fest auf letzter Position)"
+
+msgid "Error while accessing recording!"
+msgstr "Fehler beim Zugriff auf die Aufnahme!"
+
+msgid "Restore recording?"
+msgstr "Aufzeichnung wiederherstellen?"
+
+msgid "Error while restoring recording!"
+msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
+
+msgid "Delete recording?"
+msgstr "Aufzeichnung löschen?"
+
+msgid "Error while removing recording!"
+msgstr "Fehler beim Löschen der Aufnahme!"
+
+msgid "Undelete recordings"
+msgstr "gelöschte Aufnahmen wiederherstellen"
