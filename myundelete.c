@@ -1,5 +1,5 @@
 /*
- * undelete.c: A plugin for the Video Disk Recorder
+ * myundelete.c: Undelete for the Video Disk Recorder
  *
  * See the README file for copyright information and how to reach the author.
  *
@@ -10,20 +10,23 @@
 // Menu
 //
 
-#include <assert.h>
 #include <string>
-
-#include <vdr/menu.h>
+#include <iomanip>
 #include <vdr/interface.h>
+#include <vdr/menu.h>
 #include <vdr/menuitems.h>
 #include <vdr/recording.h>
 #include <vdr/videodir.h>
 #include <typeinfo>
 #include "mymenurecordings.h"
+#include "mymenusetup.h"
 #include "myundelete.h"
+#include "tools.h"
 
 #define RECEXT       ".rec"
 #define DELEXT       ".del"
+
+using namespace std;
 
 static bool UndeleteRecording(cRecording *Recording)
 {
@@ -58,6 +61,7 @@ static bool UndeleteRecording(cRecording *Recording)
 
 myMenuUndeleteRecordingItem::myMenuUndeleteRecordingItem(cRecording *Recording, int Level)
 {
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   recording = Recording;
   level = Level;
   name = NULL;
@@ -67,7 +71,6 @@ myMenuUndeleteRecordingItem::myMenuUndeleteRecordingItem(cRecording *Recording, 
   if ((*Text() == '\t')) {
     name = strdup(Text() + 2); // 'Text() + 2' to skip the two '\t'
   }
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
 myMenuUndeleteRecordingItem::~myMenuUndeleteRecordingItem()
@@ -78,6 +81,33 @@ myMenuUndeleteRecordingItem::~myMenuUndeleteRecordingItem()
 }
 
 void myMenuUndeleteRecordingItem::IncrementCounter(bool New)
+{
+  totalEntries++;
+  if (New)
+     newEntries++;
+
+  ostringstream entries;
+  entries << setw(mysetup.RecsPerDir + 1) << totalEntries;
+
+  if (mysetup.ShowNewRecs) {
+     SetText(cString::sprintf("%s\t%s\t(%d)\t\t\t%s",
+                            Icons::Directory(),
+                            // replace leading spaces with fixed blank (right align)
+                            myStrReplace(entries.str(), ' ', Icons::FixedBlank()).c_str(),
+                            newEntries,
+                            name));
+     }
+  else {
+     SetText(cString::sprintf("%s\t%s\t\t\t\t%s",
+                            Icons::Directory(),
+                            // replace leading spaces with fixed blank (right align)
+                            myStrReplace(entries.str(), ' ', Icons::FixedBlank()).c_str(),
+                            name));
+     }
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+}
+/*
+void myMenuUndeleteRecordingItem::IncrementCounter(bool New)
 { 
   totalEntries++;
   if (New)
@@ -85,6 +115,7 @@ void myMenuUndeleteRecordingItem::IncrementCounter(bool New)
   SetText(cString::sprintf("%d\t\t%d\t%s", totalEntries, newEntries, name));
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
+*/
 
 // --- myMenuUndeleteRecordings --------------------------------------------------------
 
@@ -92,10 +123,32 @@ cString myMenuUndeleteRecordings::path;
 cString myMenuUndeleteRecordings::fileName;
 
 myMenuUndeleteRecordings::myMenuUndeleteRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter)
-:cOsdMenu(Base ? Base : tr("Deleted Recordings"), 9, 6, 6)
+:cOsdMenu(Base ? Base : tr("Deleted Recordings"))
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   SetMenuCategory(mcRecording);
+  int c[MAX_RECLIST_COLUMNS],i=0;
+
+  for (i=0; i<MAX_RECLIST_COLUMNS; i++) {
+    c[i] = 1;
+    if ((mysetup.RecListColumn[i].Type != COLTYPE_NONE) &&
+        (mysetup.RecListColumn[i].Width > 0)) {
+      c[i] = mysetup.RecListColumn[i].Width+1;
+    }
+  }
+
+  // widen the first column if there isn't enough space for the number of recordings in a direcory
+  if (c[0] < mysetup.RecsPerDir+1) {
+    c[0] = mysetup.RecsPerDir+1;
+  }
+  // widen the second column if the number of new recordings should be displayed and
+  // there isn't enough space for the number of new recordings in a direcory
+  if (mysetup.ShowNewRecs && c[1] < mysetup.RecsPerDir+3) {
+    c[1] = mysetup.RecsPerDir+3;
+  }
+
+  SetCols(2, c[0], c[1], c[2], c[3]);
+
   base = Base ? strdup(Base) : NULL;
   level = Setup.RecordingDirs ? Level : -1;
   filter = Filter;

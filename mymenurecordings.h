@@ -108,6 +108,7 @@ class myMenuRecordings : public cOsdMenu
   virtual const char* MenuKind() {return"MenuExtRecordings";}
 #endif
   void ForceFreeMbUpdate() {lastDiskSpaceCheck = 0;};
+  void mySetCols(void);
 };
 
 // --- myMenuMoveRecording ----------------------------------------------------

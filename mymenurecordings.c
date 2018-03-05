@@ -10,13 +10,13 @@
 #include <vdr/interface.h>
 #include <vdr/videodir.h>
 #include <vdr/status.h>
+#include <vdr/osdbase.h>
 #include <vdr/plugin.h>
 #include <vdr/cutter.h>
 #include <vdr/menu.h>
 #include "myreplaycontrol.h"
 #include "mymenurecordings.h"
 #include "mymenusetup.h"
-//#include "mymenucommands.h"
 #include "myundelete.h"
 #include "tools.h"
 
@@ -39,14 +39,18 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
 bool myMenuRecording::RefreshRecording(void)
 {
   if (const cRecordings *Recordings = deletedRecording ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) {
-     if ((recording = Recordings->GetByName(originalFileName)) != NULL)
+     if ((recording = Recordings->GetByName(originalFileName)) != NULL) {
+        if (!mysetup.UseVDRsRecInfoMenu)
+           recordingsStateKey.Remove();
         Display();
+        }
      else {
         recordingsStateKey.Remove();
         Skins.Message(mtWarning, tr("Recording vanished!"));
         return false;
         }
-     recordingsStateKey.Remove();
+     if (mysetup.UseVDRsRecInfoMenu)
+        recordingsStateKey.Remove();
      }
   return true;
 }
@@ -87,10 +91,11 @@ void myMenuRecording::Display(void)
     else
        text << tr("Name") << ": " << recname << "\n";
 
-    LOCK_CHANNELS_READ
-    const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
-    if (channel)
+    {
+    LOCK_CHANNELS_READ;
+    if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID()))
        text << tr("Channel") << ": " << *ChannelString(channel,0) << "\n";
+    }
 
     int recmb = DirSizeMB(recording->FileName());
     if (recmb<0)
@@ -439,6 +444,7 @@ cString myMenuRecordings::fileName;
 myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter)
 :cOsdMenu("")
 {
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   SetMenuCategory(mcRecording);
   int c[MAX_RECLIST_COLUMNS],i=0;
 
@@ -527,6 +533,7 @@ myMenuRecordings::~myMenuRecordings()
         SetRecording(ri->Recording()->FileName());
      } */
   free(base);
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
 int myMenuRecordings::FreeMB()
@@ -1296,6 +1303,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      if (Key != kNone)
         SetHelpKeys();
   }
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+  if (!((state == osUnknown) || (state == osContinue)))
+     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return state;
 }
