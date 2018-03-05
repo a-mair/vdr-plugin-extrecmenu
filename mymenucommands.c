@@ -9,10 +9,11 @@
 #include <vdr/interface.h>
 #include "mymenucommands.h"
 
-myMenuCommands::myMenuCommands(const char *_Title, cList<cNestedItem> *_Commands, const char *Parameters) : cOsdMenu(_Title)
+myMenuCommands::myMenuCommands(const char *Title, cList<cNestedItem> *Commands, const char *Parameters)
+: cOsdMenu(Title)
 {
   SetHasHotkeys();
-  commands = _Commands;
+  commands = Commands;
   result = NULL;
   parameters = Parameters;
   for (cNestedItem *Command = commands->First(); Command; Command = commands->Next(Command)) {
@@ -54,7 +55,7 @@ bool myMenuCommands::Parse(const char *s)
 
 eOSState myMenuCommands::Execute()
 {
-  cNestedItem *Command=commands->Get(Current());
+  cNestedItem *Command = commands->Get(Current());
   if (Command) {
      if (Command->SubItems())
         return AddSubMenu(new myMenuCommands(Title(), Command->SubItems(), parameters));

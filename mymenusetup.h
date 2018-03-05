@@ -54,6 +54,7 @@ class mySetup
 {
  public:
   mySetup();
+  bool SetupParse(const char *Name, const char *Value);
   RecListColumnType RecListColumn[MAX_RECLIST_COLUMNS];
   int HideMainMenuEntry;
   int ReplaceOrgRecMenu;

@@ -56,59 +56,47 @@ myMenuRenameRecording::~myMenuRenameRecording()
 eOSState myMenuRenameRecording::ProcessKey(eKeys Key)
 {
   eOSState state=cOsdMenu::ProcessKey(Key);
-  if(state==osContinue)
-  {
-    if(Key==kOk)
-    {
-      char *oldname=NULL;
-      char *newname=NULL;
-      char *tmppath=path[0]?ExchangeChars(strdup(path),true):NULL;
-      char *tmpname=name[0]?ExchangeChars(strdup(name),true):NULL;
-
-      if(strchr(name,'.')==name||!strlen(name))
-      {
-        Skins.Message(mtError,tr("Invalid filename!"));
-        cRemote::Put(kRight);
-        return osContinue;
-      }
-
-      if(isdir)
-      {
-        if(-1==asprintf(&oldname,"%s%s%s/%s",cVideoDirectory::Name(),tmppath?"/":"",dirbase?dirbase:"",dirname))
-          oldname=NULL;
-      }
-      else
-        oldname=strdup(recording->FileName());
-
-      if(oldname)
-      {
-        if(-1==asprintf(&newname,"%s%s%s/%s%s",cVideoDirectory::Name(),tmppath?"/":"",tmppath?tmppath:"",tmpname,isdir?"":strrchr(recording->FileName(),'/')))
-          newname=NULL;
-
-        if(newname)
-        {
-          if(!MakeDirs(newname,true))
-            Skins.Message(mtError,tr("Creating directories failed!"));
-          else
-          {
-            if(MoveRename(oldname,newname,isdir?NULL:recording,false))
-              state=osBack;
-            else
-            {
-              cRemote::Put(kRight);
-              state=osContinue;
-            }
-          }
-          free(newname);
+  if (state == osContinue) {
+     if (Key == kOk) {
+        char *oldname = NULL;
+        char *newname = NULL;
+        char *tmppath = path[0] ? ExchangeChars(strdup(path), true) : NULL;
+        char *tmpname = name[0] ? ExchangeChars(strdup(name), true) : NULL;
+        if (strchr(name, '.') == name || !strlen(name)) {
+           Skins.Message(mtError, tr("Invalid filename!"));
+           cRemote::Put(kRight);
+           return osContinue;
+           }
+        if (isdir) {
+           if (-1 == asprintf(&oldname, "%s%s%s/%s", cVideoDirectory::Name(), tmppath ? "/" : "", dirbase ? dirbase : "", dirname))
+              oldname = NULL;
+           }
+        else
+           oldname = strdup(recording->FileName());
+        if (oldname) {
+           if (-1 == asprintf(&newname, "%s%s%s/%s%s", cVideoDirectory::Name(), tmppath ? "/" : "", tmppath ? tmppath : "", tmpname, isdir ? "" : strrchr(recording->FileName(), '/')))
+              newname = NULL;
+           if (newname) {
+              if (!MakeDirs(newname, true))
+                 Skins.Message(mtError, tr("Creating directories failed!"));
+              else {
+                 if (MoveRename(oldname, newname, isdir ? NULL : recording, false))
+                    state = osBack;
+                 else {
+                    cRemote::Put(kRight);
+                    state = osContinue;
+                    }
+                 }
+              free(newname);
+              }
+           free(oldname);
+           }
+        free(tmppath);
+        free(tmpname);
         }
-        free(oldname);
-      }
-      free(tmppath);
-      free(tmpname);
-    }
-    if(Key==kBack)
-      return osBack;
-  }
+     if (Key == kBack)
+        return osBack;
+     }
   return state;
 }
 
@@ -118,45 +106,40 @@ char newname[128]; //TODO
 
 class myMenuNewName:public cOsdMenu
 {
- private:
+private:
   char name[128];
- public:
+public:
   myMenuNewName();
   virtual eOSState ProcessKey(eKeys Key);
 };
 
-myMenuNewName::myMenuNewName():cOsdMenu(tr("New folder"),12)
+myMenuNewName::myMenuNewName()
+:cOsdMenu(tr("New folder"), 12)
 {
- strn0cpy(name,tr("New folder"),sizeof(name));
- Add(new cMenuEditStrItem(trVDR("Name"),name,sizeof(name),trVDR(FileNameChars)));
- cRemote::Put(kRight);
+  strn0cpy(name, tr("New folder"), sizeof(name));
+  Add(new cMenuEditStrItem(trVDR("Name"), name, sizeof(name), trVDR(FileNameChars)));
+  cRemote::Put(kRight);
 }
 
 eOSState myMenuNewName::ProcessKey(eKeys Key)
 {
- eOSState state=cOsdMenu::ProcessKey(Key);
-
- if(state==osContinue)
- {
-  if(Key==kOk)
-  {
-   if(strchr(name,'.')==name||!strlen(name))
-   {
-    Skins.Message(mtError,tr("Invalid filename!"));
-    cRemote::Put(kRight);
-    state=osContinue;
-   }
-   else
-   {
-    strn0cpy(newname,name,sizeof(newname));
-    state=osBack;
-   }
-  }
-  if(Key==kBack)
-   state=osBack;
- }
-
- return state;
+  eOSState state = cOsdMenu::ProcessKey(Key);
+  if (state == osContinue) {
+     if (Key == kOk) {
+        if (strchr(name, '.') == name || !strlen(name)) {
+           Skins.Message(mtError, tr("Invalid filename!"));
+           cRemote::Put(kRight);
+           state = osContinue;
+           }
+        else {
+           strn0cpy(newname, name, sizeof(newname));
+           state = osBack;
+           }
+        }
+     if (Key == kBack)
+        state = osBack;
+     }
+  return state;
 }
 
 // --- myMenuMoveRecordingItem ------------------------------------------------
@@ -172,36 +155,35 @@ public:
 #else
   myMenuMoveRecordingItem(cRecording *Recording, int Level);
 #endif
-  int Level(){return level;}
-  void SetLevel(int _Level) {level=_Level;}
+  int Level() {return level;}
+  void SetLevel(int Level) {level = Level;}
 };
 
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(const char *Title, int _Level)
+myMenuMoveRecordingItem::myMenuMoveRecordingItem(const char *Title, int Level)
 {
- level = _Level;
- title = strdup(Title);
- SetText(title);
+  level = Level;
+  title = strdup(Title);
+  SetText(title);
 }
 
 #if VDRVERSNUM >= 20301
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(const cRecording *Recording, int _Level)
+myMenuMoveRecordingItem::myMenuMoveRecordingItem(const cRecording *Recording, int Level)
 #else
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording, int _Level)
+myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording, int Level)
 #endif
 {
   level = 0;
-
   const char *s = Recording->Name();
   while (*++s) {
      if (*s == '~')
         level++;
      }
-  if (_Level < level) {
+  if (Level < level) {
      s = Recording->Name();
      const char *p = s;
      while (*++s) {
         if (*s == '~') {
-           if (_Level--)
+           if (Level--)
               p = s+1;
            else
               break;
@@ -224,7 +206,6 @@ myMenuMoveRecording::myMenuMoveRecording(const cRecording *Recording, const char
  strn0cpy(newname, "", sizeof(newname));
  recording = Recording;
  base = Base ? strdup(Base) : NULL;
-
  level = Level;
  Set();
  SetHelp(tr("Button$Cancel"), NULL, tr("Button$Create"), tr("Button$Move"));
@@ -241,7 +222,6 @@ void myMenuMoveRecording::Set()
 {
   if (level == 0)
     Add(new myMenuMoveRecordingItem(tr("[base dir]"), 0));
-
 #if VDRVERSNUM >= 20301
   LOCK_RECORDINGS_WRITE
   Recordings->Sort();
@@ -249,7 +229,6 @@ void myMenuMoveRecording::Set()
   cThreadLock RecordingsLock(&Recordings);
   Recordings.Sort();
 #endif
-
   char *lastitemtext = NULL;
   myMenuMoveRecordingItem *lastitem = NULL;
 #if VDRVERSNUM >= 20301
@@ -264,7 +243,6 @@ void myMenuMoveRecording::Set()
            if (lastitemtext && !strcmp(lastitemtext, item->Text())) { // same text
               if (lastitem && lastitem->Level() < item->Level()) // if level of the previous item is lower, set it to the new value
                  lastitem->SetLevel(item->Level());
-
               delete item;
               }
            else {
@@ -301,7 +279,7 @@ eOSState myMenuMoveRecording::Open()
 eOSState myMenuMoveRecording::MoveRec()
 {
   char *oldname = NULL;
-  char *_newname = NULL;
+  char *newname = NULL;
   char *dir = NULL;
   char *tmpdirbase = dirbase ? ExchangeChars(strdup(dirbase), true) : NULL;
   char *tmpdirname = dirname ? ExchangeChars(strdup(dirname), true) : NULL;
@@ -349,26 +327,22 @@ eOSState myMenuMoveRecording::MoveRec()
        }
     if (dir)
        dir = ExchangeChars(dir, true);
-
-    if (-1 == asprintf(&_newname, "%s%s%s%s", cVideoDirectory::Name(), dir?"/":"", dir ? dir : "", strrchr(dirname ? oldname : recording->FileName(), '/')))
-       _newname = NULL;
-
-    if (_newname) {
+    if (-1 == asprintf(&newname, "%s%s%s%s", cVideoDirectory::Name(), dir?"/":"", dir ? dir : "", strrchr(dirname ? oldname : recording->FileName(), '/')))
+       newname = NULL;
+    if (newname) {
        // getting existing part of target path
-       string path = _newname;
+       string path = newname;
        string::size_type pos = string::npos;
        do
           pos = path.rfind('/', pos)-1;
        while (access(path.substr(0, pos+1).c_str(), R_OK));
-
        path = path.substr(0, pos+1);
-
        struct stat stat1, stat2;
        stat(oldname, &stat1);
        stat(path.c_str(), &stat2);
        // are source and target at the same filesystem?
        if (stat1.st_dev == stat2.st_dev) {
-          if (MoveRename(oldname, _newname, dirname ? NULL : recording, true)) {
+          if (MoveRename(oldname, newname, dirname ? NULL : recording, true)) {
              clearall = true;
              state = osBack;
              }
@@ -378,13 +352,12 @@ eOSState myMenuMoveRecording::MoveRec()
           if (!statvfs(path.c_str(), &fsstat)) {
              int freemb = int((double)fsstat.f_bavail / (1024.0 * 1024.0 / fsstat.f_bsize));
              int recmb = 0;
-
              // moving a single recording
              if (recording) {
                 recmb = DirSizeMB(recording->FileName());
                 if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
                    isyslog("MoveRec Recording 1a");
-                   MoveCutterThread->AddToMoveList(oldname, _newname);
+                   MoveCutterThread->AddToMoveList(oldname, newname);
 		   isyslog("MoveRec Recording 1b");
                    clearall = true;
                    state = osBack;
@@ -394,7 +367,7 @@ eOSState myMenuMoveRecording::MoveRec()
              else {
                 string buf = oldname;
                 buf += "/";
-                if (!buf.compare(0, buf.length(), _newname))
+                if (!buf.compare(0, buf.length(), newname))
                    Skins.Message(mtError,tr("Moving into own sub-directory not allowed!"));
                 else {
 #if VDRVERSNUM >= 20301
@@ -420,7 +393,7 @@ eOSState myMenuMoveRecording::MoveRec()
                             char *_buf = ExchangeChars(strdup(oldname+strlen(cVideoDirectory::Name()) + 1), false);
                             if (strcmp(rec->Name(), _buf)) {
                                free(_buf);
-                               if (-1 == asprintf(&_buf, "%s%s", _newname, rec->FileName()+strlen(oldname)))
+                               if (-1 == asprintf(&_buf, "%s%s", newname, rec->FileName()+strlen(oldname)))
                                   _buf = NULL;
                                if (_buf) {
                                   isyslog("MoveRec Directory 1a");
@@ -443,7 +416,7 @@ eOSState myMenuMoveRecording::MoveRec()
              esyslog("[extrecmenu] %s", strerror(errno));
              }
           }
-       free(_newname);
+       free(newname);
        }
     free(oldname);
     }
@@ -461,29 +434,22 @@ eOSState myMenuMoveRecording::Create()
 eOSState myMenuMoveRecording::ProcessKey(eKeys Key)
 {
   eOSState state=cOsdMenu::ProcessKey(Key);
-
-  if(state==osUnknown)
-  {
-    switch(Key)
-    {
-      case kRed: clearall=true;break;
-      case kYellow: return Create();
-      case kBlue: return MoveRec();
-      case kOk: return Open();
-      default: break;
-    }
-  }
-
-  if(newname[0]!=0)
-  {
-    Add(new myMenuMoveRecordingItem(newname,level+2));
-    Display();
-    strn0cpy(newname,"",sizeof(newname));
-  }
-
-  if(clearall)
-    return osBack;
-
+  if (state == osUnknown) {
+     switch(Key) {
+        case kRed: clearall = true; break;
+        case kYellow: return Create();
+        case kBlue: return MoveRec();
+        case kOk: return Open();
+        default: break;
+        }
+     }
+  if (newname[0] != 0) {
+     Add(new myMenuMoveRecordingItem(newname, level + 2));
+     Display();
+     strn0cpy(newname, "", sizeof(newname));
+     }
+  if (clearall)
+     return osBack;
   return state;
 }
 
@@ -494,60 +460,51 @@ myMenuRecordingDetails::myMenuRecordingDetails(cRecording *Recording):cOsdMenu(t
   priority = recording->Priority();
   lifetime = recording->Lifetime();
 
-  Add(new cMenuEditIntItem(trVDR("Priority"),&priority,0,MAXPRIORITY));
-  Add(new cMenuEditIntItem(trVDR("Lifetime"),&lifetime,0,MAXLIFETIME));
+  Add(new cMenuEditIntItem(trVDR("Priority"), &priority, 0, MAXPRIORITY));
+  Add(new cMenuEditIntItem(trVDR("Lifetime"), &lifetime, 0, MAXLIFETIME));
 }
 
 eOSState myMenuRecordingDetails::ProcessKey(eKeys Key)
 {
-  eOSState state=cOsdMenu::ProcessKey(Key);
-  if(state==osUnknown)
-  {
-    if(Key==kOk)
-    {
-      int old_priority = recording->Priority();
-      int old_lifetime = recording->Lifetime();
-      if((priority!=old_priority)||(lifetime!=old_lifetime))
-      {
-        if(recording->IsPesRecording())
-        {
-          char *oldname=strdup(recording->FileName());
-          char *_newname=strdup(recording->FileName());
-
-          sprintf(_newname+strlen(_newname)-9,"%02d.%02d.rec",priority,lifetime);
-
-          if(MoveRename(oldname,_newname,recording,false))
-            state=osBack;
-          else
-            state=osContinue;
-
-          free(oldname);
-          free(_newname);
-        }
-        else
-        {
-          cString buffer = cString::sprintf("P %d\nL %d", priority, lifetime);
-          if(ModifyInfo(recording,*buffer))
-          {
-            cString fileName = recording->FileName();
+  eOSState state = cOsdMenu::ProcessKey(Key);
+  if (state == osUnknown) {
+     if (Key == kOk) {
+        int old_priority = recording->Priority();
+        int old_lifetime = recording->Lifetime();
+        if ((priority != old_priority) || (lifetime != old_lifetime)) {
+           if (recording->IsPesRecording()) {
+              char *oldname = strdup(recording->FileName());
+              char *newname = strdup(recording->FileName());
+              sprintf(newname + strlen(newname) - 9, "%02d.%02d.rec", priority, lifetime);
+              if (MoveRename(oldname, newname, recording, false))
+                 state = osBack;
+              else
+                 state = osContinue;
+              free(oldname);
+              free(newname);
+              }
+           else {
+              cString buffer = cString::sprintf("P %d\nL %d", priority, lifetime);
+              if (ModifyInfo(recording, *buffer)) {
+                 cString fileName = recording->FileName();
 #if VDRVERSNUM >= 20301
-            LOCK_RECORDINGS_WRITE
-            Recordings->Del(recording);
-            Recordings->AddByName(*fileName);
+                 LOCK_RECORDINGS_WRITE
+                 Recordings->Del(recording);
+                 Recordings->AddByName(*fileName);
 #else
-            Recordings.Del(recording);
-            Recordings.AddByName(*fileName);
+                 Recordings.Del(recording);
+                 Recordings.AddByName(*fileName);
 #endif
-            state=osBack;
-          }
-          else
-            state=osContinue;
+                 state = osBack;
+                 }
+              else
+                 state = osContinue;
+              }
+           }
+        else
+           state = osBack;
         }
-      }
-      else
-        state=osBack;
-    }
-  }
+     }
   return state;
 }
 
@@ -557,18 +514,17 @@ bool myMenuRecordingDetails::ModifyInfo(cRecording *Recording, const char *Info)
 { //This has been taken from remotetimers-0.1.5, written by Frank Schmirler <vdrdev@schmirler.de>
 
   cString InfoFileName = cString::sprintf("%s/%s", Recording->FileName(), Recording->IsPesRecording() ? INFOFILE_PES : INFOFILE_TS);
-	FILE *f = fopen(InfoFileName, "a");
-	if (f)
-	{
-		fprintf(f, "%s\n", Info);
-		fclose(f);
-		// Casting const away is nasty, but what the heck?
-		// The Recordings thread is locked and the object is going to be deleted anyway.
-		if (((cRecordingInfo *)Recording->Info())->Read() && Recording->WriteInfo())
-			return true;
-		esyslog("[extrecmenu] Failed to update '%s'", *InfoFileName);
-	}
-	else
-		esyslog("[extrecmenu] writing to '%s' failed: %m", *InfoFileName);
+  FILE *f = fopen(InfoFileName, "a");
+  if (f) {
+     fprintf(f, "%s\n", Info);
+     fclose(f);
+     // Casting const away is nasty, but what the heck?
+     // The Recordings thread is locked and the object is going to be deleted anyway.
+     if (((cRecordingInfo *)Recording->Info())->Read() && Recording->WriteInfo())
+        return true;
+     esyslog("[extrecmenu] Failed to update '%s'", *InfoFileName);
+     }
+  else
+     esyslog("[extrecmenu] writing to '%s' failed: %m", *InfoFileName);
   return false;
 }

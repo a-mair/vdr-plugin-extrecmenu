@@ -55,7 +55,7 @@ void SortList::ReadConfigFile()
   ifstream in(configfile.c_str());
   if (in) {
      string buf;
-     while(!in.eof()) {
+     while (!in.eof()) {
         getline(in, buf);
         if (buf.length() > 0)
            Add(new SortListItem(buf));
@@ -111,7 +111,6 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
         }
      Modified = true;
 #if VDRVERSNUM >= 20301
-     isyslog("[extrecmenu] MoveRename %s", NewName);
      Recordings->DelByName(OldName);
      Recordings->AddByName(NewName);
      StateKey.Remove(Modified);
@@ -140,7 +139,7 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
         }
      buf = NULL;
 
-     isyslog("[extrecmenu] MoveRename Directory 1");
+     dsyslog("[extrecmenu] MoveRename Directory 1");
      myRecList *list = new myRecList();
 #if VDRVERSNUM >= 20301
      {
@@ -171,7 +170,7 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
                        delete list;
                        return false;
                        }
-                    isyslog("[extrecmenu] MoveRename Directory x OK");
+                    dsyslog("[extrecmenu] MoveRename Directory x OK");
                     }
                  buf = NULL;
                  }
@@ -181,14 +180,14 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
         item = list->Next(item);
         }
      delete list;
-     isyslog("[extrecmenu] MoveRename Directory all OK");
+     dsyslog("[extrecmenu] MoveRename Directory all OK");
      }
-  isyslog("[extrecmenu] MoveRename Ende");
+  dsyslog("[extrecmenu] MoveRename Ende");
   return true;
 }
 
 // --- myRecListItem ----------------------------------------------------------
-bool myRecListItem::SortByName=false;
+bool myRecListItem::SortByName = false;
 
 #if VDRVERSNUM >= 20301
 myRecListItem::myRecListItem(const cRecording *Recording)
@@ -196,8 +195,8 @@ myRecListItem::myRecListItem(const cRecording *Recording)
 myRecListItem::myRecListItem(cRecording *Recording)
 #endif
 {
-  recording=(cRecording *)Recording;
-  filename=strdup(recording->FileName());
+  recording = (cRecording *)Recording;
+  filename = strdup(recording->FileName());
   sortBufferName = sortBufferTime = NULL;
 }
 
@@ -210,61 +209,55 @@ myRecListItem::~myRecListItem()
 
 char *myRecListItem::StripEpisodeName(char *s)
 {
-  char *t=s,*s1=NULL,*s2=NULL;
-  while(*t)
-  {
-    if(*t=='/')
-    {
-      if(s1)
-      {
-        if(s2)
-          s1=s2;
-        s2=t;
-      }
-      else
-        s1=t;
-    }
-    t++;
-  }
-  if(s1&&s2)
-  {
-    // To have folders sorted before plain recordings, the '/' s1 points to
-    // is replaced by the character '1'. All other slashes will be replaced
-    // by '0' in SortName() (see below), which will result in the desired
-    // sequence:
-    *s1=mysetup.DescendSorting ? '0' : '1';
-    if(!SortByName)
-    {
-      s1++;
-      memmove(s1,s2,t-s2+1);
-    }
-  }
+  char *t = s, *s1 = NULL, *s2 = NULL;
+  while (*t) {
+     if (*t == '/') {
+        if (s1) {
+           if (s2)
+              s1 = s2;
+           s2 = t;
+           }
+        else
+           s1 = t;
+        }
+     t++;
+     }
+  if (s1 && s2) {
+     // To have folders sorted before plain recordings, the '/' s1 points to
+     // is replaced by the character '1'. All other slashes will be replaced
+     // by '0' in SortName() (see below), which will result in the desired
+     // sequence:
+     *s1 = mysetup.DescendSorting ? '0' : '1';
+     if (!SortByName) {
+        s1++;
+        memmove(s1, s2, t - s2 + 1);
+        }
+     }
   return s;
 }
 
 char *myRecListItem::SortName(void) const
 {
-  char **sb=SortByName?&sortBufferName:&sortBufferTime;
-  if(!*sb)
-  {
-    char *s=StripEpisodeName(strdup(recording->FileName()+strlen(cVideoDirectory::Name())));
-    strreplace(s,'/',mysetup.DescendSorting ? '1' : '0'); // some locales ignore '/' when sorting
-    int l=strxfrm(NULL,s,0)+1;
-    *sb=MALLOC(char,l);
-    strxfrm(*sb,s,l);
-    free(s);
-  }
+  char **sb = SortByName ? &sortBufferName : &sortBufferTime;
+  if (!*sb) {
+     char *s = StripEpisodeName(strdup(recording->FileName() + strlen(cVideoDirectory::Name())));
+     strreplace(s, '/', mysetup.DescendSorting ? '1' : '0'); // some locales ignore '/' when sorting
+     int l = strxfrm(NULL, s, 0) + 1;
+     *sb = MALLOC(char,l);
+     strxfrm(*sb, s, l);
+     free(s);
+     }
   return *sb;
 }
 
 int myRecListItem::Compare(const cListObject &ListObject)const
 {
-  myRecListItem *r=(myRecListItem*)&ListObject;
+  myRecListItem *r = (myRecListItem*)&ListObject;
 
-  if(mysetup.DescendSorting)
-    return strcasecmp(r->SortName(),SortName());
+  if (mysetup.DescendSorting)
+     return strcasecmp(r->SortName(), SortName());
   else
-    return strcasecmp(SortName(),r->SortName());
+     return strcasecmp(SortName(), r->SortName());
 }
 
 // --- myRecList --------------------------------------------------------------
@@ -406,174 +399,145 @@ void WorkerThread::CancelCut(string Path)
 
 #ifndef USE_VDR_CUTTER
 // this based mainly upon VDR's code (cutter.c)
-void WorkerThread::Cut(string From,string To)
+void WorkerThread::Cut(string From, string To)
 {
-  cUnbufferedFile *fromfile=NULL,*tofile=NULL;
-  cFileName *fromfilename=NULL,*tofilename=NULL;
-  cIndexFile *fromindex=NULL,*toindex=NULL;
-  cMarks frommarks,tomarks;
+  cUnbufferedFile *fromfile = NULL, *tofile = NULL;
+  cFileName *fromfilename = NULL, *tofilename = NULL;
+  cIndexFile *fromindex = NULL, *toindex = NULL;
+  cMarks frommarks, tomarks;
   cMark *mark;
-  const char *error=NULL;
+  const char *error = NULL;
   uchar buffer[MAXFRAMESIZE];
-  int index,currentfilenumber=0,lastiframe=0;
-  bool lastmark=false,cutin=true;
-  off_t maxVideoFileSize=MEGABYTE(Setup.MaxVideoFileSize);
-
+  int index, currentfilenumber = 0, lastiframe = 0;
+  bool lastmark = false, cutin = true;
+  off_t maxVideoFileSize = MEGABYTE(Setup.MaxVideoFileSize);
   bool isPesRecording;
   uint16_t filenumber;
-  off_t fileoffset,filesize=0;
+  off_t fileoffset, filesize = 0;
   int length;
   bool picturetype;
 
   cRecording Recording(From.c_str());
-  isPesRecording=Recording.IsPesRecording();
-  if(frommarks.Load(From.c_str(),Recording.FramesPerSecond(),isPesRecording) && frommarks.Count())
-  {
-    fromfilename=new cFileName(From.c_str(),false,true,isPesRecording);
-    tofilename=new cFileName(To.c_str(),true,false,isPesRecording);
-    fromindex=new cIndexFile(From.c_str(),false,isPesRecording);
-    toindex=new cIndexFile(To.c_str(),true,isPesRecording);
-    tomarks.Load(To.c_str(),Recording.FramesPerSecond(),isPesRecording);
-    if(isPesRecording && maxVideoFileSize > MEGABYTE(MAXVIDEOFILESIZEPES))
-      maxVideoFileSize=MEGABYTE(MAXVIDEOFILESIZEPES);
-  }
-  else
-  {
-    esyslog("[extrecmenu] no editing marks found for %s",From.c_str());
-    return;
-  }
-
-  if((mark=frommarks.First())!=NULL)
-  {
-    if(!(fromfile=fromfilename->Open()) || !(tofile=tofilename->Open()))
-      return;
-    fromfile->SetReadAhead(MEGABYTE(20));
-    index=mark->Position();
-    mark=frommarks.Next(mark);
-    tomarks.Add(0);
-    tomarks.Save();
-  }
-  else
-  {
-    esyslog("[extrecmenu] no editing marks found for %s",From.c_str());
-    return;
-  }
-
+  isPesRecording = Recording.IsPesRecording();
+  if (frommarks.Load(From.c_str(), Recording.FramesPerSecond(), isPesRecording) && frommarks.Count()) {
+     fromfilename = new cFileName(From.c_str(), false, true, isPesRecording);
+     tofilename = new cFileName(To.c_str(), true, false, isPesRecording);
+     fromindex = new cIndexFile(From.c_str(), false, isPesRecording);
+     toindex = new cIndexFile(To.c_str(), true, isPesRecording);
+     tomarks.Load(To.c_str(), Recording.FramesPerSecond(), isPesRecording);
+     if (isPesRecording && maxVideoFileSize > MEGABYTE(MAXVIDEOFILESIZEPES))
+        maxVideoFileSize = MEGABYTE(MAXVIDEOFILESIZEPES);
+     }
+  else {
+     esyslog("[extrecmenu] no editing marks found for %s", From.c_str());
+     return;
+     }
+  if ((mark = frommarks.First()) != NULL) {
+     if (!(fromfile = fromfilename->Open()) || !(tofile = tofilename->Open()))
+        return;
+     fromfile->SetReadAhead(MEGABYTE(20));
+     index = mark->Position();
+     mark = frommarks.Next(mark);
+     tomarks.Add(0);
+     tomarks.Save();
+     }
+  else {
+     esyslog("[extrecmenu] no editing marks found for %s", From.c_str());
+     return;
+     }
   isyslog("[extecmenu] editing %s",From.c_str());
-  while(fromindex->Get(index++,&filenumber,&fileoffset,&picturetype,&length) && Running() && !cancelcut)
-  {
-    AssertFreeDiskSpace(-1);
-    
-    if(filenumber!=currentfilenumber)
-    {
-      fromfile=fromfilename->SetOffset(filenumber,fileoffset);
-      fromfile->SetReadAhead(MEGABYTE(20));
-      currentfilenumber=filenumber;
-    }
-    if(fromfile)
-    {
-      int len=ReadFrame(fromfile,buffer,length,sizeof(buffer));
-      if(len<0)
-      {
-        error="ReadFrame";
-        break;
-      }
-      if(len!=length)
-      {
-        currentfilenumber=0;
-        length=len;
-      }
-    }
-    else
-    {
-      error="fromfile";
-      break;
-    }
-    if(picturetype)
-    {
-      if(lastmark)
-        break;
-      if(filesize > maxVideoFileSize)
-      {
-        tofile=tofilename->NextFile();
-        if(!tofile)
-        {
-          error="tofile 1";
-          break;
+  while (fromindex->Get(index++, &filenumber, &fileoffset, &picturetype, &length) && Running() && !cancelcut) {
+     AssertFreeDiskSpace(-1);
+     if (filenumber != currentfilenumber) {
+        fromfile = fromfilename->SetOffset(filenumber, fileoffset);
+        fromfile->SetReadAhead(MEGABYTE(20));
+        currentfilenumber = filenumber;
         }
-        filesize=0;
-      }
-      lastiframe=0;
-      if(cutin)
-      {
-        if(isPesRecording)
-          cRemux::SetBrokenLink(buffer,length);
+     if (fromfile) {
+        int len = ReadFrame(fromfile, buffer, length, sizeof(buffer));
+        if (len < 0) {
+           error = "ReadFrame";
+           break;
+           }
+        if (len != length) {
+           currentfilenumber = 0;
+           length = len;
+           }
+        }
+     else {
+        error = "fromfile";
+        break;
+        }
+     if (picturetype) {
+        if (lastmark)
+           break;
+        if (filesize > maxVideoFileSize) {
+           tofile = tofilename->NextFile();
+           if (!tofile) {
+              error = "tofile 1";
+              break;
+              }
+           filesize = 0;
+           }
+        lastiframe = 0;
+        if (cutin) {
+           if (isPesRecording)
+              cRemux::SetBrokenLink(buffer, length);
+           else
+              TsSetTeiOnBrokenPackets(buffer, length);
+           cutin = false;
+           }
+        }
+     if (tofile->Write(buffer, length) < 0) {
+        error = "safe_write";
+        break;
+        }
+     if (!toindex->Write(picturetype, (uint16_t)(tofilename->Number()), filesize)) {
+        error = "toindex";
+        break;
+        }
+     filesize += length;
+     if (!lastiframe)
+        lastiframe = toindex->Last();
+     if (mark && index >= mark->Position()) {
+        mark = frommarks.Next(mark);
+        tomarks.Add(lastiframe);
+        if (mark)
+           tomarks.Add(toindex->Last() + 1);
+        tomarks.Save();
+        if (mark) {
+           index = mark->Position();
+           mark = frommarks.Next(mark);
+           currentfilenumber = 0;
+           cutin = true;
+           if (Setup.SplitEditedFiles) {
+              tofile = tofilename->NextFile();
+              if (!tofile) {
+                 error = "tofile 2";
+                 break;
+                 }
+              filesize = 0;
+              }
+           }
         else
-          TsSetTeiOnBrokenPackets(buffer,length);
-        cutin=false;
-      }
-    }
-    if(tofile->Write(buffer,length)<0)
-    {
-      error="safe_write";
-      break;
-    }
-    if(!toindex->Write(picturetype,(uint16_t)(tofilename->Number()),filesize))
-    {
-      error="toindex";
-      break;
-    }
-    filesize+=length;
-    if(!lastiframe)
-      lastiframe=toindex->Last();
-      
-    if(mark && index >= mark->Position())
-    {
-      mark=frommarks.Next(mark);
-      tomarks.Add(lastiframe);
-      if(mark)
-        tomarks.Add(toindex->Last()+1);
-      tomarks.Save();
-      if(mark)
-      {
-        index=mark->Position();
-        mark=frommarks.Next(mark);
-        currentfilenumber=0;
-        cutin=true;
-        if(Setup.SplitEditedFiles)
-        {
-          tofile=tofilename->NextFile();
-          if(!tofile)
-          {
-            error="tofile 2";
-            break;
-          }
-          filesize=0;
+           lastmark = true;
         }
-      }
-      else
-        lastmark=true;
-    }
-
-    if(mysetup.LimitBandwidth)
-      usleep(10);
-  }
-  if(!Running() || cancelcut || error)
-  {
-    if(error)
-      esyslog("[extrecmenu] ERROR: '%s' during editing process",error);
-    else
-      isyslog("[extrecmenu] editing process canceled, deleting edited recording");
-
-    cancelcut=false;
-    RemoveVideoFile(To.c_str());
-    Recordings.DelByName(To.c_str());
-  }
-  else
-  {
-    isyslog("[extrecmenu] editing process ended");
-    cRecordingUserCommand::InvokeCommand(RUC_EDITEDRECORDING,To.c_str());
-  }
+     if (mysetup.LimitBandwidth)
+        usleep(10);
+     }
+  if (!Running() || cancelcut || error) {
+     if (error)
+        esyslog("[extrecmenu] ERROR: '%s' during editing process", error);
+     else
+        isyslog("[extrecmenu] editing process canceled, deleting edited recording");
+     cancelcut = false;
+     RemoveVideoFile(To.c_str());
+     Recordings.DelByName(To.c_str());
+     }
+  else {
+     isyslog("[extrecmenu] editing process ended");
+     cRecordingUserCommand::InvokeCommand(RUC_EDITEDRECORDING, To.c_str());
+     }
   Recordings.TouchUpdate();
   delete fromfilename;
   delete tofilename;
@@ -584,36 +548,31 @@ void WorkerThread::Cut(string From,string To)
 
 bool WorkerThread::IsMoving(string Path)
 {
-  for(MoveListItem *item=MoveBetweenFileSystemsList->First();item;item=MoveBetweenFileSystemsList->Next(item))
-  {
-    if(Path==item->From() && !item->GetMoveCanceled())
-      return true;
-  }
+  for (MoveListItem *item = MoveBetweenFileSystemsList->First(); item; item = MoveBetweenFileSystemsList->Next(item)) {
+     if (Path == item->From() && !item->GetMoveCanceled())
+        return true;
+     }
   return false;
 }
 
 void WorkerThread::CancelMove(string Path)
 {
-  for(MoveListItem *item=MoveBetweenFileSystemsList->First();item;item=MoveBetweenFileSystemsList->Next(item))
-  {
-    if(Path==item->From())
-    {
-      if(item->GetMoveInProgress())
-      {
-        cancelmove=true;
-        item->SetMoveCanceled();
-      }
-      else
-        MoveBetweenFileSystemsList->Del(item);
-
-      return;
-    }
-  }
+  for (MoveListItem *item = MoveBetweenFileSystemsList->First(); item; item = MoveBetweenFileSystemsList->Next(item)) {
+     if (Path == item->From()) {
+        if (item->GetMoveInProgress()) {
+           cancelmove = true;
+           item->SetMoveCanceled();
+           }
+        else
+           MoveBetweenFileSystemsList->Del(item);
+        return;
+        }
+     }
 }
 
-void WorkerThread::AddToMoveList(string From,string To)
+void WorkerThread::AddToMoveList(string From, string To)
 {
-  MoveBetweenFileSystemsList->Add(new MoveListItem(From,To));
+  MoveBetweenFileSystemsList->Add(new MoveListItem(From, To));
 #if VDRVERSNUM >= 20301
 	//TODO???
 #else
@@ -623,160 +582,125 @@ void WorkerThread::AddToMoveList(string From,string To)
 
 bool WorkerThread::Move(string From,string To)
 {
-  if(!MakeDirs(To.c_str(),true))
-  {
-    Skins.QueueMessage(mtError,tr("Creating directories failed!"));
-    return false;
-  }
-
-  isyslog("[extrecmenu] moving '%s' to '%s'",From.c_str(),To.c_str());
-
-  DIR *dir=NULL;
+  if (!MakeDirs(To.c_str(), true)) {
+     Skins.QueueMessage(mtError, tr("Creating directories failed!"));
+     return false;
+     }
+  isyslog("[extrecmenu] moving '%s' to '%s'", From.c_str(), To.c_str());
+  DIR *dir = NULL;
   struct dirent *entry;
-  int infile=-1,outfile=-1;
-
-  if((dir=opendir(From.c_str()))!=NULL)
-  {
-    bool ok=true;
-    // copy each file in this dir, except sub-dirs
-    while((entry=readdir(dir))!=NULL)
-    {
-      string from,to;
-      from=From+"/"+entry->d_name;
-      to=To+"/"+entry->d_name;
-
-      AssertFreeDiskSpace(-1);
-
-      struct stat st;
-      if(stat(from.c_str(),&st)==0)
-      {
-        if(S_ISREG(st.st_mode))
-        {
-          isyslog("[extrecmenu] moving '%s'",entry->d_name);
-
-          ssize_t sz,sz_read=1,sz_write;
-          if(stat(from.c_str(),&st)==0 && (infile=open(from.c_str(),O_RDONLY))!=-1 && (outfile=open(to.c_str(),O_WRONLY|O_CREAT|O_EXCL,st.st_mode))!=-1)
-          {
-            char buf[BUFFERSIZE];
-            while(sz_read>0 && (sz_read=read(infile,buf,BUFFERSIZE))>0)
-            {
-              AssertFreeDiskSpace(-1);
-
-              sz_write=0;
-              do
-              {
-                if(cancelmove || !Running())
-                {
-                  cancelmove=false;
-
-                  close(infile);
-                  close(outfile);
-                  closedir(dir);
-
-                  isyslog("[extrecmenu] moving canceled");
-
-                  cVideoDirectory::RemoveVideoFile(To.c_str());
-
-                  return true;
-                }
-
-                if((sz=write(outfile,buf+sz_write,sz_read-sz_write))<0)
-                {
-                  close(infile);
-                  close(outfile);
-                  closedir(dir);
-
-                  Skins.Message(mtError,tr("Rename/Move failed!"));
-                  esyslog("[extrecmenu] WorkerThread::Move() - write() - %s",strerror(errno));
-                  return false;
-                }
-                sz_write+=sz;
+  int infile = -1, outfile = -1;
+  if ((dir = opendir(From.c_str())) != NULL) {
+     bool ok = true;
+     // copy each file in this dir, except sub-dirs
+     while ((entry =readdir(dir)) != NULL) {
+        string from, to;
+        from = From + "/" + entry->d_name;
+        to = To + "/" + entry->d_name;
+        AssertFreeDiskSpace(-1);
+        struct stat st;
+        if (stat(from.c_str(), &st) == 0) {
+           if (S_ISREG(st.st_mode)) {
+              isyslog("[extrecmenu] moving '%s'", entry->d_name);
+              ssize_t sz, sz_read = 1, sz_write;
+              if (stat(from.c_str(), &st) == 0 && (infile = open(from.c_str(), O_RDONLY)) != -1 && (outfile = open(to.c_str(), O_WRONLY | O_CREAT | O_EXCL, st.st_mode)) != -1) {
+                 char buf[BUFFERSIZE];
+                 while (sz_read > 0 && (sz_read = read(infile, buf, BUFFERSIZE)) > 0) {
+                    AssertFreeDiskSpace(-1);
+                    sz_write = 0;
+                    do {
+                       if (cancelmove || !Running()) {
+                          cancelmove = false;
+                          close(infile);
+                          close(outfile);
+                          closedir(dir);
+                          isyslog("[extrecmenu] moving canceled");
+                          cVideoDirectory::RemoveVideoFile(To.c_str());
+                          return true;
+                          }
+                       if ((sz = write(outfile, buf + sz_write, sz_read-sz_write)) < 0) {
+                          close(infile);
+                          close(outfile);
+                          closedir(dir);
+                          Skins.Message(mtError, tr("Rename/Move failed!"));
+                          esyslog("[extrecmenu] WorkerThread::Move() - write() - %s", strerror(errno));
+                          return false;
+                          }
+                       sz_write += sz;
+                       }
+                       while (sz_write < sz_read);
+                    if (mysetup.LimitBandwidth)
+                       usleep(10);
+                    }
+                 close(infile);
+                 close(outfile);
+                 }
+              else {
+                 ok = false;
+                 break;
+                 }
               }
-              while(sz_write<sz_read);
-
-              if(mysetup.LimitBandwidth)
-                usleep(10);
-            }
-            close(infile);
-            close(outfile);
-          }
-          else
-          {
-            ok=false;
-            break;
-          }
+           }
+        else {
+           ok = false;
+           break;
+           }
         }
-      }
-      else
-      {
-        ok=false;
-        break;
-      }
-    }
-    if(ok)
-    {
-      closedir(dir);
-
+     if (ok) {
+        closedir(dir);
 #if VDRVERSNUM >= 20301
-      LOCK_RECORDINGS_WRITE
-      cRecording rec(From.c_str());
-      rec.Delete();
-      Recordings->DelByName(From.c_str());
-      Recordings->AddByName(To.c_str());
+        LOCK_RECORDINGS_WRITE
+        cRecording rec(From.c_str());
+        rec.Delete();
+        Recordings->DelByName(From.c_str());
+        Recordings->AddByName(To.c_str());
 #else
-      cThreadLock RecordingsLock(&Recordings);
-      cRecording rec(From.c_str());
-      rec.Delete();
-      Recordings.DelByName(From.c_str());
-      Recordings.AddByName(To.c_str());
+        cThreadLock RecordingsLock(&Recordings);
+        cRecording rec(From.c_str());
+        rec.Delete();
+        Recordings.DelByName(From.c_str());
+        Recordings.AddByName(To.c_str());
 #endif
-
-      string cmdstring="move \"";
-      cmdstring+=myStrEscape(From,"'\\\"$");
-      cmdstring+="\"";
-      cRecordingUserCommand::InvokeCommand(cmdstring.c_str(),To.c_str());
-
+        string cmdstring = "move \"";
+        cmdstring += myStrEscape(From, "'\\\"$");
+        cmdstring += "\"";
+        cRecordingUserCommand::InvokeCommand(cmdstring.c_str(), To.c_str());
 #if VDRVERSNUM >= 20301
-      Recordings->TouchUpdate();
+        Recordings->TouchUpdate();
 #else
-      Recordings.TouchUpdate();
+        Recordings.TouchUpdate();
 #endif
-
-      return true;
-    }
-  }
-  if(dir)
-    closedir(dir);
-  if(infile!=-1)
-    close(infile);
-  if(outfile!=-1)
-    close(outfile);
-
-  Skins.QueueMessage(mtError,tr("Rename/Move failed!"));
-  esyslog("[extrecmenu] WorkerThread::Move() - %s",strerror(errno));
+        return true;
+        }
+     }
+  if (dir)
+     closedir(dir);
+  if (infile != -1)
+     close(infile);
+  if (outfile != -1)
+     close(outfile);
+  Skins.QueueMessage(mtError, tr("Rename/Move failed!"));
+  esyslog("[extrecmenu] WorkerThread::Move() - %s", strerror(errno));
   return false;
 }
 
 // --- Icons ------------------------------------------------------------------
-bool Icons::IsUTF8=false;
+bool Icons::IsUTF8 = false;
 
 void Icons::InitCharSet()
 {
   // Taken from VDR's vdr.c
-  char *CodeSet=NULL;
-  if(setlocale(LC_CTYPE, ""))
-    CodeSet=nl_langinfo(CODESET);
-  else
-  {
-    char *LangEnv=getenv("LANG"); // last resort in case locale stuff isn't installed
-    if(LangEnv)
-    {
-      CodeSet=strchr(LangEnv,'.');
-      if(CodeSet)
-        CodeSet++; // skip the dot
-    }
-  }
-
-  if(CodeSet && strcasestr(CodeSet,"UTF-8")!=0)
-    IsUTF8=true;
+  char *CodeSet = NULL;
+  if (setlocale(LC_CTYPE, ""))
+     CodeSet = nl_langinfo(CODESET);
+  else {
+     char *LangEnv = getenv("LANG"); // last resort in case locale stuff isn't installed
+     if (LangEnv) {
+        CodeSet = strchr(LangEnv, '.');
+        if (CodeSet)
+           CodeSet++; // skip the dot
+        }
+     }
+  if (CodeSet && strcasestr(CodeSet, "UTF-8") != 0)
+     IsUTF8 = true;
 }
