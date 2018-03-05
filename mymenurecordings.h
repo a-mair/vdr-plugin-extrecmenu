@@ -73,6 +73,7 @@ class myMenuRecordings : public cOsdMenu
   static cString fileName;
   char *base;
   int level;
+  int Counter;
   int helpkeys;
   bool editMenu;
   bool deletedRec;
@@ -119,9 +120,11 @@ private:
   char *base;
   int level;
   int helpKeys;
+  int Counter;
   static cString path;
   static cString fileName;
   const cRecordingFilter *filter;
+  bool hadcutterthread;
   void Set(bool Refresh = false);
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);

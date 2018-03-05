@@ -510,6 +510,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   deletedRec = false;
   buttonRed = NULL;
   hadcutterthread = false;
+  Counter = 0;
 
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
 
@@ -1197,7 +1198,7 @@ eOSState myMenuRecordings::Yellow(void)
         else
            path = ri->Name();
         if (Interface->Confirm(tr("Cancel moving?"))) {
-           LOCK_RECORDINGS_READ
+           LOCK_RECORDINGS_READ;
            for (const cRecording *recording = Recordings->First(); recording; recording = Recordings->Next(recording))
            {
                if (!strncmp(path.c_str(), recording->Name(), path.length()))
@@ -1240,6 +1241,7 @@ eOSState myMenuRecordings::Yellow(void)
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
+
   if (MoveCutterThread.Working()) {
      dsyslog ("%s %s %d Cutterthread active\n", __FILE__, __func__,  __LINE__);
      hadcutterthread = true;
@@ -1331,12 +1333,13 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
            ri->SetRecording(riSub->Recording());
         }
      {
-     LOCK_RECORDINGS_WRITE; // to trigger a state change
+        LOCK_RECORDINGS_WRITE; // to trigger a state change
      }
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
      }
+
   if (!HasSubMenu()) {
      if (HadSubMenu) {
         dsyslog ("%s %s %d SubMenu\n", __FILE__, __func__,  __LINE__);
@@ -1348,13 +1351,11 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
               return osBack;
            }
         }
-//     if (MoveCutterThread.IsCutterQueueEmpty() || MoveCutterThread.IsMoveListEmpty()) {
-//        LOCK_RECORDINGS_WRITE; // to trigger a state change
-//        }
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
      }
+
   if (hadcutterthread) {
      if (!MoveCutterThread.Working()) {
         hadcutterthread = false;
@@ -1363,13 +1364,18 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
            return osBack;
            }
         }
-     {
-     LOCK_RECORDINGS_WRITE; // to trigger a state change
-     }
-     Set(true);
+     if (Counter == 5) {
+        {
+        LOCK_RECORDINGS_WRITE; // to trigger a state change
+        }
+        Set(true);
+	Counter = 0;
+        }
+     Counter++;
      if (Key != kNone)
         SetHelpKeys();
      }
+
   if (!((state == osUnknown) || (state == osContinue)))
      dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
   return state;
@@ -1411,6 +1417,7 @@ myMenuUndeleteRecordings::myMenuUndeleteRecordings(const char *Base, int Level, 
   level = Setup.RecordingDirs ? Level : -1;
   filter = Filter;
   helpKeys = -1;
+  Counter = 0;
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
   Set();
   if (Current() < 0)
@@ -1452,7 +1459,6 @@ void myMenuUndeleteRecordings::SetHelpKeys(void)
 
 void myMenuUndeleteRecordings::Set(bool Refresh)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (cRecordings::GetDeletedRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
      const char *CurrentRecording = *fileName;
@@ -1494,9 +1500,11 @@ void myMenuUndeleteRecordings::Set(bool Refresh)
            }
         }
      recordingsStateKey.Remove(false);
-     if (Refresh)
-        Display();
      dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+     if (Refresh) {
+        Display();
+        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+        }
      }
 }
 
@@ -1600,14 +1608,18 @@ eOSState myMenuUndeleteRecordings::Remove(void)
 eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
-  eOSState state = cOsdMenu::ProcessKey(Key);
 
+  if (MoveCutterThread.Working())
+     hadcutterthread = true;
+
+  eOSState state = cOsdMenu::ProcessKey(Key);
+/*
   if (!((state == osUnknown) || (state == osContinue)))
      dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
 
   if (!(Key == kNone))
      dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
-
+*/
   if (state == osUnknown) {
      switch (Key) {
        case kOk:     Open();
@@ -1623,6 +1635,7 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
        default: break;
        }
      }
+
   if ((Key == kYellow || Key == kGreen) && HadSubMenu && !HasSubMenu()) {
      // the last recording in a subdirectory was deleted, so let's go back up
      cOsdMenu::Del(Current());
@@ -1630,7 +1643,22 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
         return osBack;
      Display();
      }
-  if (!HasSubMenu() && Key != kNone)
-     SetHelpKeys();
+
+  if (hadcutterthread) {
+     if (!MoveCutterThread.Working())
+        hadcutterthread = false;
+     if (Counter == 4) {
+        dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
+//        {
+//        LOCK_DELETEDRECORDINGS_WRITE; // to trigger a state change
+//        }
+        Set(true);
+	Counter = 0;
+        }
+     Counter++;
+     if (Key != kNone)
+        SetHelpKeys();
+     }
+
   return state;
 }

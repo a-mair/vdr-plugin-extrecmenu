@@ -108,7 +108,7 @@ msgid "Button$Delete marks"
 msgstr "Marken löschen"
 
 msgid "Recording vanished!"
-msgstr "Die Aufzeichnung ist verschwunden!"
+msgstr "Die Aufnahme ist verschwunden!"
 
 msgid "Edited version already exists - overwrite?"
 msgstr "Geschnittene Version existiert bereits - überschreiben?"
@@ -175,7 +175,7 @@ msgid "Please attach Archive-HDD %s"
 msgstr "Bitte Archiv-HDD %s anschliessen"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr "Aufzeichnung auf der Archiv-HDD nicht gefunden!"
+msgstr "Aufnahme auf der Archiv-HDD nicht gefunden!"
 
 msgid "Error while linking [0-9]*.vdr!"
 msgstr "Fehler beim Anlegen der Symlinks [0-9]*.vdr!"
@@ -197,7 +197,7 @@ msgid "No DVD in drive!"
 msgstr "Keine DVD im Laufwerk!"
 
 msgid "Recording not found on DVD!"
-msgstr "Aufzeichnung auf DVD nicht gefunden!"
+msgstr "Aufnahme auf DVD nicht gefunden!"
 
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr "Skript 'dvdarchive.sh' wurde nicht gefunden!"
@@ -224,13 +224,13 @@ msgid "descending"
 msgstr "absteigend"
 
 msgid "Show nr. of new recordings of a directory"
-msgstr "Anzahl der neuen Aufz. eines Ordners anzeigen"
+msgstr "Anzahl der neuen Aufn. eines Ordners anzeigen"
 
 msgid "Maximum number of recordings per directory"
-msgstr "Maximale Zahl der Aufzeichnungen pro Ordner"
+msgstr "Maximale Zahl der Aufnahmen pro Ordner"
 
 msgid "Items to show in recording list"
-msgstr "Anzuzeigende Elemente im Aufzeichnungs-Menü"
+msgstr "Anzuzeigende Elemente im Aufnahmen-Menü"
 
 msgid "Show alternative to new marker"
 msgstr "Alternative zu Neu-Marker anzeigen"
@@ -251,7 +251,7 @@ msgid "Replace original recordings menu"
 msgstr "Originales Aufzeichnungsmenü ersetzen"
 
 msgid "Jump to last replayed recording"
-msgstr "Springe zur zuletzt abgespielten Aufzeichnung"
+msgstr "Springe zur zuletzt abgespielten Aufnahme"
 
 msgid "Call plugin after playback"
 msgstr "Nach Wiedergabe Plugin aufrufen"
@@ -272,19 +272,19 @@ msgid "Blank"
 msgstr "Leerzeichen"
 
 msgid "Date of Recording"
-msgstr "Datum der Aufzeichnung"
+msgstr "Datum der Aufnahme"
 
 msgid "Time of Recording"
-msgstr "Uhrzeit der Aufzeichnung"
+msgstr "Uhrzeit der Aufnahme"
 
 msgid "Date and Time of Recording"
-msgstr "Datum und Uhrzeit der Aufzeichnung"
+msgstr "Datum und Uhrzeit der Aufnahme"
 
 msgid "Length of Recording"
-msgstr "Dauer der Aufzeichnung"
+msgstr "Dauer der Aufnahme"
 
 msgid "Rating of Recording"
-msgstr "Bewertung der Aufzeichnung"
+msgstr "Bewertung der Aufnahme"
 
 msgid "Content of File"
 msgstr "Inhalt einer Datei"
@@ -338,13 +338,13 @@ msgid "No editing sequences defined!"
 msgstr "Keine Schnittsequenz vorhanden!"
 
 msgid "Added recording to cutter queue"
-msgstr "Aufzeichnung der Schnitt-Warteschlange hinzugefügt"
+msgstr "Aufnahme der Schnitt-Warteschlange hinzugefügt"
 
 msgid "Deleted Recordings"
 msgstr "gelöschte Aufnahmen"
 
 msgid "Button$RECORDINGS"
-msgstr "AUFZEICHNUNGEN"
+msgstr "AUFNAHMEN"
 
 msgid "Button$Undelete"
 msgstr "Wiederherstellen"
@@ -353,7 +353,7 @@ msgid "Button$Destroy"
 msgstr "Löschen"
 
 msgid "Restore recording?"
-msgstr "Aufzeichnung wiederherstellen?"
+msgstr "Aufnahme wiederherstellen?"
 
 msgid "Error while removing recording!"
 msgstr "Fehler beim Löschen der Aufnahme!"
@@ -362,7 +362,7 @@ msgid "Error while restoring recording!"
 msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
 
 msgid "Delete recording?"
-msgstr "Aufzeichnung löschen?"
+msgstr "Aufnahme löschen?"
 
 msgid "Creating directories failed!"
 msgstr "Erstellen des Verzeichnisses fehlgeschlagen!"
@@ -374,7 +374,7 @@ msgid "Cutter queue not empty"
 msgstr "Schnitt-Warteschlange nicht leer"
 
 msgid "Move recordings in progress"
-msgstr "Es werden Aufzeichnungen verschoben"
+msgstr "Es werden Aufnahmen verschoben"
 
 msgid "Can't start editing process!"
 msgstr "Kann Schneidevorgang nicht starten!"

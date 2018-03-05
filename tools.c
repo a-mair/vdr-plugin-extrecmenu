@@ -265,8 +265,10 @@ void WorkerThread::Action()
 
     if ((moveitem = MoveBetweenFileSystemsList->First()) != NULL) {
        moveitem->SetMoveInProgress();
-       if (Move(moveitem->From(), moveitem->To()))
+       if (Move(moveitem->From(), moveitem->To())) {
           MoveBetweenFileSystemsList->Del(moveitem);
+          LOCK_DELETEDRECORDINGS_WRITE;
+          }
        else
           // error occured -> empty move queue
           MoveBetweenFileSystemsList->Clear();
@@ -276,6 +278,7 @@ void WorkerThread::Action()
 
     if (cutEnd && moveEnd) {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
+//      LOCK_DELETEDRECORDINGS_WRITE;
       break;
       }
 
