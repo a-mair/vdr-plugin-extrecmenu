@@ -111,6 +111,32 @@ class myMenuRecordings : public cOsdMenu
   void mySetCols(void);
 };
 
+// --- myMenuUndeleteRecordings --------------------------------------------
+
+class myMenuUndeleteRecordings : public cOsdMenu {
+private:
+  char *base;
+  int level;
+  int helpKeys;
+  static cString path;
+  static cString fileName;
+  const cRecordingFilter *filter;
+  void Set(bool Refresh = false);
+  bool Open(bool OpenSubMenus = false);
+  void SetHelpKeys(void);
+  eOSState Remove(void);
+  eOSState Undelete(void);
+  eOSState Info(void);
+  eOSState Sort(void);
+  cStateKey recordingsStateKey;
+protected:
+  cString DirectoryName(void);
+public:
+  myMenuUndeleteRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
+  ~myMenuUndeleteRecordings(void);
+  virtual eOSState ProcessKey(eKeys Key);
+};
+
 // --- myMenuMoveRecording ----------------------------------------------------
 class myMenuMoveRecording : public cOsdMenu {
 private:
