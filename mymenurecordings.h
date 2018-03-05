@@ -32,7 +32,6 @@ private:
   char *title;
   char *name;
   const char *filename;
-  std::string uniqid; // this is the unique name that identifies a recording
 public:
 #if VDRVERSNUM >= 20301
   myMenuRecordingItem(const cRecording *Recording, int Level);
@@ -51,7 +50,6 @@ public:
   bool IsHDD() {return ishdd;}
   void SetDirIsMoving(bool moving) { dirismoving = moving; }
   bool GetDirIsMoving() {return dirismoving; }
-  const char *UniqID() {return uniqid.length() ? uniqid.c_str() : ""; }
   virtual void SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable);
 };
 
@@ -82,6 +80,8 @@ class myMenuRecordings : public cOsdMenu
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);
   void Title();
+  bool MountHDD(const char *Name);
+  int MountDVD(const char *Name);
   cRecording *GetRecording(myMenuRecordingItem *Item);
   eOSState Play(void);
   eOSState Rewind(void);

@@ -566,6 +566,10 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
         struct tm *t=localtime_r(&start,&tm_r);
         // display symbol
         buffer = filename;
+#ifdef USE_WAREAGLEICON
+        isdvd = Recording->IsDVD();
+        ishdd = Recording->IsHDD();
+#else
         if (Recording->IsPesRecording())
            buffer += "/001.vdr";
         else
@@ -578,6 +582,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
            buffer += "/hdd.vdr";
            ishdd =! access(buffer.c_str(), R_OK);
            }
+#endif /* WAREAGLEICON */
         if (MoveCutterThread.IsMoving(filename))
            titlebuffer << Icons::MovingRecording(); // moving recording
         else if (ishdd)
@@ -911,7 +916,7 @@ int myMenuRecordings::FreeMB()
 {
   if (lastFreeMB <= 0 || (time(NULL) - lastDiskSpaceCheck) > DISKSPACECHEK) {
      int freediskspace = 0;
-     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
      if (mysetup.FileSystemFreeMB) {
         string path = cVideoDirectory::Name();
         path += "/";
@@ -1032,7 +1037,7 @@ void myMenuRecordings::SetHelpKeys(void)
          deletedrec = false;
       }
       if (newhelpkeys != helpkeys || deletedrec != deletedRec) {
-         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
          if (newhelpkeys == 1)
             buttonRed = deletedrec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
          else if (newhelpkeys > 1 && newhelpkeys < 6)
@@ -1126,13 +1131,13 @@ void myMenuRecordings::Set(bool Refresh)
         }
      if (Current() < 0)
         SetCurrent(Get(current)); // last resort, in case the recording was deleted
-     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
      SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
      recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
      ForceFreeMbUpdate();
      Title();
      if (Refresh) {
-        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
         SetHelpKeys();
         Display();
         }
@@ -1180,11 +1185,6 @@ bool myMenuRecordings::Open(bool OpenSubMenus)
 // plays a recording
 eOSState myMenuRecordings::Play(void)
 {
-  cString msg;
-  const char *name = NULL;
-
-  char path[MaxFileName];
-
   if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
 #ifdef USE_PINPLUGIN
     if (cStatus::MsgReplayProtected(ri->Recording(), ri->Name(), base, ri->IsDirectory()) == true)
@@ -1194,119 +1194,18 @@ eOSState myMenuRecordings::Play(void)
       Open();
     else {
       if (ri->Recording()) {
+//        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
         if (ri->IsHDD()) {
-          char hddnr[BUFSIZ];
-          cString buffer;
-          FILE *f;
-
-          buffer = cString::sprintf("%s/hdd.vdr", ri->Recording()->FileName());
-            if ((f = fopen(buffer, "r")) != NULL) {
-              // get the hdd id
-              if (fgets(hddnr, sizeof(hddnr), f)) {
-                char *p = strchr(hddnr, '\n');
-                if (p)
-                  *p = 0;
-                }
-              fclose(f);
-              }
-
-            msg = cString::sprintf(tr("Please attach Archive-HDD %s"), hddnr);
-            if (Interface->Confirm(msg)) {
-              // recording is an archive hdd
-              strcpy(path, ri->Recording()->FileName());
-              name = strrchr(path, '/') + 1;
-              msg = cString::sprintf("hddarchive.sh mount \"%s\" '%s'", *strescape(path, "'"), *strescape(name, "'\\\"$"));
-              isyslog("[extrecmenu] calling %s to mount Archive-HDD", *msg);
-              int result = SystemExec(msg);
-              isyslog("[extrecmenu] hddarchive.sh returns %d", result);
-              if (result) {
-                result = result/256;
-                if(result == 1)
-                  Skins.Message(mtError, tr("Error while mounting Archive-HDD!"));
-                if(result == 3)
-                  Skins.Message(mtError, tr("Recording not found on Archive-HDD!"));
-                if(result == 4)
-                  Skins.Message(mtError, tr("Error while linking [0-9]*.vdr!"));
-                if(result == 5)
-                  Skins.Message(mtError, tr("sudo or mount --bind / umount error (vfat system)"));
-                if(result == 127)
-                  Skins.Message(mtError, tr("Script 'hddarchive.sh' not found!"));
-                return osContinue;
-                }
-              washdd = true;
-              }
-            else {
+           if (!MountHDD(ri->Recording()->FileName()))
               return osContinue;
-              }
-          }
-        else if (ri->IsDVD()) {
-          bool isvideodvd = false;
-          char dvdnr[BUFSIZ];
-	  cString buffer;
-          FILE *f;
-
-          buffer = cString::sprintf("%s/dvd.vdr", ri->Recording()->FileName());
-          if ((f = fopen(buffer, "r")) != NULL) {
-            // get the dvd id
-            if (fgets(dvdnr, sizeof(dvdnr), f)) {
-              char *p = strchr(dvdnr, '\n');
-              if (p)
-                *p = 0;
-              }
-            // determine if dvd is a video dvd
-            char tmp[BUFSIZ];
-            if (fgets(tmp, sizeof(dvdnr) ,f))
-              isvideodvd = true;
-            fclose(f);
-            }
-
-          msg = cString::sprintf(tr("Please insert DVD %s"), dvdnr);
-          if (Interface->Confirm(msg)) {
-            // recording is a video dvd
-            if (isvideodvd) {
-              cPlugin *plugin = cPluginManager::GetPlugin("dvd");
-              if (plugin) {
-                cOsdObject *osd=plugin->MainMenuAction();
-                delete osd;
-                osd = NULL;
-                return osEnd;
-                }
-              else {
-                Skins.Message(mtError, tr("DVD plugin is not installed!"));
-                return osContinue;
-                }
-              }
-            // recording is an archive dvd
-            else {
-              strcpy(path, ri->Recording()->FileName());
-              name = strrchr(path, '/') + 1;
-              msg = cString::sprintf("dvdarchive.sh mount \"%s\" '%s'", *strescape(path, "'"), *strescape(name, "'\\\"$"));
-              isyslog("[extrecmenu] calling %s to mount dvd", *msg);
-              int result = SystemExec(msg);
-              isyslog("[extrecmenu] dvdarchive.sh returns %d", result);
-              if (result) {
-                result=result/256;
-                if (result == 1)
-                  Skins.Message(mtError, tr("Error while mounting DVD!"));
-                if (result == 2)
-                  Skins.Message(mtError, tr("No DVD in drive!"));
-                if (result == 3)
-                  Skins.Message(mtError, tr("Recording not found on DVD!"));
-                if (result == 4)
-                  Skins.Message(mtError, tr("Error while linking [0-9]*.vdr!"));
-                if (result == 5)
-                  Skins.Message(mtError, tr("sudo or mount --bind / umount error (vfat system)"));
-                if (result == 127)
-                  Skins.Message(mtError, tr("Script 'dvdarchive.sh' not found!"));
-                return osContinue;
-                }
-              wasdvd = true;
-              }
-            }
-          else {
-            return osContinue;
-            }
-          }
+           }
+	else if (ri->IsDVD()) {
+           int i = 0;
+           i = (MountDVD(ri->Recording()->FileName()));
+//           dsyslog ("%s %s %d %i\n", __FILE__, __func__,  __LINE__, i);
+           if (i == 0) return osContinue;
+           else if (i == 2) return osEnd;
+           }
         myReplayControl::SetRecording(ri->Recording()->FileName());
         cControl::Shutdown();
         isyslog("[extrecmenu] starting replay of recording");
@@ -1316,6 +1215,128 @@ eOSState myMenuRecordings::Play(void)
       }
     }
   return osContinue;
+}
+
+bool myMenuRecordings::MountHDD(const char *Name)
+{
+  cString msg;
+  const char *name = NULL;
+  char path[MaxFileName];
+  char hddnr[BUFSIZ];
+  cString buffer;
+  FILE *f;
+
+  buffer = cString::sprintf("%s/hdd.vdr", Name);
+  if ((f = fopen(buffer, "r")) != NULL) {
+     // get the hdd id
+     if (fgets(hddnr, sizeof(hddnr), f)) {
+        char *p = strchr(hddnr, '\n');
+        if (p)
+           *p = 0;
+        }
+     fclose(f);
+     }
+  if (Interface->Confirm(tr("Please attach Archive-HDD %s"), *hddnr)) {
+     // recording is an archive hdd
+     strcpy(path, Name);
+     name = strrchr(path, '/') + 1;
+     msg = cString::sprintf("hddarchive.sh mount \"%s\" '%s'", *strescape(path, "'"), *strescape(name, "'\\\"$"));
+     isyslog("[extrecmenu] calling %s to mount Archive-HDD", *msg);
+     int result = SystemExec(msg);
+     isyslog("[extrecmenu] hddarchive.sh returns %d", result);
+     if (result) {
+        result = result/256;
+        if (result == 1)
+           Skins.Message(mtError, tr("Error while mounting Archive-HDD!"));
+        if (result == 3)
+           Skins.Message(mtError, tr("Recording not found on Archive-HDD!"));
+        if (result == 4)
+           Skins.Message(mtError, tr("Error while linking [0-9]*.vdr!"));
+        if (result == 5)
+           Skins.Message(mtError, tr("sudo or mount --bind / umount error (vfat system)"));
+        if (result == 127)
+           Skins.Message(mtError, tr("Script 'hddarchive.sh' not found!"));
+        return false;
+        }
+     washdd = true;
+     }
+  else {
+     return false;
+     }
+  return true;
+}
+
+int myMenuRecordings::MountDVD(const char *Name)
+{
+  cString msg;
+  const char *name = NULL;
+  char path[MaxFileName];
+  bool isvideodvd = false;
+  char dvdnr[BUFSIZ];
+  cString buffer;
+  FILE *f;
+
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+  buffer = cString::sprintf("%s/dvd.vdr", Name);
+  if ((f = fopen(buffer, "r")) != NULL) {
+     // get the dvd id
+     if (fgets(dvdnr, sizeof(dvdnr), f)) {
+        char *p = strchr(dvdnr, '\n');
+        if (p)
+           *p = 0;
+        }
+     // determine if dvd is a video dvd
+     char tmp[BUFSIZ];
+     if (fgets(tmp, sizeof(dvdnr) ,f))
+        isvideodvd = true;
+     fclose(f);
+     }
+  if (Interface->Confirm(cString::sprintf(tr("Please insert DVD %s"), dvdnr))) {
+     // recording is a video dvd
+     if (isvideodvd) {
+        cPlugin *plugin = cPluginManager::GetPlugin("dvd");
+        if (plugin) {
+           cOsdObject *osd=plugin->MainMenuAction();
+           delete osd;
+           osd = NULL;
+           return 2;
+           }
+        else {
+           Skins.Message(mtError, tr("DVD plugin is not installed!"));
+           return false;
+           }
+        }
+     // recording is an archive dvd
+     else {
+        strcpy(path, Name);
+        name = strrchr(path, '/') + 1;
+        msg = cString::sprintf("dvdarchive.sh mount \"%s\" '%s'", *strescape(path, "'"), *strescape(name, "'\\\"$"));
+        isyslog("[extrecmenu] calling %s to mount dvd", *msg);
+        int result = SystemExec(msg);
+        isyslog("[extrecmenu] dvdarchive.sh returns %d", result);
+        if (result) {
+           result=result/256;
+           if (result == 1)
+              Skins.Message(mtError, tr("Error while mounting DVD!"));
+           if (result == 2)
+              Skins.Message(mtError, tr("No DVD in drive!"));
+           if (result == 3)
+              Skins.Message(mtError, tr("Recording not found on DVD!"));
+           if (result == 4)
+              Skins.Message(mtError, tr("Error while linking [0-9]*.vdr!"));
+           if (result == 5)
+              Skins.Message(mtError, tr("sudo or mount --bind / umount error (vfat system)"));
+           if (result == 127)
+              Skins.Message(mtError, tr("Script 'dvdarchive.sh' not found!"));
+           return false;
+           }
+        wasdvd = true;
+        }
+     }
+  else {
+     return false;
+     }
+  return true;
 }
 
 // plays a recording from the beginning
@@ -1336,7 +1357,7 @@ eOSState myMenuRecordings::Rewind(void)
 // delete a recording
 eOSState myMenuRecordings::Delete(void)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   editMenu = false;
   if (HasSubMenu() || Count()==0)
     return osContinue;
@@ -1385,10 +1406,10 @@ eOSState myMenuRecordings::Delete(void)
            recordingsStateKey.Remove();
            Display();
            if (!Count()) {
-              dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//              dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
               return osUserRecEmpty;
               }
-           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
            return osUserRecRemoved;
            }
         else
@@ -1397,7 +1418,7 @@ eOSState myMenuRecordings::Delete(void)
         }
      }
   SetHelpKeys();
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return osContinue;
 }
 
@@ -1448,7 +1469,7 @@ eOSState myMenuRecordings::MoveRec(void)
 // opens an info screen to a recording
 eOSState myMenuRecordings::Info(void)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count()==0)
     return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
@@ -1571,14 +1592,14 @@ eOSState myMenuRecordings::Yellow(void)
            }
         }
      }
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return osContinue;
 }
 
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   if (!hadcutterthread && MoveCutterThread.Working()) {
-     dsyslog ("%s %s %d Cutterthread start\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d Cutterthread start\n", __FILE__, __func__,  __LINE__);
      hadcutterthread = true;
      }
 
@@ -1594,7 +1615,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
      if (editMenu) {
-        dsyslog ("%s %s %d Edit\n", __FILE__, __func__,  __LINE__);
+//        dsyslog ("%s %s %d Edit\n", __FILE__, __func__,  __LINE__);
         if (Key == kRed || Key == kGreen || Key == kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key == kBlue) || Key == kBack)
            helpkeys = -1;
         }
@@ -1645,7 +1666,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 //     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
      }
   else if (state == osUserRecRenamed) {
-     dsyslog ("%s %s %d RecRenamed\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d RecRenamed\n", __FILE__, __func__,  __LINE__);
      // a recording or path was renamed, so let's refresh the menu
      CloseSubMenu(false);  // this is the cMenuRecordingEdit/cMenuPathEdit
      path = NULL;
@@ -1653,7 +1674,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osContinue;
      }
   else if (state == osUserRecMoved) {
-     dsyslog ("%s %s %d RecMoved\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d RecMoved\n", __FILE__, __func__,  __LINE__);
      // a recording was moved to a different folder, so let's delete the old item
      CloseSubMenu(false); // this is the cMenuRecordingEdit/cMenuPathEdit
      path = NULL;
@@ -1666,7 +1687,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osUserRecRemoved;
      }
   else if (state == osUserRecRemoved) {
-     dsyslog ("%s %s %d RecRemoved\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d RecRemoved\n", __FILE__, __func__,  __LINE__);
      // a recording was removed from a sub folder, so update the current item
      if (cOsdMenu *m = SubMenu()) {
         if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
@@ -1677,7 +1698,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      // no state change here, this report goes upstream!
      }
   else if (state == osUserRecEmpty) {
-     dsyslog ("%s %s %d RecEmpty\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d RecEmpty\n", __FILE__, __func__,  __LINE__);
      // a subfolder became empty, so let's go back up
      CloseSubMenu(false); // this is the now empty submenu
      cOsdMenu::Del(Current()); // the menu entry of the now empty subfolder
@@ -1688,7 +1709,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osContinue;
      }
   if (!HasSubMenu()) {
-     dsyslog ("%s %s %d !HasSubMenu\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d !HasSubMenu\n", __FILE__, __func__,  __LINE__);
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
@@ -1697,7 +1718,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   if (hadcutterthread) {
      if (!MoveCutterThread.Working()) {
         hadcutterthread = false;
-        dsyslog ("%s %s %d Cutterthread Ende\n", __FILE__, __func__,  __LINE__);
+//        dsyslog ("%s %s %d Cutterthread Ende\n", __FILE__, __func__,  __LINE__);
         if (!Count()) {
            return osBack;
            }
@@ -1709,9 +1730,8 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      counter++;
      }
 
-  if (!((state == osUnknown) || (state == osContinue)))
-     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
-
+//  if (!((state == osUnknown) || (state == osContinue)))
+//     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
   return state;
 }
 
@@ -1779,7 +1799,7 @@ myMenuUndeleteRecordings::~myMenuUndeleteRecordings()
 
 void myMenuUndeleteRecordings::SetHelpKeys(void)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   int NewHelpKeys = 0;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
      if (ri->IsDirectory())
@@ -1837,7 +1857,7 @@ void myMenuUndeleteRecordings::Set(bool Refresh)
            }
         }
      recordingsStateKey.Remove(false);
-     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
      if (Refresh) {
         Display();
         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
@@ -1847,7 +1867,7 @@ void myMenuUndeleteRecordings::Set(bool Refresh)
 
 bool myMenuUndeleteRecordings::Open(bool OpenSubMenus)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
   if (ri && ri->IsDirectory() && (!*path || strcountchr(path, FOLDERDELIMCHAR) > 0)) {
      const char *t = ri->Name();
@@ -1864,7 +1884,7 @@ bool myMenuUndeleteRecordings::Open(bool OpenSubMenus)
 
 eOSState myMenuUndeleteRecordings::Info(void)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
@@ -1878,7 +1898,7 @@ eOSState myMenuUndeleteRecordings::Info(void)
 
 eOSState myMenuUndeleteRecordings::Undelete(void)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
@@ -1912,7 +1932,7 @@ eOSState myMenuUndeleteRecordings::Undelete(void)
 
 eOSState myMenuUndeleteRecordings::Remove(void)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
@@ -1995,8 +2015,8 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
   if (hadcutterthread) {
      if (!MoveCutterThread.Working())
         hadcutterthread = false;
-     if (!(Key == kNone))
-        dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
+//     if (!(Key == kNone))
+//        dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
      Set(true);
      }
   if (!HasSubMenu()) {
