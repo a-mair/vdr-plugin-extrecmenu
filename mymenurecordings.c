@@ -97,7 +97,7 @@ void myMenuRecordingInfo::Display(void)
       text << tr("Name") << ": " << recname << "\n";
 
 #if VDRVERSNUM >= 20301
-		LOCK_CHANNELS_READ
+    LOCK_CHANNELS_READ
     const cChannel *channel=Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
 #else
     cChannel *channel=Channels.GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
@@ -659,7 +659,7 @@ int myMenuRecordings::FreeMB()
             freediskspace=int((double)fsstat.f_bavail/(double)(1024.0*1024.0/fsstat.f_bsize));
 
 #if VDRVERSNUM >= 20301
-						LOCK_DELETEDRECORDINGS_READ
+            LOCK_DELETEDRECORDINGS_READ
             for(const cRecording *rec=DeletedRecordings->First();rec;rec=DeletedRecordings->Next(rec))
 #else
             for(cRecording *rec=DeletedRecordings.First();rec;rec=DeletedRecordings.Next(rec))
@@ -729,16 +729,16 @@ void myMenuRecordings::Title()
     buffer << trVDR("Recordings");
 
 #if VDRVERSNUM >= 10728
-  if(mysetup.SetRecordingCat == 0){
+//  if(mysetup.SetRecordingCat == 0){
 #endif
     int freemb=FreeMB();
 #if VDRVERSNUM >= 10727
-# if VDRVERSNUM >= 20301
-		LOCK_RECORDINGS_READ
+#if VDRVERSNUM >= 20301
+    LOCK_RECORDINGS_READ
     double MBperMinute = Recordings->MBperMinute();
-# else
+#else
     double MBperMinute = Recordings.MBperMinute();
-# endif
+#endif
     int minutes=int(double(freemb)/(MBperMinute>0?MBperMinute:MB_PER_MINUTE));
 #else
     int minutes=int(double(freemb)/MB_PER_MINUTE);
@@ -750,7 +750,7 @@ void myMenuRecordings::Title()
            << trVDR("free")
            << ")";
 #if VDRVERSNUM >= 10728
-  }
+//  }
 #endif
 
   SetTitle(buffer.str().c_str());
@@ -814,7 +814,7 @@ void myMenuRecordings::Set(bool Refresh)
   const char *lastreplayed=myReplayControl::LastReplayed();
 
 #if VDRVERSNUM >= 20301
-	LOCK_RECORDINGS_READ
+  LOCK_RECORDINGS_READ
 #else
   cThreadLock RecordingsLock(&Recordings);
 #endif
@@ -1212,7 +1212,7 @@ eOSState myMenuRecordings::Delete()
           {
             timer->Skip();
 #if VDRVERSNUM >= 20301
-						LOCK_TIMERS_WRITE
+            LOCK_TIMERS_WRITE
             cRecordControls::Process(Timers,time(NULL));
 #else
             cRecordControls::Process(time(NULL));
@@ -1478,7 +1478,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                                 if(Interface->Confirm(tr("Cancel moving?")))
                                 {
 #if VDRVERSNUM >= 20301
-																	LOCK_RECORDINGS_READ
+                                  LOCK_RECORDINGS_READ
                                   for(const cRecording *rec=Recordings->First();rec;rec=Recordings->Next(rec))
 #else
                                   for(cRecording *rec=Recordings.First();rec;rec=Recordings.Next(rec))
