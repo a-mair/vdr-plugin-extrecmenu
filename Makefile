@@ -65,7 +65,8 @@ endif
 
 ### The object files (add further files here):
 
-OBJS = $(PLUGIN).o mymenurecordings.o mymenueditrecording.o myreplaycontrol.o mymenucommands.o mymenusetup.o myundelete.o tools.o
+#OBJS = $(PLUGIN).o mymenurecordings.o mymenueditrecording.o myreplaycontrol.o mymenucommands.o mymenusetup.o myundelete.o tools.o
+OBJS = $(PLUGIN).o mymenurecordings.o mymenueditrecording.o myreplaycontrol.o mymenusetup.o myundelete.o tools.o
 
 ### The main target:
 

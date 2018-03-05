@@ -28,19 +28,27 @@
 static bool UndeleteRecording(cRecording *Recording)
 {
   bool result = true;
-  cString NewName = Recording->FileName();
-  char *ext = (char *)strrchr(NewName, '.');
-  if (strcmp(ext, DELEXT) == 0) {
+  char *NewName = strdup(Recording->FileName());
+  char *ext = strrchr(NewName, '.');
+  if (ext && strcmp(ext, DELEXT) == 0) {
      strncpy(ext, RECEXT, strlen(ext));
      while (access(NewName, F_OK) == 0) {
        // the new name already exists
        cString p = cVideoDirectory::PrefixVideoFileName(NewName, '!');
-       if (*p)
-	 NewName = p; 
+       if (*p) {
+         free(NewName);
+	 NewName = strdup(p);
+         } 
      }
      isyslog("restoring deleted recording %s", Recording->FileName());
-     result = cVideoDirectory::RenameVideoFile(Recording->FileName(), NewName);
+     if (access(Recording->FileName(), F_OK) == 0)
+        result = cVideoDirectory::RenameVideoFile(Recording->FileName(), NewName);
+     else {
+        isyslog("deleted recording '%s' vanished", Recording->FileName());
+        result = false;
+        }
      }
+  free(NewName);
   return result;
 }
 
@@ -51,16 +59,12 @@ myMenuUndeleteRecordingItem::myMenuUndeleteRecordingItem(cRecording *Recording, 
   recording = Recording;
   level = Level;
   name = NULL;
-  namen = NULL;
   filename = strdup(Recording->FileName());
   totalEntries = newEntries = 0;
   SetText(Recording->Title('\t', true, Level));
   if ((*Text() == '\t')) {
     name = strdup(Text() + 2); // 'Text() + 2' to skip the two '\t'
-    namen = strdup(name);
   }
-  else
-    namen = strdup(Recording->Name());
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
@@ -68,7 +72,6 @@ myMenuUndeleteRecordingItem::~myMenuUndeleteRecordingItem()
 {
   free(filename);
   free(name);
-  free(namen);
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
@@ -128,9 +131,8 @@ myMenuUndeleteRecordings::~myMenuUndeleteRecordings()
 void myMenuUndeleteRecordings::SetHelpKeys(void)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
   int NewHelpKeys = 0;
-  if (ri) {
+  if (myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current())) {
      if (ri->IsDirectory())
         NewHelpKeys = 1;
      else
@@ -139,7 +141,7 @@ void myMenuUndeleteRecordings::SetHelpKeys(void)
   switch (NewHelpKeys) {
     case 0: SetHelp(NULL); break;
     case 1: SetHelp(tr("Button$Open")); break;
-    case 2: SetHelp(tr("Button$Undelete"), NULL, tr("Button$Destroy"),  tr("Button$Info"));
+    case 2: SetHelp(NULL, tr("Button$Undelete"), tr("Button$Destroy"),  tr("Button$Info"));
   }
 }
 
@@ -238,36 +240,32 @@ eOSState myMenuUndeleteRecordings::Info(void)
 eOSState myMenuUndeleteRecordings::Undelete(void)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
-  if (ri) {
-     if (ri->IsDirectory()) {
-        Open();
-        return osContinue;
-     }
-  }
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-
-  if (ri && !ri->IsDirectory()) {
-     if (Interface->Confirm(tr("Restore recording?"))) {
-        cRecording *recording = ri->Recording();
-        if (recording) {
-           if (UndeleteRecording(recording)) {
-              cOsdMenu::Del(Current());
-              if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
-                 DeletedRecordings->Del(recording);
-                 recordingsStateKey.Remove(true);
-//                 cRecordings::TouchUpdate();
-                 cRecordings::Update();
+  if (myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current())) {
+     if (ri->IsDirectory())
+        return osContinue;
+     else {
+        if (Interface->Confirm(tr("Restore recording?"))) {
+           cRecording *recording = ri->Recording();
+           if (recording) {
+              if (UndeleteRecording(recording)) {
+                 cOsdMenu::Del(Current());
+                 if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
+                    DeletedRecordings->Del(recording);
+                    recordingsStateKey.Remove(true);
+//                    cRecordings::TouchUpdate();
+                    cRecordings::Update();
+                    }
+                 else
+                    Skins.Message(mtError, tr("Error while removing recording!"));
+                 Display();
+                 if (!Count())
+                    return osBack;
                  }
               else
-                 Skins.Message(mtError, tr("Error while removing recording!"));
-              Display();
-              if (!Count())
-                 return osBack;
+                 Skins.Message(mtError, tr("Error while restoring recording!"));
               }
-           else
-              Skins.Message(mtError, tr("Error while restoring recording!"));
            }
         }
      }
@@ -279,25 +277,28 @@ eOSState myMenuUndeleteRecordings::Remove(void)
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
-  if (ri && !ri->IsDirectory()) {
-     if (Interface->Confirm(tr("Delete recording?"))) {
-        cRecording *recording = ri->Recording();
-        if (recording) {
-           if (recording->Remove()) {
-              cOsdMenu::Del(Current());
-              if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
-                 DeletedRecordings->Del(recording);
-                 recordingsStateKey.Remove(true);
+  if (myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current())) {
+     if (ri->IsDirectory())
+        return osContinue;
+     else {
+        if (Interface->Confirm(tr("Delete recording?"))) {
+           cRecording *recording = ri->Recording();
+           if (recording) {
+              if (recording->Remove()) {
+                 cOsdMenu::Del(Current());
+                 if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
+                    DeletedRecordings->Del(recording);
+                    recordingsStateKey.Remove(true);
+                    }
+                 else
+                    Skins.Message(mtError, tr("Error while removing recording!"));
+                 Display();
+                 if (!Count())
+                    return osBack;
                  }
               else
                  Skins.Message(mtError, tr("Error while removing recording!"));
-              Display();
-              if (!Count())
-                 return osBack;
               }
-           else
-              Skins.Message(mtError, tr("Error while removing recording!"));
            }
         }
      }
@@ -311,21 +312,16 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
 
   if (state == osUnknown) {
      switch (Key) {
-       case kOk:     {
-                       myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
-		       if(ri->IsDirectory()) {
-			 Open();
-			 return osContinue;
-		       }
-		       break;
-                     }
-       case kRed:    return Undelete();
+       case kOk:
+       case kRed:    Open();
+                     return osContinue;
+       case kGreen:  return Undelete();
        case kYellow: return Remove();
        case kBlue:   return Info();
        default: break;
        }
      }
-  if ((Key == kYellow || Key == kRed) && HadSubMenu && !HasSubMenu()) {
+  if ((Key == kYellow || Key == kGreen) && HadSubMenu && !HasSubMenu()) {
      // the last recording in a subdirectory was deleted, so let's go back up
      cOsdMenu::Del(Current());
      if (!Count())

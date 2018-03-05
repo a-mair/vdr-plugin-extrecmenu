@@ -4,6 +4,7 @@
  * This code is directly taken from VDR with some changes by me to work with this plugin
  */
 
+/*
 #include <vdr/menu.h>
 #include <vdr/config.h>
 #include <vdr/interface.h>
@@ -12,7 +13,7 @@
 myMenuCommands::myMenuCommands(const char *Title, cList<cNestedItem> *Commands, const char *Parameters)
 : cOsdMenu(Title)
 {
-  SetMenuCategory(mcRecording);
+  SetMenuCategory(mcCommand);
   SetHasHotkeys();
   commands = Commands;
   result = NULL;
@@ -75,10 +76,16 @@ eOSState myMenuCommands::Execute()
               int l = 0;
               int c;
               while ((c = fgetc(p)) != EOF) {
-                 if (l%20 == 0)
-                    result = (char *)realloc(result, l + 21);
-                 result[l++] = char(c);
-                 }
+                    if (l % 20 == 0) {
+                       if (char *NewBuffer = (char *)realloc(result, l + 21))
+                          result = NewBuffer;
+                       else {
+                          esyslog("ERROR: out of memory");
+                          break;
+                          }
+                       }
+                    result[l++] = char(c);
+                    }
               if (result)
                  result[l] = 0;
               p.Close();
@@ -111,3 +118,4 @@ eOSState myMenuCommands::ProcessKey(eKeys Key)
      }
  return state;
 }
+*/

@@ -296,9 +296,7 @@ eOSState myMenuSetup::ProcessKey(eKeys Key) {
 /******************** myMenuSetupColumns ********************/
 myMenuSetupColumns::myMenuSetupColumns(RecListColumnType *prlcs) : cOsdMenu(tr("Items to show in recording list"), 4) {
   preclistcolumns = prlcs;
-  if (mysetup.SetRecordingCat) {
-     SetMenuCategory(mcPluginSetup);
-     }
+  SetMenuCategory(mcPluginSetup);
   ColumnType_descriptions[0] = tr("--none--");
   ColumnType_descriptions[1] = tr("Blank");
   ColumnType_descriptions[2] = tr("Date of Recording");

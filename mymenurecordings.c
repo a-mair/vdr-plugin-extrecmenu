@@ -16,7 +16,7 @@
 #include "myreplaycontrol.h"
 #include "mymenurecordings.h"
 #include "mymenusetup.h"
-#include "mymenucommands.h"
+//#include "mymenucommands.h"
 #include "myundelete.h"
 #include "tools.h"
 
@@ -439,9 +439,7 @@ cString myMenuRecordings::fileName;
 myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter)
 :cOsdMenu("")
 {
-  if (mysetup.SetRecordingCat){
-     SetMenuCategory(mcRecording);
-  }
+  SetMenuCategory(mcRecording);
   int c[MAX_RECLIST_COLUMNS],i=0;
 
   for (i=0; i<MAX_RECLIST_COLUMNS; i++) {
@@ -604,7 +602,7 @@ void myMenuRecordings::Title()
   else
     buffer << trVDR("Recordings");
 
-//  if(mysetup.SetRecordingCat == 0){
+  if(mysetup.SetRecordingCat == 0){
     int freemb = FreeMB();
     LOCK_RECORDINGS_READ
     double MBperMinute = Recordings->MBperMinute();
@@ -615,7 +613,7 @@ void myMenuRecordings::Title()
            << setw(2) << setfill('0') << minutes%60 << " "
            << trVDR("free")
            << ")";
-//  }
+  }
 
   SetTitle(buffer.str().c_str());
 }
@@ -1087,23 +1085,22 @@ eOSState myMenuRecordings::Commands(eKeys Key)
   if (HasSubMenu() || Count()==0)
     return osContinue;
 
-  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if (ri) {
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
      char *parameter = NULL;
      if (ri->IsDirectory()) {
         char *strBase = base ? ExchangeChars(strdup(base), true) : NULL;
         char *strName = ExchangeChars(strdup(ri->Name()), true);
         if (-1 == asprintf(&parameter, "\"%s/%s/%s\"", cVideoDirectory::Name(), strBase ? strBase : "", strName))
-          parameter = NULL;
+           parameter = NULL;
         free(strBase);
         free(strName);
         }
      else {
-        if (-1 == asprintf(&parameter, "\"%s\"", ri->Recording()->FileName()))
-          parameter=NULL;
+        if (-1 == asprintf(&parameter, "\"%s\"", *strescape(ri->Recording()->FileName(), "\\\"$")))
+           parameter=NULL;
         }
-     myMenuCommands *menu;
-     eOSState state = AddSubMenu(menu = new myMenuCommands(trVDR("Recording commands"), ri->IsDirectory() ? &RecordingDirCommands : &RecordingCommands, parameter ? parameter : ""));
+     cMenuCommands *menu;
+     eOSState state = AddSubMenu(menu = new cMenuCommands(trVDR("Recording commands"), ri->IsDirectory() ? &RecordingDirCommands : &RecordingCommands, parameter ? parameter : ""));
      free(parameter);
      if (Key != kNone)
         state = menu->ProcessKey(Key);
