@@ -510,6 +510,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   editMenu = false;
   deletedRec = false;
   buttonRed = NULL;
+  hadcutterthread = false;
 
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
 
@@ -1226,6 +1227,11 @@ eOSState myMenuRecordings::Yellow(void)
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
+  if (MoveCutterThread && MoveCutterThread->Working()) {
+     dsyslog ("%s %s %d Cutterthread is on\n", __FILE__, __func__,  __LINE__);
+     hadcutterthread = true;
+     }
+
   eOSState state = cOsdMenu::ProcessKey(Key);
 
   if (!((state == osUnknown) || (state == osContinue)))
@@ -1306,15 +1312,14 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
            ri->SetRecording(riSub->Recording());
         }
-//     Set();
      if (Key != kNone)
         SetHelpKeys();
      }
   if (!HasSubMenu()) {
      if (HadSubMenu) {
-        dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
+//        dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
         if (Key == kYellow || state == osUser3) {
-           dsyslog ("%s %s %d kYellow\n", __FILE__, __func__,  __LINE__);
+           dsyslog ("%s %s %d Clear Subdirectory\n", __FILE__, __func__,  __LINE__);
            // the last recording in a subdirectory was deleted, so let's go back up
            cOsdMenu::Del(Current());
            if (!Count())
@@ -1328,7 +1333,20 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
-  }
+     }
+  if (hadcutterthread) {
+     dsyslog ("%s %s %d Cutterthread\n", __FILE__, __func__,  __LINE__);
+     if (MoveCutterThread && !MoveCutterThread->Working()) {
+        hadcutterthread = false;
+        dsyslog ("%s %s %d Cutterthread Ende\n", __FILE__, __func__,  __LINE__);
+        if (!Count()) {
+           return osBack;
+           }
+        }
+     Set(true);
+     if (Key != kNone)
+        SetHelpKeys();
+     }
   if (!((state == osUnknown) || (state == osContinue)))
      dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
   return state;

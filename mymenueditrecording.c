@@ -63,11 +63,7 @@ private:
   char *title;
 public:
   myMenuMoveRecordingItem(const char *Title, int Level);
-#if VDRVERSNUM >= 20301
   myMenuMoveRecordingItem(const cRecording *Recording, int Level);
-#else
-  myMenuMoveRecordingItem(cRecording *Recording, int Level);
-#endif
   int Level() {return level;}
   void SetLevel(int Level) {level = Level;}
 };
@@ -79,11 +75,7 @@ myMenuMoveRecordingItem::myMenuMoveRecordingItem(const char *Title, int Level)
   SetText(title);
 }
 
-#if VDRVERSNUM >= 20301
 myMenuMoveRecordingItem::myMenuMoveRecordingItem(const cRecording *Recording, int Level)
-#else
-myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording, int Level)
-#endif
 {
   level = 0;
   const char *s = Recording->Name();
@@ -114,6 +106,7 @@ myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording, int Leve
 myMenuMoveRecording::myMenuMoveRecording(const cRecording *Recording, const char *DirBase, const char *DirName, const char *Base, int Level)
 :cOsdMenu(Base ? Base : "")
 {
+ dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
  dirbase = DirBase ? strdup(DirBase) : NULL;
  dirname = DirName ? strdup(DirName) : NULL;
  strn0cpy(newname, "", sizeof(newname));
@@ -129,26 +122,18 @@ myMenuMoveRecording::~myMenuMoveRecording()
  free(base);
  free(dirbase);
  free(dirname);
+ dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
 void myMenuMoveRecording::Set()
 {
   if (level == 0)
     Add(new myMenuMoveRecordingItem(tr("[base dir]"), 0));
-#if VDRVERSNUM >= 20301
   LOCK_RECORDINGS_WRITE
   Recordings->Sort();
-#else
-  cThreadLock RecordingsLock(&Recordings);
-  Recordings.Sort();
-#endif
   char *lastitemtext = NULL;
   myMenuMoveRecordingItem *lastitem = NULL;
-#if VDRVERSNUM >= 20301
   for (const cRecording *_recording = Recordings->First(); _recording; _recording = Recordings->Next(_recording))
-#else
-  for (cRecording *_recording = Recordings.First(); _recording; _recording = Recordings.Next(_recording))
-#endif
   {
      if (!base || (strstr(_recording->Name(), base) == _recording->Name() && _recording->Name() [strlen(base)] == '~')) {
         myMenuMoveRecordingItem *item = new myMenuMoveRecordingItem(_recording, level);
@@ -285,24 +270,15 @@ eOSState myMenuMoveRecording::MoveRec()
                 if (!buf.compare(0, buf.length(), newname))
                    Skins.Message(mtError,tr("Moving into own sub-directory not allowed!"));
                 else {
-#if VDRVERSNUM >= 20301
                    LOCK_RECORDINGS_READ
                    for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
-#else
-                   cThreadLock RecordingsLock(&Recordings);
-                   for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
-#endif
                    {
                       if (!strncmp(oldname, rec->FileName(), strlen(oldname)))
                          recmb += DirSizeMB(rec->FileName());
                       }
 
                    if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
-#if VDRVERSNUM >= 20301
                       for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
-#else
-                      for (cRecording *rec = Recordings.First(); rec; rec = Recordings.Next(rec))
-#endif
                       {
                          if (!strncmp(oldname, rec->FileName(), strlen(oldname))) {
                             char *_buf = ExchangeChars(strdup(oldname+strlen(cVideoDirectory::Name()) + 1), false);
@@ -458,7 +434,7 @@ eOSState myMenuPathEdit::ProcessKey(eKeys Key)
   if (state == osUnknown) {
      if (!pathIsInUse) {
         switch (Key) {
-		case kRed: return whatTodoPath ? Folder() : osContinue;
+          case kRed: return whatTodoPath ? Folder() : osContinue;
           case kOk:  return ApplyChanges();
           default: break;
           }

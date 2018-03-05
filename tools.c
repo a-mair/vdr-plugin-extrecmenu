@@ -218,11 +218,12 @@ void myRecList::Sort(bool SortByName)
 // --- WorkerThread -----------------------------------------------------------
 WorkerThread::WorkerThread():cThread("[extrecmenu] workerthread")
 {
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   cancelmove = cancelcut = false;
   CutterQueue = new CutterList();
   MoveBetweenFileSystemsList = new MoveList();
 
-  Start();
+//  Start();
 }
 
 WorkerThread::~WorkerThread()
@@ -231,6 +232,7 @@ WorkerThread::~WorkerThread()
 
   delete CutterQueue;
   delete MoveBetweenFileSystemsList;
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
 const char *WorkerThread::Working()
@@ -278,6 +280,8 @@ void WorkerThread::Action()
     if (cutEnd && moveEnd) {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
       Recordings->TouchUpdate();
+//      Cancel(3);
+      dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
       break;
       }
 
@@ -288,6 +292,7 @@ void WorkerThread::Action()
 void WorkerThread::AddToCutterQueue(std::string Path)
 {
   CutterQueue->Add(new CutterListItem(Path));
+  Start();
 }
 
 bool WorkerThread::IsCutting(string Path)
@@ -340,6 +345,7 @@ void WorkerThread::CancelMove(string Path)
 void WorkerThread::AddToMoveList(string From, string To)
 {
   MoveBetweenFileSystemsList->Add(new MoveListItem(From, To));
+  Start();
 }
 
 bool WorkerThread::Move(string From,string To)
