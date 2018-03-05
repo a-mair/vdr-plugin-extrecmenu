@@ -9,24 +9,24 @@
 #include "tools.h"
 
 #if defined(VDRVERSNUM)
-#  if VDRVERSNUM < 20308
+#  if VDRVERSNUM < 20309
 #    error "VDR-2.3.9 or greater is required!"
 #  endif
 #endif
 
 using namespace std;
 
-static const char *VERSION        = "1.3.0";
+static const char *VERSION        = "2.0.0";
 static const char *DESCRIPTION    = tr("Extended recordings menu");
-static const char *MAINMENUENTRY  = "ExtRecMenu";
+static const char *MAINMENUENTRY  = "ExtRecMenuNG";
 
 // --- cPluginExtrecmenu ------------------------------------------------------
-class cPluginExtrecmenu:public cPlugin
+class cPluginExtrecmenung:public cPlugin
 {
   private:
   public:
-    cPluginExtrecmenu(void);
-    virtual ~cPluginExtrecmenu();
+    cPluginExtrecmenung(void);
+    virtual ~cPluginExtrecmenung();
     virtual const char *Version(void){return VERSION;}
     virtual const char *Description(void){return tr(DESCRIPTION);}
     virtual const char *CommandLineHelp(void);
@@ -45,30 +45,30 @@ class cPluginExtrecmenu:public cPlugin
     virtual cString SVDRPCommand(const char *Command, const char *Option, int &ReplyCode);
 };
 
-cPluginExtrecmenu::cPluginExtrecmenu(void)
+cPluginExtrecmenung::cPluginExtrecmenung(void)
 {
 }
 
-cPluginExtrecmenu::~cPluginExtrecmenu()
+cPluginExtrecmenung::~cPluginExtrecmenung()
 {
 }
 
-const char *cPluginExtrecmenu::CommandLineHelp(void)
+const char *cPluginExtrecmenung::CommandLineHelp(void)
 {
   return NULL;
 }
 
-bool cPluginExtrecmenu::ProcessArgs(int /* argc */, char ** /* argv */)
+bool cPluginExtrecmenung::ProcessArgs(int /* argc */, char ** /* argv */)
 {
   return true;
 }
 
-bool cPluginExtrecmenu::Initialize(void)
+bool cPluginExtrecmenung::Initialize(void)
 {
   return true;
 }
 
-bool cPluginExtrecmenu::Start(void)
+bool cPluginExtrecmenung::Start(void)
 {
   Icons::InitCharSet();
   RecordingDirCommands.Load(AddDirectory(cPlugin::ConfigDirectory(PLUGIN_NAME_I18N), "dircmds.conf"));
@@ -76,35 +76,35 @@ bool cPluginExtrecmenu::Start(void)
   return true;
 }
 
-void cPluginExtrecmenu::Stop(void)
+void cPluginExtrecmenung::Stop(void)
 {
 }
 
-void cPluginExtrecmenu::Housekeeping(void)
+void cPluginExtrecmenung::Housekeeping(void)
 {
 }
 
-cString cPluginExtrecmenu::Active(void)
+cString cPluginExtrecmenung::Active(void)
 {
   return NULL;
 }
 
-cOsdObject *cPluginExtrecmenu::MainMenuAction(void)
+cOsdObject *cPluginExtrecmenung::MainMenuAction(void)
 {
   return new myMenuRecordings();
 }
 
-cMenuSetupPage *cPluginExtrecmenu::SetupMenu(void)
+cMenuSetupPage *cPluginExtrecmenung::SetupMenu(void)
 {
   return new myMenuSetup();
 }
 
-bool cPluginExtrecmenu::SetupParse(const char *Name, const char *Value)
+bool cPluginExtrecmenung::SetupParse(const char *Name, const char *Value)
 {
   return mysetup.SetupParse(Name, Value);
 }
 
-bool cPluginExtrecmenu::Service(const char *Id,void *Data)
+bool cPluginExtrecmenung::Service(const char *Id,void *Data)
 {
   if (!Id)
     return false;
@@ -119,15 +119,15 @@ bool cPluginExtrecmenu::Service(const char *Id,void *Data)
   return false;
 }
 
-const char **cPluginExtrecmenu::SVDRPHelpPages(void)
+const char **cPluginExtrecmenung::SVDRPHelpPages(void)
 {
  return NULL;
 }
 
-cString cPluginExtrecmenu::SVDRPCommand(const char * /* Command */,const char * /* Option */,int & /* ReplyCode */)
+cString cPluginExtrecmenung::SVDRPCommand(const char * /* Command */,const char * /* Option */,int & /* ReplyCode */)
 {
  return NULL;
 }
 
-VDRPLUGINCREATOR(cPluginExtrecmenu); // Don't touch this!
+VDRPLUGINCREATOR(cPluginExtrecmenung); // Don't touch this!
 

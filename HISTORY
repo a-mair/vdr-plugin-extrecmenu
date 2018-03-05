@@ -1,6 +1,6 @@
 VDR Plugin 'extrecmenu' Revision History
 ----------------------------------------
-2018-02-01: Version 1.3.0
+2018-02-01: Version 2.0.0
 - [kamel5] Add Support for VDR 2.3.9+
 - [kamel5] Add Copy and Undelete
 - [kamel5] Use always functionality of VDR-core (refactoring all functions)

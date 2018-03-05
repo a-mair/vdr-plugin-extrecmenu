@@ -288,6 +288,7 @@ eOSState myMenuSetup::ProcessKey(eKeys Key) {
   switch (state) {
      case osUser1:
         return AddSubMenu(new myMenuSetupColumns(&reclistcolumn[0]));
+     case osUser9: Store(); return osBack;
      default: ;
      }
   return state;
@@ -413,7 +414,7 @@ eOSState myMenuSetupColumns::ProcessKey(eKeys Key) {
      }
   if (state == osUnknown) {
      switch (Key) {
-        case kOk: return osBack;
+        case kOk: return osUser9;
         default:  break;
         }
      }

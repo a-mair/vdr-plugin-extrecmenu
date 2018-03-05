@@ -1215,7 +1215,8 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
   level = savedlevel;
   SetText(title);
   int Usage = Recording->IsInUse();
-  if ((Usage & ruDst) != 0 && (Usage & (ruMove | ruCopy)) != 0)
+  if (((Usage & ruSrc) != 0 && (Usage & ruMove) != 0) || ((Usage & ruDst) != 0 && (Usage & (ruMove | ruCopy)) != 0))
+//  if ((Usage & ruDst) != 0 && (Usage & (ruMove | ruCopy)) != 0)
      SetSelectable(false);
 }
 
@@ -1233,6 +1234,8 @@ void myMenuRecordingItem::IncrementCounter(bool New)
 
   ostringstream entries;
   entries << setw(mysetup.RecsPerDir + 1) << totalEntries;
+
+//  const char *Icon = GetDirIsMoving() ? Icons::MovingDirectory() : Icons::Directory() : " ";
 
   if (mysetup.ShowNewRecs) {
      SetText(cString::sprintf("%s\t%s\t(%d)\t\t\t%s",
@@ -2090,9 +2093,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
        case kPlay:
        case kOk:     if (delRecMenu) {Open(); return osContinue;} else return editMenu ? osContinue : Play();
        case kRed:    if (delRecMenu) {CloseSubMenu(false); delRecMenu = false; if (base) return state; else return osBack;}
-                     else {return editMenu ? MoveRename(1) :
-                                       deletedRec ? AddSubMenu(new myMenuRecordings(NULL, 0, false, NULL, true)) :
-                                                    (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
+                     else {
+                        return editMenu ? MoveRename(1) :
+                                          deletedRec ? AddSubMenu(new myMenuRecordings(NULL, 0, false, NULL, true)) :
+                                                       (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
                         }
        case kGreen:  return delRecMenu ? Undelete() : editMenu ? MoveRename(2) : Rewind();
        case kYellow: if (delRecMenu) return Erase(); else if (!editMenu) {editMenu = true; SetHelpKeys(); return osContinue;} else return Delete();
