@@ -1330,7 +1330,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         SetHelpKeys();
   }
   if (!((state == osUnknown) || (state == osContinue)))
-     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
   return state;
 }
 
@@ -1404,8 +1404,8 @@ void myMenuUndeleteRecordings::SetHelpKeys(void)
      }
   switch (NewHelpKeys) {
     case 0: SetHelp(NULL); break;
-    case 1: SetHelp(tr("Button$Open")); break;
-    case 2: SetHelp(NULL, tr("Button$Undelete"), tr("Button$Destroy"),  tr("Button$Info"));
+    case 1: SetHelp(tr("Button$RECORDINGS")); break;
+    case 2: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"),  tr("Button$Info"));
   }
 }
 
@@ -1561,17 +1561,37 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
   bool HadSubMenu = HasSubMenu();
   eOSState state = cOsdMenu::ProcessKey(Key);
 
+  if (!((state == osUnknown) || (state == osContinue)))
+     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
+
+  if (!(Key == kNone))
+     dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
+
   if (state == osUnknown) {
      switch (Key) {
-       case kOk:
-       case kRed:    Open();
+       case kOk:     Open();
                      return osContinue;
+       case kRed:    CloseSubMenu(false);
+                     if (base)
+                        return state; // closes all recording menus except for the top one
+                     else
+                        return osBack;
+//       case kRed:    return osUser4;
        case kGreen:  return Undelete();
        case kYellow: return Remove();
        case kBlue:   return Info();
        default: break;
        }
      }
+/*  else if (state == osUser4) {
+     dsyslog ("%s %s %d osUser4\n", __FILE__, __func__,  __LINE__);
+     // a recording or path was renamed, so let's refresh the menu
+     CloseSubMenu(false);
+     if (base)
+        return state; // closes all recording menus except for the top one
+     else
+        return osBack;
+     }*/
   if ((Key == kYellow || Key == kGreen) && HadSubMenu && !HasSubMenu()) {
      // the last recording in a subdirectory was deleted, so let's go back up
      cOsdMenu::Del(Current());

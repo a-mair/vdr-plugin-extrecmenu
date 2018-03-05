@@ -128,6 +128,7 @@ private:
   eOSState Undelete(void);
   eOSState Info(void);
   eOSState Sort(void);
+  eOSState state;
   cStateKey recordingsStateKey;
 protected:
   cString DirectoryName(void);

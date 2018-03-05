@@ -343,8 +343,11 @@ msgstr "Aufzeichnung der Schnitt-Warteschlange hinzugefügt"
 msgid "Deleted Recordings"
 msgstr "gelöschte Aufnahmen"
 
+msgid "Button$RECORDINGS"
+msgstr "AUFZEICHNUNGEN"
+
 msgid "Button$Undelete"
-msgstr "Wiederherst."
+msgstr "Wiederherstellen"
 
 msgid "Button$Destroy"
 msgstr "Löschen"
@@ -376,9 +379,6 @@ msgstr "Es werden Aufzeichnungen verschoben"
 msgid "Can't start editing process!"
 msgstr "Kann Schneidevorgang nicht starten!"
 
-#~ msgid "Rename"
-#~ msgstr "Umbenennen"
-
 #~ msgid "Recording already in cutter queue!"
 #~ msgstr "Aufzeichnung bereits in Schnitt-Warteschlange"
 
@@ -387,9 +387,6 @@ msgstr "Kann Schneidevorgang nicht starten!"
 
 #~ msgid "Sort by name"
 #~ msgstr "Sortieren nach Namen"
-
-#~ msgid "Info"
-#~ msgstr "Info"
 
 #~ msgid "Error while accessing recording!"
 #~ msgstr "Fehler beim Zugriff auf die Aufnahme!"
