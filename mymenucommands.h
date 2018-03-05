@@ -1,7 +1,6 @@
-class myMenuCommands:public cOsdMenu
+class myMenuCommands : public cOsdMenu
 {
- private:
-#if VDRVERSNUM > 10713
+private:
   cList<cNestedItem> *commands;
   cString parameters;
   cString title;
@@ -9,17 +8,9 @@ class myMenuCommands:public cOsdMenu
   bool confirm;
   char *result;
   bool Parse(const char *s);
-#else
-  cCommands *commands;
-  char *parameters;
-#endif
   eOSState Execute(void);
- public:
-#if VDRVERSNUM > 10713
+public:
   myMenuCommands(const char *Title, cList<cNestedItem> *Commands, const char *Parameters = NULL);
-#else
-  myMenuCommands(const char *Title, cCommands *Commands, const char *Parameters = NULL);
-#endif
   virtual ~myMenuCommands();
   virtual eOSState ProcessKey(eKeys Key);
 };

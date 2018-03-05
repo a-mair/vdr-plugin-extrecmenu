@@ -74,11 +74,7 @@ eOSState myMenuRenameRecording::ProcessKey(eKeys Key)
 
       if(isdir)
       {
-#if APIVERSNUM > 20101
         if(-1==asprintf(&oldname,"%s%s%s/%s",cVideoDirectory::Name(),tmppath?"/":"",dirbase?dirbase:"",dirname))
-#else
-        if(-1==asprintf(&oldname,"%s%s%s/%s",VideoDirectory,tmppath?"/":"",dirbase?dirbase:"",dirname))
-#endif
           oldname=NULL;
       }
       else
@@ -86,11 +82,7 @@ eOSState myMenuRenameRecording::ProcessKey(eKeys Key)
 
       if(oldname)
       {
-#if APIVERSNUM > 20101
         if(-1==asprintf(&newname,"%s%s%s/%s%s",cVideoDirectory::Name(),tmppath?"/":"",tmppath?tmppath:"",tmpname,isdir?"":strrchr(recording->FileName(),'/')))
-#else
-        if(-1==asprintf(&newname,"%s%s%s/%s%s",VideoDirectory,tmppath?"/":"",tmppath?tmppath:"",tmpname,isdir?"":strrchr(recording->FileName(),'/')))
-#endif
           newname=NULL;
 
         if(newname)
@@ -499,13 +491,8 @@ eOSState myMenuMoveRecording::ProcessKey(eKeys Key)
 myMenuRecordingDetails::myMenuRecordingDetails(cRecording *Recording):cOsdMenu(tr("Details"),12)
 {
   recording=Recording;
-#if VDRVERSNUM > 10720
   priority = recording->Priority();
   lifetime = recording->Lifetime();
-#else
-  priority = recording->priority;
-  lifetime = recording->lifetime;
-#endif
 
   Add(new cMenuEditIntItem(trVDR("Priority"),&priority,0,MAXPRIORITY));
   Add(new cMenuEditIntItem(trVDR("Lifetime"),&lifetime,0,MAXLIFETIME));
@@ -518,18 +505,11 @@ eOSState myMenuRecordingDetails::ProcessKey(eKeys Key)
   {
     if(Key==kOk)
     {
-#if VDRVERSNUM > 10720
       int old_priority = recording->Priority();
       int old_lifetime = recording->Lifetime();
-#else
-      int old_priority = recording->priority;
-      int old_lifetime = recording->lifetime;
-#endif
       if((priority!=old_priority)||(lifetime!=old_lifetime))
       {
-#if VDRVERSNUM > 10713
         if(recording->IsPesRecording())
-#endif
         {
           char *oldname=strdup(recording->FileName());
           char *_newname=strdup(recording->FileName());
@@ -544,7 +524,6 @@ eOSState myMenuRecordingDetails::ProcessKey(eKeys Key)
           free(oldname);
           free(_newname);
         }
-#if VDRVERSNUM > 10713
         else
         {
           cString buffer = cString::sprintf("P %d\nL %d", priority, lifetime);
@@ -564,7 +543,6 @@ eOSState myMenuRecordingDetails::ProcessKey(eKeys Key)
           else
             state=osContinue;
         }
-#endif
       }
       else
         state=osBack;
@@ -578,7 +556,6 @@ eOSState myMenuRecordingDetails::ProcessKey(eKeys Key)
 bool myMenuRecordingDetails::ModifyInfo(cRecording *Recording, const char *Info)
 { //This has been taken from remotetimers-0.1.5, written by Frank Schmirler <vdrdev@schmirler.de>
 
-#if VDRVERSNUM > 10713
   cString InfoFileName = cString::sprintf("%s/%s", Recording->FileName(), Recording->IsPesRecording() ? INFOFILE_PES : INFOFILE_TS);
 	FILE *f = fopen(InfoFileName, "a");
 	if (f)
@@ -593,25 +570,5 @@ bool myMenuRecordingDetails::ModifyInfo(cRecording *Recording, const char *Info)
 	}
 	else
 		esyslog("[extrecmenu] writing to '%s' failed: %m", *InfoFileName);
-#else
-  cString InfoFileName=cString::sprintf("%s/"INFOFILE_PES,Recording->FileName());
-  // check for write access as cRecording::WriteInfo() always returns true
-  if(access(InfoFileName,W_OK)==0)
-  {
-    FILE *f=fmemopen((void *)Info,strlen(Info)*sizeof(char),"r");
-    if(f)
-    {
-      // Casting const away is nasty, but what the heck?
-      // The Recordings thread is locked and the object is going to be deleted anyway.
-      if(((cRecordingInfo *)Recording->Info())->Read(f)&&Recording->WriteInfo())
-        return true;
-      esyslog("[extrecmenu] error in info string '%s'",Info);
-    }
-    else
-      esyslog("[extrecmenu] error in fmemopen: %m");
-  }
-  else
-    esyslog("[extrecmenu] '%s' not writeable: %m",*InfoFileName);
-#endif
   return false;
 }

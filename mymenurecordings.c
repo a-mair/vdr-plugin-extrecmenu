@@ -470,9 +470,9 @@ void myMenuRecordingItem::SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, 
 
 bool myMenuRecordings::wasdvd;
 bool myMenuRecordings::washdd;
-dev_t myMenuRecordings::fsid=0;
-time_t myMenuRecordings::lastDiskSpaceCheck=0;
-int myMenuRecordings::lastFreeMB=-1;
+dev_t myMenuRecordings::fsid = 0;
+time_t myMenuRecordings::lastDiskSpaceCheck = 0;
+int myMenuRecordings::lastFreeMB = -1;
 cString myMenuRecordings::path;
 cString myMenuRecordings::fileName;
 
@@ -591,7 +591,7 @@ int myMenuRecordings::FreeMB()
               fsid = statdir.st_dev;
               struct statvfs fsstat;
               if (!statvfs(path.c_str(), &fsstat)) {
-                 freediskspace = int((double)fsstat.f_bavail / (double)(1024.0*1024.0 / fsstat.f_bsize));
+                 freediskspace = int((double)fsstat.f_bavail / (double)(1024.0 * 1024.0 / fsstat.f_bsize));
 #if VDRVERSNUM >= 20301
                  LOCK_DELETEDRECORDINGS_READ
                  for (const cRecording *rec = DeletedRecordings->First(); rec; rec = DeletedRecordings->Next(rec)) {
@@ -650,11 +650,8 @@ void myMenuRecordings::Title()
   else
     buffer << trVDR("Recordings");
 
-#if VDRVERSNUM >= 10728
 //  if(mysetup.SetRecordingCat == 0){
-#endif
     int freemb = FreeMB();
-#if VDRVERSNUM >= 10727
 #if VDRVERSNUM >= 20301
     LOCK_RECORDINGS_READ
     double MBperMinute = Recordings->MBperMinute();
@@ -662,18 +659,13 @@ void myMenuRecordings::Title()
     double MBperMinute = Recordings.MBperMinute();
 #endif
     int minutes = int(double(freemb) / (MBperMinute > 0 ? MBperMinute : MB_PER_MINUTE));
-#else
-    int minutes = int(double(freemb) / MB_PER_MINUTE);
-#endif
 
     buffer << " ("
            << minutes/60 << ":"
            << setw(2) << setfill('0') << minutes%60 << " "
            << trVDR("free")
            << ")";
-#if VDRVERSNUM >= 10728
 //  }
-#endif
 
   SetTitle(buffer.str().c_str());
 }
@@ -726,69 +718,67 @@ void myMenuRecordings::Set(bool Refresh)
   if (cRecordings::GetRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
      cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
-  const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
-  myMenuRecordingItem *LastItem = NULL;
-//     fsid = 0;
-  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current()))
-     CurrentRecording = ri->Recording()->FileName();
-  int current = Current();
-  Clear();
-  GetRecordingsSortMode(DirectoryName());
-  Recordings->Sort();
-  isyslog("Set 1");
-  for (const cRecording *Recording = Recordings->First(); Recording; Recording = Recordings->Next(Recording)) {
-    if ((!filter || filter->Filter(Recording)) && (!base || (strstr(Recording->Name(), base) == Recording->Name() && Recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
-      myMenuRecordingItem *Item = new myMenuRecordingItem(Recording, level);
-      myMenuRecordingItem *LastDir = NULL;
-      if (Item->IsDirectory()) {
-        // Sorting may ignore non-alphanumeric characters, so we need to explicitly handle directories in case they only differ in such characters:
-        for (myMenuRecordingItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingItem *>(p->Prev())) {
-          if (p->Name() && strcmp(p->Name(), Item->Name()) == 0) {
-            LastDir = p;
-            break;
-            }
-          }
+     const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
+     myMenuRecordingItem *LastItem = NULL;
+     fsid = 0;
+     if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current()))
+        CurrentRecording = ri->Recording()->FileName();
+     int current = Current();
+     Clear();
+     GetRecordingsSortMode(DirectoryName());
+     Recordings->Sort();
+     for (const cRecording *Recording = Recordings->First(); Recording; Recording = Recordings->Next(Recording)) {
+        if ((!filter || filter->Filter(Recording)) && (!base || (strstr(Recording->Name(), base) == Recording->Name() && Recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
+           myMenuRecordingItem *Item = new myMenuRecordingItem(Recording, level);
+           myMenuRecordingItem *LastDir = NULL;
+           if (Item->IsDirectory()) {
+              // Sorting may ignore non-alphanumeric characters, so we need to explicitly handle directories in case they only differ in such characters:
+              for (myMenuRecordingItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingItem *>(p->Prev())) {
+                 if (p->Name() && strcmp(p->Name(), Item->Name()) == 0) {
+                    LastDir = p;
+                    break;
+                    }
+                 }
+              }
+           if (*Item->Text() && !LastDir) {
+              Add(Item);
+              LastItem = Item;
+              if (Item->IsDirectory())
+                 LastDir = Item;
+              }
+           else
+              delete Item;
+           if (LastItem || LastDir) {
+              if (LastItem) {
+                 if (!MoveCutterThread->IsMoving(Recording->FileName()))
+                    LastItem->SetDirIsMoving(false);
+                 }
+              if (*path) {
+                 if (strcmp(path, Recording->Folder()) == 0)
+                    SetCurrent(LastDir ? LastDir : LastItem);
+                 }
+              else if (CurrentRecording && strcmp(CurrentRecording, Recording->FileName()) == 0) {
+                 SetCurrent(LastDir ? LastDir : LastItem);
+                 if (Item && !Item->IsDirectory() && (Item->IsDVD() || Item->IsHDD()) && !cControl::Control())
+                    cReplayControl::ClearLastReplayed(cReplayControl::LastReplayed());
+                 }
+              }
+           if (LastDir)
+              LastDir->IncrementCounter(Recording->IsNew());
+           }
         }
-      if (*Item->Text() && !LastDir) {
-          Add(Item);
-          LastItem = Item;
-          if (Item->IsDirectory())
-             LastDir = Item;
+     if (Current() < 0)
+        SetCurrent(Get(current)); // last resort, in case the recording was deleted
+     isyslog("Set 1");
+     SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
+     recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
+     ForceFreeMbUpdate();
+     Title();
+     if (Refresh) {
+        isyslog("Set 2");
+        Display();
         }
-      else
-         delete Item;
-      if (LastItem || LastDir) {
-         if (LastItem) {
-            if (!MoveCutterThread->IsMoving(Recording->FileName()))
-               LastItem->SetDirIsMoving(false);
-               }
-         if (*path) {
-            if (strcmp(path, Recording->Folder()) == 0)
-               SetCurrent(LastDir ? LastDir : LastItem);
-            }
-         else if (CurrentRecording && strcmp(CurrentRecording, Recording->FileName()) == 0) {
-            SetCurrent(LastDir ? LastDir : LastItem);
-            if (Item && !Item->IsDirectory() && (Item->IsDVD() || Item->IsHDD()) && !cControl::Control())
-               cReplayControl::ClearLastReplayed(cReplayControl::LastReplayed());
-            }
-         }
-      if (LastDir)
-         LastDir->IncrementCounter(Recording->IsNew());
-      }
-    }
-  if (Current() < 0)
-     SetCurrent(Get(current)); // last resort, in case the recording was deleted
-  isyslog("Set 2");
-  SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
-  recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
-//  }
-  ForceFreeMbUpdate();
-  Title();
-  if(Refresh) {
-    isyslog("Set 3");
-    Display();
-    }
-  }
+     }
 }
 
 // returns the corresponding recording to an item
@@ -1156,11 +1146,7 @@ eOSState myMenuRecordings::Commands(eKeys Key)
      if (ri->IsDirectory()) {
         char *strBase = base ? ExchangeChars(strdup(base), true) : NULL;
         char *strName = ExchangeChars(strdup(ri->Name()), true);
-#if APIVERSNUM > 20101
         if (-1 == asprintf(&parameter, "\"%s/%s/%s\"", cVideoDirectory::Name(), strBase ? strBase : "", strName))
-#else
-        if (-1 == asprintf(&parameter, "\"%s/%s/%s\"", VideoDirectory, strBase ? strBase : "", strName))
-#endif
           parameter = NULL;
         free(strBase);
         free(strName);
@@ -1182,11 +1168,7 @@ eOSState myMenuRecordings::Commands(eKeys Key)
 // change sorting
 eOSState myMenuRecordings::ChangeSorting(void)
 {
-#if APIVERSNUM > 20101
   string path = cVideoDirectory::Name();
-#else
-  string path = VideoDirectory;
-#endif
   path += "/";
   if (base)
     path += base;
@@ -1353,10 +1335,11 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
               return osBack;
            }
         }
-//     if (MoveCutterThread->IsCutterQueueEmpty()) {
-        isyslog("ProcessKey 1");
-        Set(true);
-//        }
+     if (MoveCutterThread->IsCutterQueueEmpty() || MoveCutterThread->IsMoveListEmpty()) {
+        LOCK_RECORDINGS_WRITE; // to trigger a state change
+        Recordings->TouchUpdate();
+        }
+     Set(true);
 #if VDRVERSNUM >= 20301
     if (Key != kNone)
 #else
@@ -1364,16 +1347,5 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 #endif
       SetHelpKeys();
   }
-/*
-  if (cRecordings::GetRecordingsRead(recordingsStateKey)) {
-     recordingsStateKey.Remove();
-     isyslog("ProcessKey 2");
-     Set(true);
-     }
-  else if (MoveCutterThread->IsCutterQueueEmpty()) {
-     Set(true);
-     isyslog("ProcessKey 3");
-     }
-*/
   return state;
 }

@@ -85,9 +85,9 @@ class myMenuRecordings : public cOsdMenu
   static void SetPath(const char *Path);
   static void SetRecording(const char *FileName);
 #ifdef USE_GRAPHTFT
-  virtual const char* MenuKind(){return"MenuExtRecordings";}
+  virtual const char* MenuKind() {return"MenuExtRecordings";}
 #endif
-  void ForceFreeMbUpdate(){lastDiskSpaceCheck=0;};
+  void ForceFreeMbUpdate() {lastDiskSpaceCheck = 0;};
 };
 
 // --- myMenuRenameRecording --------------------------------------------------

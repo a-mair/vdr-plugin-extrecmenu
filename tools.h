@@ -1,7 +1,5 @@
 #ifndef USE_VDR_CUTTER
-#	if VDRVERSNUM >= 10732
-#		define USE_VDR_CUTTER
-#	endif
+#define USE_VDR_CUTTER
 #endif
 
 std::string myStrReplace(std::string S,char C1,const char* C2);

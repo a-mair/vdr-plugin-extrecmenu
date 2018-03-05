@@ -154,11 +154,7 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
      myRecListItem *item = list->First();
      while (item) {
         if (!strncmp(OldName, item->recording->FileName(), strlen(OldName))) {
-#if APIVERSNUM > 20101
         buf = strdup(OldName + strlen(cVideoDirectory::Name()) + 1);
-#else
-        buf = strdup(OldName + strlen(VideoDirectory) + 1);
-#endif
            if (buf) {
               buf = ExchangeChars(buf, false);
               if (strcmp(item->recording->Name(), buf)) {
@@ -251,11 +247,7 @@ char *myRecListItem::SortName(void) const
   char **sb=SortByName?&sortBufferName:&sortBufferTime;
   if(!*sb)
   {
-#if APIVERSNUM > 20101
     char *s=StripEpisodeName(strdup(recording->FileName()+strlen(cVideoDirectory::Name())));
-#else
-    char *s=StripEpisodeName(strdup(recording->FileName()+strlen(VideoDirectory)));
-#endif
     strreplace(s,'/',mysetup.DescendSorting ? '1' : '0'); // some locales ignore '/' when sorting
     int l=strxfrm(NULL,s,0)+1;
     *sb=MALLOC(char,l);
@@ -353,7 +345,10 @@ void WorkerThread::Action()
       CutterQueue->Del(cutteritem);
 
 #if VDRVERSNUM >= 20301
-	//TODO???
+      {
+      LOCK_RECORDINGS_WRITE; // to trigger a state change
+      Recordings->TouchUpdate();
+      }	//TODO???
 #else
       Recordings.ChangeState();
 #endif
@@ -368,7 +363,10 @@ void WorkerThread::Action()
           MoveBetweenFileSystemsList->Clear();
 
 #if VDRVERSNUM >= 20301
-	//TODO???
+      {
+      LOCK_RECORDINGS_WRITE; // to trigger a state change
+      Recordings->TouchUpdate();
+      }	//TODO???
 #else
       Recordings.ChangeState();
 #endif
