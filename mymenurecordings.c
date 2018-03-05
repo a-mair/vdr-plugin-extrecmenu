@@ -1160,78 +1160,76 @@ eOSState myMenuRecordings::Delete(void)
 {
   if (HasSubMenu() || Count()==0)
     return osContinue;
-
   myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
   if (ri && !ri->IsDirectory()) {
-    if (Interface->Confirm(trVDR("Delete recording?"))) {
-      if (cRecordControl *rc = cRecordControls::GetRecordControl(ri->Recording()->FileName())) {
-        if (Interface->Confirm(trVDR("Timer still recording - really delete?"))) {
-          if (cTimer *Timer = rc->Timer()) {
-            Timer->Skip();
+     if (Interface->Confirm(trVDR("Delete recording?"))) {
+        if (cRecordControl *rc = cRecordControls::GetRecordControl(ri->Recording()->FileName())) {
+           if (Interface->Confirm(trVDR("Timer still recording - really delete?"))) {
+              if (cTimer *Timer = rc->Timer()) {
 #if VDRVERSNUM >= 20301
-            LOCK_TIMERS_WRITE;
-            Timer->Skip();
-            cRecordControls::Process(Timers, time(NULL));
+                 LOCK_TIMERS_WRITE;
+                 Timer->Skip();
+                 cRecordControls::Process(Timers, time(NULL));
 #else
-            Timer->Skip();
-            cRecordControls::Process(time(NULL));
+                 Timer->Skip();
+                 cRecordControls::Process(time(NULL));
 #endif
-            if(Timer->IsSingleEvent()) {
+                 if (Timer->IsSingleEvent()) {
 #if VDRVERSNUM >= 20301
-              Timers->Del(Timer);
+                    Timers->Del(Timer);
 #else
-              Timers.Del(Timer);
+                    Timers.Del(Timer);
 #endif
-              isyslog("deleting timer %s", *Timer->ToDescr());
+                    isyslog("deleting timer %s", *Timer->ToDescr());
+                    }
+                 }
               }
-            }
-          }
-        else
-          return osContinue;
-        }
-      cString FileName;
-      {
-        LOCK_RECORDINGS_READ;
-        if (const cRecording *Recording = Recordings->GetByName(ri->Recording()->FileName())) {
-           FileName = Recording->FileName();
-           if (RecordingsHandler.GetUsage(FileName)) {
-              if (!Interface->Confirm(tr("Recording is being edited - really delete?")))
-                 return osContinue;
-              }
+           else
+              return osContinue;
            }
-      }
-      RecordingsHandler.Del(FileName);
-      if (cReplayControl::NowReplaying() && strcmp(cReplayControl::NowReplaying(), FileName) == 0)
-        cControl::Shutdown();
-      cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey);
-      Recordings->SetExplicitModify();
-      cRecording *Recording = Recordings->GetByName(FileName);
-      if (!Recording || Recording->Delete()) {
-        myReplayControl::ClearLastReplayed(FileName);
+        cString FileName;
+        {
+          LOCK_RECORDINGS_READ;
+          if (const cRecording *Recording = Recordings->GetByName(ri->Recording()->FileName())) {
+             FileName = Recording->FileName();
+             if (RecordingsHandler.GetUsage(FileName)) {
+                if (!Interface->Confirm(tr("Recording is being edited - really delete?")))
+                   return osContinue;
+                }
+             }
+        }
+        RecordingsHandler.Del(FileName);
+        if (cReplayControl::NowReplaying() && strcmp(cReplayControl::NowReplaying(), FileName) == 0)
+           cControl::Shutdown();
+        cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey);
+        Recordings->SetExplicitModify();
+        cRecording *Recording = Recordings->GetByName(FileName);
+        if (!Recording || Recording->Delete()) {
+           myReplayControl::ClearLastReplayed(FileName);
 #if VDRVERSNUM >= 20301
-        Recordings->DelByName(FileName);
+           Recordings->DelByName(FileName);
 #else
-        Recordings.DelByName(FileName);
+           Recordings.DelByName(FileName);
 #endif
-        cOsdMenu::Del(Current());
-        SetHelpKeys();
-        ForceFreeMbUpdate();
+           cOsdMenu::Del(Current());
+           SetHelpKeys();
+           ForceFreeMbUpdate();
 #if VDRVERSNUM >= 20301
-        Recordings->SetModified();
+           Recordings->SetModified();
+           recordingsStateKey.Remove();
+#endif
+           Display();
+           if (!Count())
+              return osBack;
+           return osUser2;
+           }
+        else
+           Skins.Message(mtError, trVDR("Error while deleting recording!"));
+#if VDRVERSNUM >= 20301
         recordingsStateKey.Remove();
 #endif
-        Display();
-        if (!Count())
-          return osBack;
-        return osUser2;
         }
-      else
-        Skins.Message(mtError, trVDR("Error while deleting recording!"));
-#if VDRVERSNUM >= 20301
-      recordingsStateKey.Remove();
-#endif
-      }
-    }
+     }
   return osContinue;
 }
 
@@ -1247,8 +1245,7 @@ eOSState myMenuRecordings::Rename(void)
       return AddSubMenu(new myMenuRenameRecording(NULL, base, ri->Name()));
     else {
       if (ri->Recording()) {
-        cRecording *recording = GetRecording(ri);
-        return AddSubMenu(new myMenuRenameRecording(recording, NULL, NULL));
+        return AddSubMenu(new myMenuRenameRecording(ri->Recording(), NULL, NULL));
         }
       }
   }
@@ -1282,8 +1279,7 @@ eOSState myMenuRecordings::MoveRec(void)
       return AddSubMenu(new myMenuMoveRecording(NULL, base, ri->Name()));
     else {
       if (ri->Recording()) {
-        cRecording *recording = GetRecording(ri);
-        return AddSubMenu(new myMenuMoveRecording(recording, NULL, NULL));
+        return AddSubMenu(new myMenuMoveRecording(ri->Recording(), NULL, NULL));
         }
       }
   }
@@ -1293,15 +1289,14 @@ eOSState myMenuRecordings::MoveRec(void)
 // opens an info screen to a recording
 eOSState myMenuRecordings::Info(void)
 {
-  if (HasSubMenu() || Count() == 0)
+  if (HasSubMenu() || Count()==0)
     return osContinue;
   if (myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current())) {
      if (!ri->IsDirectory()) {
         if (mysetup.UseVDRsRecInfoMenu && (!ri->Recording() || (ri->Recording() && !ri->Recording()->Info()->Title())))
            return osContinue;
         else {
-           cRecording *recording = GetRecording(ri);
-           return AddSubMenu(new myMenuRecording(recording, true));
+           return AddSubMenu(new myMenuRecording(ri->Recording(), true));
            }
 	}
      }
@@ -1440,6 +1435,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
   eOSState state = cOsdMenu::ProcessKey(Key);
+//  eOSState state;
 
   if (edit) {
     myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
@@ -1460,6 +1456,8 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
       }
     state = osContinue;
     }
+//  else if {
+//    state = cOsdMenu::ProcessKey(Key);
   else if (state == osUnknown) {
       myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
 
@@ -1487,6 +1485,9 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
     if(stateChanged || MoveCutterThread->IsCutterQueueEmpty())
       Set(true);
 #endif
+
+      if (!Count() && level>0)
+         state = osBack;
 */
 //     }
   else if (state == osUser1) {
@@ -1519,7 +1520,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
            }
         }
 //     if (MoveCutterThread->IsCutterQueueEmpty())
-        Set(true);
+//        Set(true);
 #if VDRVERSNUM >= 20301
     if (Key != kNone)
 #else
@@ -1527,5 +1528,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 #endif
       SetHelpKeys();
   }
+  if (MoveCutterThread->IsCutterQueueEmpty())
+     Set(true);
   return state;
 }

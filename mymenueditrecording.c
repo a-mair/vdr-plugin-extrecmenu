@@ -14,7 +14,8 @@
 using namespace std;
 
 // --- myMenuRenameRecording --------------------------------------------------
-myMenuRenameRecording::myMenuRenameRecording(cRecording *Recording,const char *DirBase,const char *DirName):cOsdMenu(tr("Rename"),12)
+myMenuRenameRecording::myMenuRenameRecording(const cRecording *Recording, const char *DirBase, const char *DirName)
+:cOsdMenu(tr("Rename"),12)
 {
  isdir=false;
  recording=Recording;
@@ -230,7 +231,7 @@ myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording,int _Leve
 }
 
 // --- myMenuMoveRecording ----------------------------------------------------
-myMenuMoveRecording::myMenuMoveRecording(cRecording *Recording, const char *DirBase, const char *DirName, const char *Base, int Level)
+myMenuMoveRecording::myMenuMoveRecording(const cRecording *Recording, const char *DirBase, const char *DirName, const char *Base, int Level)
 :cOsdMenu(Base ? Base : "")
 {
  dirbase = DirBase ? strdup(DirBase) : NULL;

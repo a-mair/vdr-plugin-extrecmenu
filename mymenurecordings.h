@@ -106,10 +106,10 @@ class myMenuRenameRecording:public cOsdMenu
   char *dirbase,*dirname;
   char name[MaxFileName];
   char path[MaxFileName];
-  cRecording *recording;
+  const cRecording *recording;
   myMenuRecordings *menurecordings;
  public:
-  myMenuRenameRecording(cRecording *Recording, const char *DirBase, const char *DirName);
+  myMenuRenameRecording(const cRecording *Recording, const char *DirBase, const char *DirName);
   ~myMenuRenameRecording();
   virtual eOSState ProcessKey(eKeys Key);
 };
@@ -121,14 +121,14 @@ class myMenuMoveRecording:public cOsdMenu
   int level;
   char *base;
   char *dirbase, *dirname;
-  cRecording *recording;
+  const cRecording *recording;
   myMenuRecordings *menurecordings;
   void Set();
   eOSState Open();
   eOSState MoveRec();
   eOSState Create();
  public:
-  myMenuMoveRecording(cRecording *Recording, const char *DirBase, const char *DirName, const char *Base=NULL, int Level=0);
+  myMenuMoveRecording(const cRecording *Recording, const char *DirBase, const char *DirName, const char *Base=NULL, int Level=0);
   ~myMenuMoveRecording();
   virtual eOSState ProcessKey(eKeys Key);
   static bool clearall;

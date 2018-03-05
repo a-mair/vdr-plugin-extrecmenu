@@ -25,7 +25,7 @@ class SortList:public cList<SortListItem>
 
 extern SortList *mySortList;
 
-bool MoveRename(const char *OldName,const char *NewName,cRecording *Recording,bool Move);
+bool MoveRename(const char *OldName, const char *NewName, const cRecording *Recording, bool Move);
 
 class myRecListItem:public cListObject
 {

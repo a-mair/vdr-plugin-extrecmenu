@@ -91,7 +91,7 @@ bool SortList::Find(string Path)
 
 // --- MoveRename -------------------------------------------------------------
 // creates the necassery directories and renames the given old name to the new name
-bool MoveRename(const char *OldName,const char *NewName,cRecording *Recording,bool Move)
+bool MoveRename(const char *OldName, const char *NewName, const cRecording *Recording, bool Move)
 {
   char *buf=NULL;
 
