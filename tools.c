@@ -790,7 +790,7 @@ bool WorkerThread::Move(string From,string To)
       closedir(dir);
 
 #if VDRVERSNUM >= 20301
-			LOCK_RECORDINGS_WRITE
+      LOCK_RECORDINGS_WRITE
       cRecording rec(From.c_str());
       rec.Delete();
       Recordings->DelByName(From.c_str());
