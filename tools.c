@@ -43,99 +43,6 @@ string myStrReplace(string S, char C1, const char* C2)
   return S;
 }
 
-// --- MoveRename -------------------------------------------------------------
-// creates the necassery directories and renames the given old name to the new name
-bool MoveRename(const char *OldName, const char *NewName, const cRecording *Recording, bool Move)
-{
-  char *buf = NULL;
-  cStateKey StateKey;
-  bool Modified = false;
-
-  if (!strcmp(OldName, NewName))
-     return true;
-  if (Recording) {
-     cRecordings *Recordings = cRecordings::GetRecordingsWrite(StateKey);
-     isyslog("[extrecmenu] moving %s to %s", OldName, NewName);
-     if (!MakeDirs(NewName, true)) {
-        Skins.Message(mtError,tr("Creating directories failed!"));
-        StateKey.Remove(Modified);
-        return false;
-        }
-     if (rename(OldName, NewName) == -1) {
-        remove(NewName); // remove created directory
-        Modified = true;
-        Skins.Message(mtError, tr("Rename/Move failed!"));
-        esyslog("[extrecmenu] MoveRename() - rename() - %s", strerror(errno));
-        StateKey.Remove(Modified);
-	return false;
-        }
-     Modified = true;
-     Recordings->DelByName(OldName);
-     Recordings->AddByName(NewName);
-     StateKey.Remove(Modified);
-
-    // set user command for '-r'-option of VDR
-     if (-1 != asprintf(&buf, "%s \"%s\"", Move ? "move" : "rename", *strescape(OldName, "'\\\"$"))) {
-        cRecordingUserCommand::InvokeCommand(buf, NewName);
-        free(buf);
-        }
-     buf = NULL;
-     }
-  else {
-     // is the new path within the old?
-     if (-1 != asprintf(&buf, "%s/", OldName)) { // we have to append a / to make sure that we search for a directory
-        if (!strncmp(buf, NewName, strlen(buf))) {
-           Skins.Message(mtError, tr("Moving into own sub-directory not allowed!"));
-           free(buf);
-           return false;
-           }
-        free(buf);
-        }
-     buf = NULL;
-
-     dsyslog("[extrecmenu] MoveRename Directory 1");
-     myRecList *list = new myRecList();
-     {
-     LOCK_RECORDINGS_READ
-     for (const cRecording *recording = Recordings->First(); recording; recording = Recordings->Next(recording))
-        list->Add(new myRecListItem(recording));
-     }
-     myRecListItem *item = list->First();
-     while (item) {
-        if (!strncmp(OldName, item->recording->FileName(), strlen(OldName))) {
-        buf = strdup(OldName + strlen(cVideoDirectory::Name()) + 1);
-           if (buf) {
-              buf = ExchangeChars(buf, false);
-              if (strcmp(item->recording->Name(), buf)) {
-                 free(buf);
-                 if (-1 != asprintf(&buf, "%s%s", NewName, item->recording->FileName() + strlen(OldName))) {
-                    if (!MakeDirs(buf, true)) {
-                       Skins.Message(mtError,tr("Creating directories failed!"));
-                       free(buf);
-                       delete list;
-                       return false;
-                       }
-                    if (MoveRename(item->recording->FileName(), buf, item->recording, Move) == false) {
-                       free(buf);
-                       delete list;
-                       return false;
-                       }
-                    dsyslog("[extrecmenu] MoveRename Directory x OK");
-                    }
-                 buf = NULL;
-                 }
-              free (buf);
-              }
-           }
-        item = list->Next(item);
-        }
-     delete list;
-     dsyslog("[extrecmenu] MoveRename Directory all OK");
-     }
-  dsyslog("[extrecmenu] MoveRename Ende");
-  return true;
-}
-
 // --- myRecListItem ----------------------------------------------------------
 bool myRecListItem::SortByName = false;
 
@@ -212,7 +119,7 @@ void myRecList::Sort(bool SortByName)
  myRecListItem::SortByName=SortByName;
  cListBase::Sort();
 }
-
+/*
 // --- WorkerThread -----------------------------------------------------------
 WorkerThread MoveCutterThread;
 
@@ -435,7 +342,7 @@ bool WorkerThread::Move(string From,string To)
   esyslog("[extrecmenu] WorkerThread::Move() - %s", strerror(errno));
   return false;
 }
-
+*/
 // --- Icons ------------------------------------------------------------------
 bool Icons::IsUTF8 = false;
 

@@ -4,8 +4,6 @@
 
 std::string myStrReplace(std::string S, char C1, const char* C2);
 
-bool MoveRename(const char *OldName, const char *NewName, const cRecording *Recording, bool Move);
-
 class myRecListItem:public cListObject
 {
   friend class myRecList;
@@ -28,7 +26,7 @@ class myRecList:public cList<myRecListItem>
   public:
     void Sort(bool SortByName);
 };
-
+/*
 // --- MoveListItem -----------------------------------------------------------
 class MoveListItem:public cListObject
 {
@@ -100,7 +98,7 @@ class WorkerThread:public cThread
 };
 
 extern WorkerThread MoveCutterThread;
-
+*/
 class Icons
 {
   private:

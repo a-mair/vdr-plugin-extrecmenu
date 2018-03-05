@@ -89,7 +89,7 @@ private:
   eOSState DeleteMarks(void);
   eOSState ApplyChanges(void);
 public:
-  myMenuRecordingEdit(const cRecording *Recording, int WhatTodoReci = 0);
+  myMenuRecordingEdit(const cRecording *Recording, int WhatTodoRec = 0);
   virtual eOSState ProcessKey(eKeys Key);
   };
 
@@ -114,11 +114,7 @@ public:
 // --- myMenuRecordingItem ---------------------------------------------------
 class myMenuRecordingItem : public cOsdItem {
 private:
-#if VDRVERSNUM >= 20301
   const cRecording *recording;
-#else
-  cRecording *recording;
-#endif
   bool dirismoving;
   bool isdvd;
   bool ishdd;
@@ -128,11 +124,7 @@ private:
   char *name;
   const char *filename;
 public:
-#if VDRVERSNUM >= 20301
   myMenuRecordingItem(const cRecording *Recording, int Level);
-#else
-  myMenuRecordingItem(cRecording *Recording, int Level);
-#endif
   ~myMenuRecordingItem();
   void IncrementCounter(bool New);
   const char *Name() { return name; }
@@ -170,8 +162,12 @@ class myMenuRecordings : public cOsdMenu
   bool editMenu;
   bool EditMenu;
   bool deletedRec;
-  bool hadcutterthread;
+  bool hascutter;
+  bool hasmovecopy;
   const char *buttonRed;
+  const char *buttonGreen;
+  const char *buttonYellow;
+  const char *buttonBlue;
   void Set(bool Refresh=false);
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);
@@ -188,7 +184,6 @@ class myMenuRecordings : public cOsdMenu
   eOSState Details(void);
   eOSState Commands(eKeys Key = kNone);
   eOSState ChangeSorting(void);
-  eOSState Yellow(void);
   eOSState state;
   int FreeMB();
  protected:
@@ -213,6 +208,7 @@ private:
   char *base;
   int level;
   int helpKeys;
+  int counter;
   int ebene;
   static cString path;
   static cString fileName;
@@ -234,24 +230,3 @@ public:
   ~myMenuUndeleteRecordings(void);
   virtual eOSState ProcessKey(eKeys Key);
 };
-/*
-// --- myMenuMoveRecording ----------------------------------------------------
-class myMenuMoveRecording : public cOsdMenu {
-private:
-  const cRecordingFilter *filter;
-  int level;
-  char *base;
-  char *dirbase, *dirname;
-  const cRecording *recording;
-  myMenuRecordings *menurecordings;
-  void Set();
-  eOSState Open();
-  eOSState MoveRec();
-  eOSState Create();
-public:
-  myMenuMoveRecording(const cRecording *Recording, const char *DirBase, const char *DirName, const char *Base = NULL, int Level = 0);
-  ~myMenuMoveRecording();
-  virtual eOSState ProcessKey(eKeys Key);
-  static bool clearall;
-};
-*/

@@ -15,7 +15,7 @@ using namespace std;
 
 myReplayControl::myReplayControl()
 {
-  timesearchactive = false;
+//  timesearchactive = false;
   fCallPlugin = mysetup.ReturnToPlugin;
 }
 
@@ -29,7 +29,7 @@ myReplayControl::~myReplayControl()
 
 eOSState myReplayControl::ProcessKey(eKeys Key)
 {
-  if (Key != kNone) {
+/*  if (Key != kNone) {
      if (timesearchactive && mysetup.UseCutterQueue) {
         if (Key < k0 || Key > k9)
            timesearchactive = false;
@@ -62,7 +62,7 @@ eOSState myReplayControl::ProcessKey(eKeys Key)
               timesearchactive = true;
            }
         }
-     }
+     }*/
   eOSState lastState = cReplayControl::ProcessKey(Key);
   if (lastState == osRecordings)
      lastState = osEnd;
