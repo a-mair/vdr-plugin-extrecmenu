@@ -73,7 +73,8 @@ class myMenuRecordings : public cOsdMenu
   static cString fileName;
   char *base;
   int level;
-  int Counter;
+  int counter;
+  int ebene;
   int helpkeys;
   bool editMenu;
   bool deletedRec;
@@ -120,7 +121,7 @@ private:
   char *base;
   int level;
   int helpKeys;
-  int Counter;
+  int ebene;
   static cString path;
   static cString fileName;
   const cRecordingFilter *filter;

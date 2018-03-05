@@ -278,7 +278,6 @@ void WorkerThread::Action()
 
     if (cutEnd && moveEnd) {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
-//      LOCK_DELETEDRECORDINGS_WRITE;
       break;
       }
 
