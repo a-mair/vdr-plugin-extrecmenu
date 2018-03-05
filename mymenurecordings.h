@@ -60,6 +60,7 @@ class myMenuRecordings : public cOsdMenu
   int helpkeys;
   bool editMenu;
   bool secondMenu;
+  const char *buttonRed;
   void Set(bool Refresh=false);
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);

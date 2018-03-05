@@ -510,6 +510,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   helpkeys = -1;
   editMenu = false;
   secondMenu = false;
+  buttonRed = NULL;
 
 #if VDRVERSNUM < 20301
   Recordings.StateChanged(recordingsstate);
@@ -673,6 +674,7 @@ void myMenuRecordings::Title()
 
 void myMenuRecordings::SetHelpKeys(void)
 {
+  buttonRed = NULL;
   if (!HasSubMenu()) {
     myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
     int newhelpkeys = 0;
@@ -698,14 +700,22 @@ void myMenuRecordings::SetHelpKeys(void)
           }
         }
       if (newhelpkeys != helpkeys) {
+         LOCK_DELETEDRECORDINGS_READ;
+         if (newhelpkeys == 1)
+	    buttonRed = DeletedRecordings->Count() ? tr("Button$Undelete") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
+         else if (newhelpkeys > 1 && newhelpkeys < 6)
+            buttonRed = DeletedRecordings->Count() ? tr("Button$Undelete") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
+         else
+            buttonRed = DeletedRecordings->Count() ? tr("Button$Undelete") : tr("Button$Open");
+
          switch (newhelpkeys) {
            case 0: SetHelp(NULL); break;
-           case 1: SetHelp(RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open"), NULL, tr("Button$Edit")); break;
-           case 2: SetHelp(RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play"), tr("Button$Rewind"), tr("Button$Edit"), tr("Button$Info")); break;
-           case 3: SetHelp(RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play"), tr("Button$Rewind"), tr("Button$Cancel"), tr("Button$Info")); break;
-           case 4: SetHelp(RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play"), tr("Button$Rewind"), tr("Button$Edit"), NULL); break;
-           case 5: SetHelp(RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play"), tr("Button$Rewind"), tr("Button$Cancel"), NULL); break;
-           case 6: SetHelp(tr("Button$Open"), NULL, tr("Button$Cancel")); break;
+           case 1: SetHelp(buttonRed, NULL, tr("Button$Edit")); break;
+           case 2: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Edit"), tr("Button$Info")); break;
+           case 3: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Cancel"), tr("Button$Info")); break;
+           case 4: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Edit"), NULL); break;
+           case 5: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Cancel"), NULL); break;
+           case 6: SetHelp(buttonRed, NULL, tr("Button$Cancel")); break;
            }
       }
       helpkeys = newhelpkeys;
@@ -1185,8 +1195,14 @@ eOSState myMenuRecordings::Red(void)
 {
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-  secondMenu = true;
-  SetHelp(tr("Button$Play"), tr("Button$Copy"), tr("Button$Undelete"), tr("Button$Info"));
+  myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
+  LOCK_DELETEDRECORDINGS_READ;
+  if (DeletedRecordings->Count())
+     return osContinue;
+  else
+//  secondMenu = true;
+     helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
+//  SetHelp(tr("Button$Play"), tr("Button$Copy"), tr("Button$Undelete"), tr("Button$Info"));
   return osContinue;
 }
 
