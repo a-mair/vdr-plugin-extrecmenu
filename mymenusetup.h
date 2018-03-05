@@ -1,10 +1,6 @@
 #include <vdr/menu.h>
 
-#if VDRVERSNUM >= 10713
 extern cNestedItemList RecordingDirCommands;
-#else
-extern cCommands RecordingDirCommands;
-#endif
 
 #define STRN0CPY(dst, src) \
   do { \
@@ -72,9 +68,7 @@ class mySetup
   int UseVDRsRecInfoMenu;
   int PatchFont;
   int FileSystemFreeMB;
-#if VDRVERSNUM >= 10728
   int SetRecordingCat;
-#endif
   int UseCutterQueue;
 };
 
@@ -97,9 +91,7 @@ class myMenuSetup:public cMenuSetupPage
   int usevdrsrecinfomenu;
   int patchfont;
   int filesystemfreemb;
-#if VDRVERSNUM >= 10728
   int setrecordingcat;
-#endif
   int usecutterqueue;
  protected:
   virtual void Store();

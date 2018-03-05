@@ -1,7 +1,6 @@
-// --- myMenuRecordingsItem ---------------------------------------------------
-class myMenuRecordingsItem : public cOsdItem {
+// --- myMenuRecordingItem ---------------------------------------------------
+class myMenuRecordingItem : public cOsdItem {
 private:
-#if VDRVERSNUM >= 10733
 #if VDRVERSNUM >= 20301
   const cRecording *recording_copy;
   const cRecording *recording;
@@ -9,11 +8,9 @@ private:
   cRecording *recording_copy;
   cRecording *recording;
 #endif
-#endif
   bool dirismoving;
   bool isdvd;
   bool ishdd;
-  bool isPesRecording;
   int level, isdirectory;
   int totalentries, newentries;
   char *title;
@@ -22,14 +19,12 @@ private:
   std::string uniqid; // this is the unique name that identifies a recording
 public:
 #if VDRVERSNUM >= 20301
-  myMenuRecordingsItem(const cRecording *Recording, int Level);
+  myMenuRecordingItem(const cRecording *Recording, int Level);
 #else
-  myMenuRecordingsItem(cRecording *Recording, int Level);
+  myMenuRecordingItem(cRecording *Recording, int Level);
 #endif
-  ~myMenuRecordingsItem();
-#if VDRVERSNUM >= 10733
+  ~myMenuRecordingItem();
   inline void rec_copy(void);
-#endif
   void IncrementCounter(bool New);
   const char *Name() { return name; }
   const char *FileName() { return filename; }
@@ -37,15 +32,12 @@ public:
   const cRecording *Recording(void) { return recording; }
   bool IsDirectory(void) { return name != NULL; }
   void SetRecording(const cRecording *Recording) { recording = Recording; }
-  bool IsPesRecording(void) const { return isPesRecording; }
   bool IsDVD() {return isdvd;}
   bool IsHDD() {return ishdd;}
   void SetDirIsMoving(bool moving) { dirismoving = moving; }
   bool GetDirIsMoving() {return dirismoving; }
   const char *UniqID() {return uniqid.length() ? uniqid.c_str() : ""; }
-#if VDRVERSNUM >= 10733
   virtual void SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable);
-#endif
 };
 
 // --- myMenuRecordings -------------------------------------------------------
@@ -74,7 +66,7 @@ class myMenuRecordings:public cOsdMenu
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);
   void Title();
-  cRecording *GetRecording(myMenuRecordingsItem *Item);
+  cRecording *GetRecording(myMenuRecordingItem *Item);
   eOSState Play(void);
   eOSState Rewind(void);
   eOSState Delete(void);

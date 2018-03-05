@@ -45,7 +45,6 @@ public:
   myMenuRecording(const cRecording *Recording, bool WithButtons = false);
   virtual void Display(void);
   virtual eOSState ProcessKey(eKeys Key);
-  virtual  ~myMenuRecording(void);
 #ifdef USE_GRAPHTFT
   virtual const char* MenuKind(){return "MenuExtRecording";}
 #endif
@@ -54,14 +53,11 @@ public:
 myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons)
 :cOsdMenu(trVDR("Recording info"))
 {
-#if VDRVERSNUM >= 10734
   if (mysetup.SetRecordingCat){
     SetMenuCategory(mcRecordingInfo);
   }
-#endif
   recording = Recording;
   originalFileName = recording->FileName();
-//  Recordings.StateChanged(recordingsState);
   withButtons = WithButtons;
   if(withButtons)
     SetHelp(tr("Button$Play"), tr("Button$Rewind"), NULL, tr("Button$Back"));
@@ -92,73 +88,65 @@ bool myMenuRecording::RefreshRecording(void)
 
 void myMenuRecording::Display(void)
 {
+  if (HasSubMenu()) {
+     SubMenu()->Display();
+     return;
+     }
   cOsdMenu::Display();
 
 #ifdef USE_GRAPHTFT
   cStatus::MsgOsdSetRecording(recording);
 #endif
 
-  if(mysetup.UseVDRsRecInfoMenu)
-  {
-    DisplayMenu()->SetRecording(recording);
-    if(recording->Info()->Description())
-      cStatus::MsgOsdTextItem(recording->Info()->Description());
-  }
-  else
-  {
-    stringstream text;
-#if VDRVERSNUM > 10720
-    time_t start = recording->Start();
-#else
-    time_t start = recording->start;
-#endif
-    text << *DateString(start) << ", " << *TimeString(start) << "\n\n";
+  if (mysetup.UseVDRsRecInfoMenu) {
+     DisplayMenu()->SetRecording(recording);
+     if (recording->Info()->Description())
+        cStatus::MsgOsdTextItem(recording->Info()->Description());
+     }
+  else {
+     stringstream text;
+     time_t start = recording->Start();
+     text << *DateString(start) << ", " << *TimeString(start) << "\n\n";
 
-    if(recording->Info()->Title())
-    {
-      text << recording->Info()->Title() << "\n\n";
-      if(recording->Info()->Description())
-        text << recording->Info()->Description() << "\n\n";
-    }
+     if (recording->Info()->Title()) {
+        text << recording->Info()->Title() << "\n\n";
+        if (recording->Info()->Description())
+           text << recording->Info()->Description() << "\n\n";
+        }
 
-    string recname=recording->Name();
-    string::size_type i=recname.rfind('~');
-    if(i!=string::npos)
-      text << tr("Name") << ": " << recname.substr(i+1,recname.length()) << "\n"
-           << tr("Path") << ": " << recname.substr(0,i) << "\n";
+    string recname = recording->Name();
+    string::size_type i = recname.rfind('~');
+    if (i != string::npos)
+       text << tr("Name") << ": " << recname.substr(i+1,recname.length()) << "\n"
+            << tr("Path") << ": " << recname.substr(0,i) << "\n";
     else
-      text << tr("Name") << ": " << recname << "\n";
+       text << tr("Name") << ": " << recname << "\n";
 
 #if VDRVERSNUM >= 20301
     LOCK_CHANNELS_READ
-    const cChannel *channel=Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
+    const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
 #else
-    cChannel *channel=Channels.GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
+    cChannel *channel = Channels.GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
 #endif
-    if(channel)
-      text << tr("Channel") << ": " << *ChannelString(channel,0) << "\n";
+    if (channel)
+       text << tr("Channel") << ": " << *ChannelString(channel,0) << "\n";
 
-    int recmb=DirSizeMB(recording->FileName());
-    if(recmb<0)
-      recmb=0;
-    if(recmb > 1023)
-      text << tr("Size") << ": " << setprecision(3) << recmb/1024.0 << " GB\n";
+    int recmb = DirSizeMB(recording->FileName());
+    if (recmb<0)
+       recmb = 0;
+    if (recmb > 1023)
+       text << tr("Size") << ": " << setprecision(3) << recmb/1024.0 << " GB\n";
     else
-      text << tr("Size") << ": " << recmb << " MB\n";
+       text << tr("Size") << ": " << recmb << " MB\n";
 
-#if VDRVERSNUM > 10720
     int prio = recording->Priority();
     int lft = recording->Lifetime();
-#else
-    int prio = recording->priority;
-    int lft = recording->lifetime;
-#endif
     text << trVDR("Priority") << ": " << prio << "\n";
     text << trVDR("Lifetime") << ": " << lft << "\n";
 
-    DisplayMenu()->SetText(text.str().c_str(),false);
+    DisplayMenu()->SetText(text.str().c_str(), false);
     cStatus::MsgOsdTextItem(text.str().c_str());
-  }
+    }
 }
 
 eOSState myMenuRecording::ProcessKey(eKeys Key)
@@ -200,32 +188,22 @@ eOSState myMenuRecording::ProcessKey(eKeys Key)
   return state;
 }
 
-myMenuRecording::~myMenuRecording(void) {
-}
-
-// --- myMenuRecordingsItem ---------------------------------------------------
+// --- myMenuRecordingItem ---------------------------------------------------
 #if VDRVERSNUM >= 20301
-myMenuRecordingsItem::myMenuRecordingsItem(const cRecording *Recording, int Level)
+myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
 #else
-myMenuRecordingsItem::myMenuRecordingsItem(cRecording *Recording, int Level)
+myMenuRecordingItem::myMenuRecordingItem(cRecording *Recording, int Level)
 #endif
 {
-#if VDRVERSNUM >= 10733
   recording = Recording;
   level = Level;
   recording_copy = NULL;
-#endif
   name = NULL;
   totalentries = newentries = 0;
   isdvd = false;
   ishdd = false;
   dirismoving = true;
   filename = Recording->FileName();
-#if VDRVERSNUM > 10713
-  isPesRecording = Recording->IsPesRecording();
-#else
-  isPesRecording = true;
-#endif
   int savedlevel = level;
   // get the level of this recording
   level = 0;
@@ -274,7 +252,7 @@ myMenuRecordingsItem::myMenuRecordingsItem(cRecording *Recording, int Level)
 
       // display symbol
       buffer=filename;
-      if (isPesRecording)
+      if (Recording->IsPesRecording())
         buffer+="/001.vdr";
       else
         buffer+="/00001.ts";
@@ -332,7 +310,7 @@ myMenuRecordingsItem::myMenuRecordingsItem(cRecording *Recording, int Level)
 
         if(mysetup.RecListColumn[i].Type == COLTYPE_LENGTH) {
           buffer=filename;
-          if (isPesRecording)
+          if (Recording->IsPesRecording())
             buffer+="/index.vdr";
           else
             buffer+="/index";
@@ -503,66 +481,52 @@ myMenuRecordingsItem::myMenuRecordingsItem(cRecording *Recording, int Level)
   SetText(title);
 }
 
-myMenuRecordingsItem::~myMenuRecordingsItem()
+myMenuRecordingItem::~myMenuRecordingItem()
 {
-#if VDRVERSNUM >= 10733
   delete recording_copy;
-#endif
   free(title);
   free(name);
 }
 
-#if VDRVERSNUM >= 10733
-void myMenuRecordingsItem::rec_copy(void)
+void myMenuRecordingItem::rec_copy(void)
 {
   if(mysetup.SetRecordingCat)
     recording_copy = new cRecording(recording->FileName());
   else
     recording_copy = NULL;
 }
-#endif
 
-void myMenuRecordingsItem::IncrementCounter(bool New)
+void myMenuRecordingItem::IncrementCounter(bool New)
 {
   totalentries++;
-  if(New)
-    newentries++;
-
-  char *buffer=NULL;
+  if (New)
+     newentries++;
 
   ostringstream entries;
   entries << setw(mysetup.RecsPerDir+1) << totalentries;
 
-  if(mysetup.ShowNewRecs)
-  {
-    if(-1==asprintf(&buffer,"%s\t%s\t(%d)\t\t\t%s",
-                            GetDirIsMoving()?Icons::MovingDirectory():Icons::Directory(),
+  if (mysetup.ShowNewRecs) {
+     SetText(cString::sprintf("%s\t%s\t(%d)\t\t\t%s",
+                            GetDirIsMoving() ? Icons::MovingDirectory() : Icons::Directory(),
                             // replace leading spaces with fixed blank (right align)
-                            myStrReplace(entries.str(),' ',Icons::FixedBlank()).c_str(),
+                            myStrReplace(entries.str(), ' ', Icons::FixedBlank()).c_str(),
                             newentries,
-                            name))
-      buffer=NULL;
-  }
-  else
-  {
-    if(-1==asprintf(&buffer,"%s\t%s\t\t\t\t%s",
-                            GetDirIsMoving()?Icons::MovingDirectory():Icons::Directory(),
+                            name));
+     }
+  else {
+     SetText(cString::sprintf("%s\t%s\t\t\t\t%s",
+                            GetDirIsMoving() ? Icons::MovingDirectory() : Icons::Directory(),
                             // replace leading spaces with fixed blank (right align)
-                            myStrReplace(entries.str(),' ',Icons::FixedBlank()).c_str(),
-                            name))
-      buffer=NULL;
-  }
-  if(buffer)
-    SetText(buffer, false);
+                            myStrReplace(entries.str(), ' ', Icons::FixedBlank()).c_str(),
+                            name));
+     }
 }
 
-#if VDRVERSNUM >= 10733
-void myMenuRecordingsItem::SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable)
+void myMenuRecordingItem::SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable)
 {
   if (!(recording_copy && DisplayMenu->SetItemRecording(recording_copy, Index, Current, Selectable, level, totalentries, newentries)))
     DisplayMenu->SetItem(Text(), Index, Current, Selectable);
 }
-#endif
 
 // --- myMenuRecordings -------------------------------------------------------
 #define MB_PER_MINUTE 25.75 // this is just an estimate! (taken over from VDR)
@@ -578,11 +542,9 @@ cString myMenuRecordings::fileName;
 myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter)
 :cOsdMenu("")
 {
-#if VDRVERSNUM >= 10728
-  if(mysetup.SetRecordingCat){
-    SetMenuCategory(mcRecording);
+  if (mysetup.SetRecordingCat){
+     SetMenuCategory(mcRecording);
   }
-#endif
   int c[MAX_RECLIST_COLUMNS],i=0;
 
   for (i=0; i<MAX_RECLIST_COLUMNS; i++) {
@@ -606,21 +568,18 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   SetCols(2, c[0], c[1], c[2], c[3]);
 
   edit = false;
+  base = Base ? strdup(Base) : NULL;
   level = Level;
   filter = Filter;
   helpkeys = -1;
-  base = Base ? strdup(Base) : NULL;
 
-#if VDRVERSNUM >= 20301
-	//TODO???
-#else
+#if VDRVERSNUM < 20301
   Recordings.StateChanged(recordingsstate);
 #endif
 
-  Display();
-  Set();
+  Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
 
-  if (wasdvd&&!cControl::Control()) {
+  if (wasdvd && !cControl::Control()) {
     char *cmd = NULL;
     if (-1 != asprintf(&cmd, "dvdarchive.sh umount \"%s\"", *strescape(myReplayControl::LastReplayed(), "'\\\"$"))) {
       isyslog("[extrecmenu] calling %s to unmount dvd", cmd);
@@ -636,7 +595,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
 
     wasdvd = false;
     }
-  if (washdd&&!cControl::Control()) {
+  if (washdd &&! cControl::Control()) {
     char *cmd=NULL;
     if (-1 != asprintf(&cmd, "hddarchive.sh umount \"%s\"", *strescape(myReplayControl::LastReplayed(), "'\\\"$"))) {
       isyslog("[extrecmenu] calling %s to unmount Archive-HDD", cmd);
@@ -670,7 +629,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
 
 myMenuRecordings::~myMenuRecordings()
 {
-/*  if (myMenuRecordingsItem *ri = (myMenuRecordingsItem *)Get(Current())) {
+/*  if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
      if (!ri->IsDirectory())
         SetRecording(ri->Recording()->FileName());
      } */
@@ -679,83 +638,69 @@ myMenuRecordings::~myMenuRecordings()
 
 int myMenuRecordings::FreeMB()
 {
-  if (lastFreeMB<=0||time(NULL)-lastDiskSpaceCheck>DISKSPACECHEK)
-  {
-    int freediskspace=0;
-    if(mysetup.FileSystemFreeMB)
-    {
+  if (lastFreeMB <= 0 || (time(NULL) - lastDiskSpaceCheck) > DISKSPACECHEK) {
+     int freediskspace = 0;
+     isyslog("FreeMB");
+     if (mysetup.FileSystemFreeMB) {
 #if APIVERSNUM > 20101
-      string path=cVideoDirectory::Name();
+        string path = cVideoDirectory::Name();
 #else
-      string path=VideoDirectory;
+        string path = VideoDirectory;
 #endif
-      path+="/";
-      char *tmpbase=base?ExchangeChars(strdup(base),true):NULL;
-      if(tmpbase)
-        path+=tmpbase;
+        path += "/";
+        char *tmpbase = base ? ExchangeChars(strdup(base), true) : NULL;
+        if (tmpbase)
+           path += tmpbase;
 
-      struct stat statdir;
-      if(!stat(path.c_str(),&statdir))
-      {
-        if(statdir.st_dev!=fsid)
-        {
-          fsid=statdir.st_dev;
-
-          struct statvfs fsstat;
-          if(!statvfs(path.c_str(),&fsstat))
-          {
-            freediskspace=int((double)fsstat.f_bavail/(double)(1024.0*1024.0/fsstat.f_bsize));
-
+        struct stat statdir;
+        if (!stat(path.c_str(), &statdir)) {
+           if (statdir.st_dev != fsid) {
+              fsid = statdir.st_dev;
+              struct statvfs fsstat;
+              if (!statvfs(path.c_str(), &fsstat)) {
+                 freediskspace = int((double)fsstat.f_bavail / (double)(1024.0*1024.0 / fsstat.f_bsize));
 #if VDRVERSNUM >= 20301
-            LOCK_DELETEDRECORDINGS_READ
-            for(const cRecording *rec=DeletedRecordings->First();rec;rec=DeletedRecordings->Next(rec))
+                 LOCK_DELETEDRECORDINGS_READ
+                 for (const cRecording *rec = DeletedRecordings->First(); rec; rec = DeletedRecordings->Next(rec)) {
 #else
-            for(cRecording *rec=DeletedRecordings.First();rec;rec=DeletedRecordings.Next(rec))
+                 for (cRecording *rec = DeletedRecordings.First(); rec; rec = DeletedRecordings.Next(rec)) {
 #endif
-            {
-              if(!stat(rec->FileName(),&statdir))
-              {
-                if(statdir.st_dev==fsid)
-                {
-                  int ds=DirSizeMB(rec->FileName());
-                  if(ds>0)
-                    freediskspace+=ds;
-                  else
-                    esyslog("[extrecmenu] DirSizeMB(%s) failed!", rec->FileName());
-                }
+                    if (!stat(rec->FileName(), &statdir)) {
+                       if (statdir.st_dev == fsid) {
+                          int ds = DirSizeMB(rec->FileName());
+                          if (ds > 0)
+                             freediskspace += ds;
+                          else
+                             esyslog("[extrecmenu] DirSizeMB(%s) failed!", rec->FileName());
+                          }
+                       }
+                    }
+                 }
+              else {
+                 esyslog("[extrecmenu] error while getting filesystem size - statvfs (%s): %s", path.c_str(), strerror(errno));
+                 freediskspace = 0;
+                 }
               }
-            }
-          }
-          else
-          {
-            esyslog("[extrecmenu] error while getting filesystem size - statvfs (%s): %s",path.c_str(),strerror(errno));
-            freediskspace=0;
-          }
+           else {
+              freediskspace = lastFreeMB;
+              }
+           }
+        else {
+           esyslog("[extrecmenu] error while getting filesystem size - stat (%s): %s", path.c_str(), strerror(errno));
+           freediskspace = 0;
+           }
+        free(tmpbase);
         }
-        else
-        {
-          freediskspace=lastFreeMB;
-        }
-      }
-      else
-      {
-        esyslog("[extrecmenu] error while getting filesystem size - stat (%s): %s",path.c_str(),strerror(errno));
-        freediskspace=0;
-      }
-      free(tmpbase);
-    }
-    else
-    {
+     else {
 #if APIVERSNUM > 20101
-      cVideoDirectory::VideoDiskSpace(&freediskspace);
+        cVideoDirectory::VideoDiskSpace(&freediskspace);
 #else
-      VideoDiskSpace(&freediskspace);
+        VideoDiskSpace(&freediskspace);
 #endif
-    }
-    lastFreeMB=freediskspace;
-    lastDiskSpaceCheck=time(NULL);
-  }
-
+        }
+     lastFreeMB = freediskspace;
+     lastDiskSpaceCheck = time(NULL);
+     }
   return lastFreeMB;
 }
 
@@ -807,7 +752,7 @@ void myMenuRecordings::Title()
 void myMenuRecordings::SetHelpKeys(void)
 {
   if (!HasSubMenu()) {
-    myMenuRecordingsItem *ri = (myMenuRecordingsItem *)Get(Current());
+    myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
     int newhelpkeys = 0;
     if (ri) {
       if (ri->IsDirectory()) {
@@ -849,20 +794,19 @@ void myMenuRecordings::SetHelpKeys(void)
 // create the menu list
 void myMenuRecordings::Set(bool Refresh)
 {
+isyslog("Set 1");
 #if VDRVERSNUM >= 20301
-  if (cRecordings::GetRecordingsRead(recordingsStateKey)) {
+  if (cRecordings::GetRecordingsRead(recordingsStateKey)) // {
      recordingsStateKey.Remove();
-     cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
+  cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
 #else
   cThreadLock RecordingsLock(&Recordings);
 #endif
   const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
-  myMenuRecordingsItem *LastItem = NULL;
-  if(Refresh) {
-    fsid = 0;
-    if (myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current()))
-      CurrentRecording = ri->Recording()->FileName();
-    }
+  myMenuRecordingItem *LastItem = NULL;
+     fsid = 0;
+     if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current()))
+        CurrentRecording = ri->Recording()->FileName();
   int current = Current();
   Clear();
 
@@ -875,11 +819,7 @@ void myMenuRecordings::Set(bool Refresh)
 #endif
     list->Add(new myRecListItem(Recording));
   // sort my recordings list
-#if APIVERSNUM > 20101
   string path = cVideoDirectory::Name();
-#else
-  string path = VideoDirectory;
-#endif
   path+="/";
   if (base)
     path += base;
@@ -895,11 +835,11 @@ void myMenuRecordings::Set(bool Refresh)
   for (myRecListItem *ListItem = list->First(); ListItem; ListItem = list->Next(ListItem)) {
     cRecording *Recording = ListItem->recording;
     if ((!filter || filter->Filter(Recording)) && (!base || (strstr(Recording->Name(), base) == Recording->Name() && Recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
-      myMenuRecordingsItem *Item = new myMenuRecordingsItem(Recording, level);
-      myMenuRecordingsItem *LastDir = NULL;
+      myMenuRecordingItem *Item = new myMenuRecordingItem(Recording, level);
+      myMenuRecordingItem *LastDir = NULL;
       if (Item->IsDirectory()) {
         // Sorting may ignore non-alphanumeric characters, so we need to explicitly handle directories in case they only differ in such characters:
-        for (myMenuRecordingsItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingsItem *>(p->Prev())) {
+        for (myMenuRecordingItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingItem *>(p->Prev())) {
           if (p->Name() && strcmp(p->Name(), Item->Name()) == 0) {
             LastDir = p;
             break;
@@ -944,28 +884,28 @@ void myMenuRecordings::Set(bool Refresh)
   if (Current() < 0)
      SetCurrent(Get(current)); // last resort, in case the recording was deleted
   delete list;
-
 #if VDRVERSNUM >= 20301
   recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
-  }
+//  }
 #endif
   ForceFreeMbUpdate();
   Title();
   if(Refresh)
+isyslog("Set 2");
     Display();
 }
 
 // returns the corresponding recording to an item
-cRecording *myMenuRecordings::GetRecording(myMenuRecordingsItem *Item)
+cRecording *myMenuRecordings::GetRecording(myMenuRecordingItem *Item)
 {
 #if VDRVERSNUM >= 20301
   LOCK_RECORDINGS_READ
-  cRecording *recording=(cRecording *)Recordings->GetByName(Item->FileName());
+  cRecording *recording = (cRecording *)Recordings->GetByName(Item->FileName());
 #else
-  cRecording *recording=Recordings.GetByName(Item->FileName());
+  cRecording *recording = Recordings.GetByName(Item->FileName());
 #endif
-  if(!recording)
-    Skins.Message(mtError,trVDR("Error while accessing recording!"));
+  if (!recording)
+     Skins.Message(mtError, trVDR("Error while accessing recording!"));
   return recording;
 }
 
@@ -982,7 +922,7 @@ void myMenuRecordings::SetRecording(const char *FileName)
 // opens a subdirectory
 bool myMenuRecordings::Open(bool OpenSubMenus)
 {
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if(ri && ri->IsDirectory() && (!*path || strcountchr(path, FOLDERDELIMCHAR) > 0)) {
     const char *t = ri->Name();
     cString buffer;
@@ -1000,11 +940,11 @@ bool myMenuRecordings::Open(bool OpenSubMenus)
 eOSState myMenuRecordings::Play(void)
 {
   cString msg;
-  const char *name=NULL;
+  const char *name = NULL;
 
   char path[MaxFileName];
 
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri) {
 #ifdef USE_PINPLUGIN
     if (cStatus::MsgReplayProtected(GetRecording(ri), ri->Name(), base, ri->IsDirectory()) == true)
@@ -1020,9 +960,9 @@ eOSState myMenuRecordings::Play(void)
           FILE *f;
 
           buffer = cString::sprintf("%s/hdd.vdr", ri->Recording()->FileName());
-            if((f = fopen(buffer, "r")) != NULL) {
+            if ((f = fopen(buffer, "r")) != NULL) {
               // get the hdd id
-              if(fgets(hddnr,sizeof(hddnr),f)) {
+              if (fgets(hddnr, sizeof(hddnr), f)) {
                 char *p = strchr(hddnr, '\n');
                 if (p)
                   *p = 0;
@@ -1053,7 +993,7 @@ eOSState myMenuRecordings::Play(void)
                   Skins.Message(mtError, tr("Script 'hddarchive.sh' not found!"));
                 return osContinue;
                 }
-              washdd=true;
+              washdd = true;
               }
             else {
               return osContinue;
@@ -1066,7 +1006,7 @@ eOSState myMenuRecordings::Play(void)
           FILE *f;
 
           buffer = cString::sprintf("%s/dvd.vdr", ri->Recording()->FileName());
-          if (( f = fopen(buffer, "r")) != NULL) {
+          if ((f = fopen(buffer, "r")) != NULL) {
             // get the dvd id
             if (fgets(dvdnr, sizeof(dvdnr), f)) {
               char *p = strchr(dvdnr, '\n');
@@ -1077,7 +1017,6 @@ eOSState myMenuRecordings::Play(void)
             char tmp[BUFSIZ];
             if (fgets(tmp, sizeof(dvdnr) ,f))
               isvideodvd = true;
-
             fclose(f);
             }
 
@@ -1089,7 +1028,7 @@ eOSState myMenuRecordings::Play(void)
               if (plugin) {
                 cOsdObject *osd=plugin->MainMenuAction();
                 delete osd;
-                osd=NULL;
+                osd = NULL;
                 return osEnd;
                 }
               else {
@@ -1101,7 +1040,7 @@ eOSState myMenuRecordings::Play(void)
             else {
               strcpy(path, ri->Recording()->FileName());
               name = strrchr(path, '/') + 1;
-              msg = cString::sprintf("dvdarchive.sh mount \"%s\" '%s'",*strescape(path,"'"),*strescape(name,"'\\\"$"));
+              msg = cString::sprintf("dvdarchive.sh mount \"%s\" '%s'", *strescape(path, "'"), *strescape(name, "'\\\"$"));
               isyslog("[extrecmenu] calling %s to mount dvd", *msg);
               int result = SystemExec(msg);
               isyslog("[extrecmenu] dvdarchive.sh returns %d", result);
@@ -1144,10 +1083,9 @@ eOSState myMenuRecordings::Rewind(void)
 {
   if (HasSubMenu() || Count() == 0)
     return osContinue;
-
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri && !ri->IsDirectory()) {
-    cDevice::PrimaryDevice()->StopReplay();
+    cDevice::PrimaryDevice()->StopReplay(); // must do this first to be able to rewind the currently replayed recording
     cResumeFile ResumeFile(ri->Recording()->FileName(), ri->Recording()->IsPesRecording());
     ResumeFile.Delete();
     return Play();
@@ -1160,7 +1098,7 @@ eOSState myMenuRecordings::Delete(void)
 {
   if (HasSubMenu() || Count()==0)
     return osContinue;
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri && !ri->IsDirectory()) {
      if (Interface->Confirm(trVDR("Delete recording?"))) {
         if (cRecordControl *rc = cRecordControls::GetRecordControl(ri->Recording()->FileName())) {
@@ -1198,7 +1136,7 @@ eOSState myMenuRecordings::Delete(void)
                 }
              }
         }
-        RecordingsHandler.Del(FileName);
+        RecordingsHandler.Del(FileName); // must do this w/o holding a lock, because the cleanup section in cDirCopier::Action() might request one!
         if (cReplayControl::NowReplaying() && strcmp(cReplayControl::NowReplaying(), FileName) == 0)
            cControl::Shutdown();
         cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey);
@@ -1239,7 +1177,7 @@ eOSState myMenuRecordings::Rename(void)
   if (HasSubMenu() || Count() == 0)
     return osContinue;
 
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri) {
     if (ri->IsDirectory())
       return AddSubMenu(new myMenuRenameRecording(NULL, base, ri->Name()));
@@ -1257,7 +1195,7 @@ eOSState myMenuRecordings::Details(void)
 {
   if (HasSubMenu() || Count() == 0)
     return osContinue;
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if(ri && !ri->IsDirectory()) {
     if (ri->Recording()) {
       cRecording *recording = GetRecording(ri);
@@ -1272,7 +1210,7 @@ eOSState myMenuRecordings::MoveRec(void)
 {
   if (HasSubMenu() || Count() == 0)
     return osContinue;
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri) {
     myMenuMoveRecording::clearall = false;
     if (ri->IsDirectory())
@@ -1291,7 +1229,7 @@ eOSState myMenuRecordings::Info(void)
 {
   if (HasSubMenu() || Count()==0)
     return osContinue;
-  if (myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current())) {
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
      if (!ri->IsDirectory()) {
         if (mysetup.UseVDRsRecInfoMenu && (!ri->Recording() || (ri->Recording() && !ri->Recording()->Info()->Title())))
            return osContinue;
@@ -1309,7 +1247,7 @@ eOSState myMenuRecordings::Commands(eKeys Key)
   if (HasSubMenu() || Count()==0)
     return osContinue;
 
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri) {
      char *parameter = NULL;
      if (ri->IsDirectory()) {
@@ -1374,7 +1312,7 @@ eOSState myMenuRecordings::Yellow(void)
 {
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-  myMenuRecordingsItem *ri = (myMenuRecordingsItem *)Get(Current());
+  myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
   if (ri && ri->IsDirectory()) {
      if (ri->GetDirIsMoving()) {
         string path;
@@ -1435,10 +1373,9 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
   eOSState state = cOsdMenu::ProcessKey(Key);
-//  eOSState state;
 
   if (edit) {
-    myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+    myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
     if(Key==kRed || Key==kGreen || Key==kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key==kBlue) || Key==kBack) {
       edit = false;
       helpkeys = -1;
@@ -1456,10 +1393,8 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
       }
     state = osContinue;
     }
-//  else if {
-//    state = cOsdMenu::ProcessKey(Key);
   else if (state == osUnknown) {
-      myMenuRecordingsItem *ri = (myMenuRecordingsItem*)Get(Current());
+      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
       switch(Key) {
         case kPlayPause:
@@ -1485,11 +1420,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
     if(stateChanged || MoveCutterThread->IsCutterQueueEmpty())
       Set(true);
 #endif
-
-      if (!Count() && level>0)
-         state = osBack;
 */
-//     }
   else if (state == osUser1) {
      // a recording or path was renamed, so let's refresh the menu
      CloseSubMenu(false);
@@ -1505,8 +1436,8 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   else if (state == osUser2) {
      // a recording in a sub folder was deleted, so update the current item
      cOsdMenu *m = HasSubMenu() ? SubMenu() : this;
-     if (myMenuRecordingsItem *ri = (myMenuRecordingsItem *)Get(Current())) {
-        if (myMenuRecordingsItem *riSub = (myMenuRecordingsItem *)m->Get(m->Current()))
+     if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
+        if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
            ri->SetRecording(riSub->Recording());
         }
      }
@@ -1519,8 +1450,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
               return osBack;
            }
         }
-//     if (MoveCutterThread->IsCutterQueueEmpty())
-//        Set(true);
+     if (MoveCutterThread->IsCutterQueueEmpty()) {
+        isyslog("ProcessKey 1");
+        Set(true);
+        }
 #if VDRVERSNUM >= 20301
     if (Key != kNone)
 #else
@@ -1528,7 +1461,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 #endif
       SetHelpKeys();
   }
-  if (MoveCutterThread->IsCutterQueueEmpty())
+  isyslog("ProcessKey 2");
+  if (MoveCutterThread->IsCutterQueueEmpty()) {
      Set(true);
+     isyslog("ProcessKey 3");
+     }
   return state;
 }

@@ -297,9 +297,9 @@ void myRecList::Sort(bool SortByName)
 // --- WorkerThread -----------------------------------------------------------
 WorkerThread::WorkerThread():cThread("extrecmenu worker thread")
 {
-  cancelmove=cancelcut=false;
-  CutterQueue=new CutterList();
-  MoveBetweenFileSystemsList=new MoveList();
+  cancelmove = cancelcut = false;
+  CutterQueue = new CutterList();
+  MoveBetweenFileSystemsList = new MoveList();
 
   Start();
 }
@@ -314,10 +314,10 @@ WorkerThread::~WorkerThread()
 
 const char *WorkerThread::Working()
 {
-  if(CutterQueue->First()!=NULL)
+  if(CutterQueue->First() != NULL)
     return tr("Cutter queue not empty");
 
-  if(MoveBetweenFileSystemsList->First()!=NULL)
+  if(MoveBetweenFileSystemsList->First() != NULL)
     return tr("Move recordings in progress");
 
   return NULL;
@@ -325,52 +325,42 @@ const char *WorkerThread::Working()
 
 void WorkerThread::Action()
 {
-  CutterListItem *cutteritem=NULL;
-  MoveListItem *moveitem=NULL;
+  CutterListItem *cutteritem = NULL;
+  MoveListItem *moveitem = NULL;
 
   SetPriority(19);
-#if VDRVERSNUM >= 10706
-	SetIOPriority(7);
-#endif
+  SetIOPriority(7);
 
-  while(Running())
-  {
-    if((cutteritem=CutterQueue->First())!=NULL)
-    {
+  while(Running()) {
+    if ((cutteritem = CutterQueue->First()) != NULL) {
       cutteritem->SetCutInProgress();
 
 #ifdef USE_VDR_CUTTER
-#if VDRVERSNUM > 10713
-      if(!CutRecording(cutteritem->FileName().c_str()))
-#else
-      if (!cCutter::Start(cutteritem->FileName().c_str()))
-#endif
-        Skins.QueueMessage(mtError,tr("Can't start editing process!"));
+      if (!CutRecording(cutteritem->FileName().c_str()))
+        Skins.QueueMessage(mtError, tr("Can't start editing process!"));
 #else
       // create filename for edited recording, check for recordings with this name, if exists -> delete recording
       // (based upon VDR's code (cutter.c))
-      cRecording rec(cutteritem->FileName().c_str());
-      const char *editedfilename=rec.PrefixFileName('%');
-      if(editedfilename && RemoveVideoFile(editedfilename) && MakeDirs(editedfilename,true))
-      {
-        char *s=strdup(editedfilename);
-        char *e=(char*)strrchr(s,'.'); //TODO
-        if(e)
-        {
-          if(!strcmp(e,".rec"))
-          {
-            strcpy(e,".del");
-            RemoveVideoFile(s);
-          }
-        }
+/*      cRecording rec(cutteritem->FileName().c_str());
+      const char *editedfilename = rec.PrefixFileName('%');
+      if (editedfilename && RemoveVideoFile(editedfilename) && MakeDirs(editedfilename, true)) {
+        char *s = strdup(editedfilename);
+        char *e = (char*)strrchr(s, '.'); //TODO
+        if (e) {
+           if (!strcmp(e, ".rec")) {
+              strcpy(e, ".del");
+              RemoveVideoFile(s);
+              }
+           }
         free(s);
         rec.WriteInfo(); // don't know why, but VDR also does it
         Recordings.AddByName(editedfilename);
         cutteritem->SetNewFileName(editedfilename);
-        Cut(cutteritem->FileName(),editedfilename);
-      }
+        Cut(cutteritem->FileName(), editedfilename);
+        }
       else
-        Skins.QueueMessage(mtError,tr("Can't start editing process!"));
+        Skins.QueueMessage(mtError, tr("Can't start editing process!"));
+*/
 #endif
       CutterQueue->Del(cutteritem);
 
@@ -379,26 +369,25 @@ void WorkerThread::Action()
 #else
       Recordings.ChangeState();
 #endif
-    }
+      }
 
-    if((moveitem=MoveBetweenFileSystemsList->First())!=NULL)
-    {
-      moveitem->SetMoveInProgress();
-      if(Move(moveitem->From(),moveitem->To()))
-        MoveBetweenFileSystemsList->Del(moveitem);
-      else
-        // error occured -> empty move queue
-        MoveBetweenFileSystemsList->Clear();
+    if ((moveitem = MoveBetweenFileSystemsList->First()) != NULL) {
+       moveitem->SetMoveInProgress();
+       if (Move(moveitem->From(), moveitem->To()))
+          MoveBetweenFileSystemsList->Del(moveitem);
+       else
+          // error occured -> empty move queue
+          MoveBetweenFileSystemsList->Clear();
 
 #if VDRVERSNUM >= 20301
 	//TODO???
 #else
       Recordings.ChangeState();
 #endif
-    }
+      }
 
-    sleep(1);
-  }
+      sleep(1);
+    }
 }
 
 void WorkerThread::AddToCutterQueue(std::string Path)
@@ -408,27 +397,24 @@ void WorkerThread::AddToCutterQueue(std::string Path)
 
 bool WorkerThread::IsCutting(string Path)
 {
-  for(CutterListItem *item=CutterQueue->First();item;item=CutterQueue->Next(item))
-  {
-    if(Path==item->FileName() || Path==item->NewFileName())
-      return true;
-  }
+  for (CutterListItem *item = CutterQueue->First(); item; item = CutterQueue->Next(item)) {
+     if (Path == item->FileName() || Path == item->NewFileName())
+        return true;
+     }
   return false;
 }
 
 void WorkerThread::CancelCut(string Path)
 {
-  for(CutterListItem *item=CutterQueue->First();item;item=CutterQueue->Next(item))
-  {
-    if(item->FileName()==Path || item->NewFileName()==Path)
-    {
-      if(item->GetCutInProgress())
-        cancelcut=true;
-      else
-        CutterQueue->Del(item);
+  for (CutterListItem *item = CutterQueue->First(); item; item = CutterQueue->Next(item)) {
+     if (item->FileName() == Path || item->NewFileName() == Path) {
+        if (item->GetCutInProgress())
+           cancelcut = true;
+        else
+           CutterQueue->Del(item);
 
-      return;
-    }
+        return;
+        }
   }
 }
 
@@ -447,7 +433,6 @@ void WorkerThread::Cut(string From,string To)
   bool lastmark=false,cutin=true;
   off_t maxVideoFileSize=MEGABYTE(Setup.MaxVideoFileSize);
 
-#if VDRVERSNUM > 10713
   bool isPesRecording;
   uint16_t filenumber;
   off_t fileoffset,filesize=0;
@@ -471,36 +456,13 @@ void WorkerThread::Cut(string From,string To)
     esyslog("[extrecmenu] no editing marks found for %s",From.c_str());
     return;
   }
-#else
-  uchar filenumber;
-  int fileoffset,length,filesize=0;
-  uchar picturetype;
-
-  if(frommarks.Load(From.c_str()) && frommarks.Count())
-  {
-    fromfilename=new cFileName(From.c_str(),false,true);
-    tofilename=new cFileName(To.c_str(),true,false);
-    fromindex=new cIndexFile(From.c_str(),false);
-    toindex=new cIndexFile(To.c_str(),true);
-    tomarks.Load(To.c_str());
-  }
-  else
-  {
-    esyslog("[extrecmenu] no editing marks found for %s",From.c_str());
-    return;
-  }
-#endif
 
   if((mark=frommarks.First())!=NULL)
   {
     if(!(fromfile=fromfilename->Open()) || !(tofile=tofilename->Open()))
       return;
     fromfile->SetReadAhead(MEGABYTE(20));
-#if VDRVERSNUM > 10720
     index=mark->Position();
-#else
-    index=mark->position;
-#endif
     mark=frommarks.Next(mark);
     tomarks.Add(0);
     tomarks.Save();
@@ -541,11 +503,7 @@ void WorkerThread::Cut(string From,string To)
       error="fromfile";
       break;
     }
-#if VDRVERSNUM > 10713
     if(picturetype)
-#else
-    if(picturetype==I_FRAME)
-#endif
     {
       if(lastmark)
         break;
@@ -562,14 +520,10 @@ void WorkerThread::Cut(string From,string To)
       lastiframe=0;
       if(cutin)
       {
-#if VDRVERSNUM > 10713
         if(isPesRecording)
           cRemux::SetBrokenLink(buffer,length);
         else
           TsSetTeiOnBrokenPackets(buffer,length);
-#else
-        cRemux::SetBrokenLink(buffer,length);
-#endif
         cutin=false;
       }
     }
@@ -587,11 +541,7 @@ void WorkerThread::Cut(string From,string To)
     if(!lastiframe)
       lastiframe=toindex->Last();
       
-#if VDRVERSNUM > 10720
     if(mark && index >= mark->Position())
-#else
-    if(mark && index >= mark->position)
-#endif
     {
       mark=frommarks.Next(mark);
       tomarks.Add(lastiframe);
@@ -600,11 +550,7 @@ void WorkerThread::Cut(string From,string To)
       tomarks.Save();
       if(mark)
       {
-#if VDRVERSNUM > 10720
         index=mark->Position();
-#else
-        index=mark->position;
-#endif
         mark=frommarks.Next(mark);
         currentfilenumber=0;
         cutin=true;
