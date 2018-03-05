@@ -30,6 +30,7 @@
 #define osUserRecMoved   osUser2
 #define osUserRecRemoved osUser3
 #define osUserRecEmpty   osUser4
+#define osUserRecCopied  osUser5
 
 int Ebene = 0;
 
@@ -66,8 +67,8 @@ static bool UndeleteRecording(const cRecording *Recording)
 
 // --- myMenuPathEdit ---------------------------------------------------------
 
-myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
-:cOsdMenu(tr("Edit path"), 12)
+myMenuPathEdit::myMenuPathEdit(const char *Path, int WhatTodoPath)
+:cOsdMenu("", 12)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   SetMenuCategory(mcRecordingEdit);
@@ -75,6 +76,14 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
   *folder = 0;
   *name = 0;
   whatTodoPath = WhatTodoPath;
+  buttonAction = NULL;
+  actionCancel = NULL;
+  buttonFolder = NULL;
+  doCopy = (whatTodoPath ==3) ? "True" : NULL;
+  doMove = (whatTodoPath ==2) ? "True" : NULL;
+  doName = (whatTodoPath ==1) ? "True" : NULL;
+  doAll  = (whatTodoPath ==0) ? "True" : NULL;
+  extraAction = false;
   const char *s = strrchr(path, FOLDERDELIMCHAR);
   if (s) {
      strn0cpy(folder, cString(path, s), sizeof(folder));
@@ -87,14 +96,14 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
     LOCK_RECORDINGS_READ;
     pathIsInUse = Recordings->PathIsInUse(path);
   }
-  dsyslog ("%s %s %d whatTodoPath = %i\n", __FILE__, __func__,  __LINE__, whatTodoPath);
+//  dsyslog ("%s %s %d whatTodoPath = %i\n", __FILE__, __func__,  __LINE__, whatTodoPath);
   oldFolder = folder;
   cOsdItem *p;
-  if (whatTodoPath) {
+  if (doAll || doMove || doCopy) {
      Add(p = folderItem = new cMenuEditStrItem(tr("Folder"), folder, sizeof(folder)));
      p->SetSelectable(!pathIsInUse);
      }
-  else {
+  if (doAll || doName) {
      Add(p = new cMenuEditStrItem(tr("Name"), name, sizeof(name)));
      p->SetSelectable(!pathIsInUse);
      }
@@ -102,9 +111,39 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
      Add(new cOsdItem("", osUnknown, false));
      Add(new cOsdItem(tr("This folder is currently in use - no changes are possible!"), osUnknown, false));
      }
+  if (!pathIsInUse && (doMove || doCopy)) {
+     cRemote::Put(kRed, false);
+     }
+  else if (!pathIsInUse && doName) {
+     cRemote::Put(kRight, false);
+     }
+  else {
+     Display();
+     SetHelpKeys();
+     }
+}
+
+void myMenuPathEdit::SetHelpKeys(void)
+{
+  if (whatTodoPath >= 2)
+     return;
+  if (doAll)
+     buttonFolder = !pathIsInUse ? tr("Button$Folder") : NULL;
+  buttonAction = NULL;
+  actionCancel = NULL;
+  doCopy = NULL;
+  doMove = NULL;
+//  if ((pathIsInUse & ruMove) != 0)
+//     buttonAction = actionCancel = ((pathIsInUse & ruPending) != 0) ? tr("Button$Cancel moving") : tr("Button$Stop moving");
+//  else if ((pathIsInUse & ruCopy) != 0)
+//     buttonAction = actionCancel = ((pathIsInUse & ruPending) != 0) ? tr("Button$Cancel copying") : tr("Button$Stop copying");
+  if (extraAction)
+     buttonAction = doCopy = tr("Button$Move");
+  else
+     buttonAction = doMove = tr("Button$Copy");
+  SetTitle((pathIsInUse || doAll) ? tr("Edit path") : doCopy ? tr("Edit path (Copy)") : tr("Edit path (Move)"));
   Display();
-  if ((!pathIsInUse) && (whatTodoPath))
-     SetHelp(tr("Button$Folder"));
+  SetHelp(buttonFolder, NULL, NULL, (pathIsInUse || doName) ? NULL : buttonAction);
 }
 
 eOSState myMenuPathEdit::SetFolder(void)
@@ -119,7 +158,7 @@ eOSState myMenuPathEdit::SetFolder(void)
 
 eOSState myMenuPathEdit::Folder(void)
 {
-  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, path));
+  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, path, whatTodoPath));
 }
 
 eOSState myMenuPathEdit::ApplyChanges(void)
@@ -131,16 +170,42 @@ eOSState myMenuPathEdit::ApplyChanges(void)
   cString NewPath = *folder ? cString::sprintf("%s%c%s", folder, FOLDERDELIMCHAR, name) : name;
   NewPath.CompactChars(FOLDERDELIMCHAR);
   if (strcmp(NewPath, path)) {
-     LOCK_RECORDINGS_WRITE;
-     Recordings->SetExplicitModify();
-     int NumRecordings = Recordings->GetNumRecordingsInPath(path);
-     if (NumRecordings > 1 && !Interface->Confirm(cString::sprintf(tr("Move entire folder containing %d recordings?"), NumRecordings)))
+     int NumRecordings = 0;
+     {
+     LOCK_RECORDINGS_READ;
+     NumRecordings = Recordings->GetNumRecordingsInPath(path);
+     }
+     if (NumRecordings > 1 && !Interface->Confirm(doCopy ? cString::sprintf(tr("Copy entire folder containing %d recordings?"), NumRecordings) : cString::sprintf(tr("Move entire folder containing %d recordings?"), NumRecordings)))
         return osContinue;
-     if (!Recordings->MoveRecordings(path, NewPath)) {
-        Skins.Message(mtError, tr("Error while moving folder!"));
-        return osContinue;
+     bool Error = false;
+     if (doCopy) {
+        {
+          LOCK_RECORDINGS_WRITE;
+          Recordings->SetExplicitModify();
+          Error = !Recordings->CopyRecordings(path, NewPath);
+          if (!Error)
+             Recordings->SetModified();
         }
-     Recordings->SetModified();
+        if (Error) {
+           Skins.Message(mtError, tr("Error while copying folder!"));
+           return osContinue;
+           }
+        }
+     else {
+        {
+          LOCK_RECORDINGS_WRITE;
+          Recordings->SetExplicitModify();
+          Error = !Recordings->MoveRecordings(path, NewPath);
+          if (!Error)
+             Recordings->SetModified();
+        }
+        if (Error) {
+           Skins.Message(mtError, tr("Error while moving folder!"));
+           return osContinue;
+           }
+        }
+     if (doCopy)
+        return  osUserRecCopied;
      if (strcmp(folder, oldFolder))
         return osUserRecMoved;
      return osUserRecRenamed;
@@ -154,23 +219,33 @@ eOSState myMenuPathEdit::ProcessKey(eKeys Key)
   if (state == osUnknown) {
      if (!pathIsInUse) {
         switch (Key) {
-          case kRed: return whatTodoPath ? Folder() : osContinue;
-          case kOk:  return ApplyChanges();
+          case kRed:  return !doName ? Folder() : osContinue;
+          case kBlue: extraAction = !extraAction; SetHelpKeys(); return osContinue;
+          case kOk:   return ApplyChanges();
+          case kYellow:
+          case kGreen:
           default: break;
           }
         }
      else if (Key == kOk)
         return osBack;
      }
-  else if (state == osEnd && HasSubMenu())
+  else if (state == osEnd && HasSubMenu()) {
      state = SetFolder();
+     if (doMove || doCopy)
+        return ApplyChanges();
+     }
+  else if (Setup.ExtRecMenu && ((state == osUser6 && Key == kRed) || (!HasSubMenu() && Key == kBack))) {
+//     dsyslog ("%s %s %d state = %i Key = %i\n", __FILE__, __func__,  __LINE__, state, Key);
+     return osBack;
+     }
   return state;
 }
 
 // --- myMenuRecordingEdit ----------------------------------------------------
 
 myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTodoRec)
-:cOsdMenu(tr("Edit recording"), 12)
+:cOsdMenu("", 12)
 {
   SetMenuCategory(mcRecordingEdit);
   recording = Recording;
@@ -184,11 +259,20 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   nameItem = NULL;
   buttonFolder = NULL;
   buttonAction = NULL;
+  buttonExtraAction = NULL;
   buttonDeleteMarks = NULL;
   actionCancel = NULL;
   doCut = NULL;
+  doRest = (whatTodoRec == 4) ? "True" : NULL;
+  doCopy = (whatTodoRec == 3) ? "True" : NULL;
+  doMove = (whatTodoRec == 2) ? "True" : NULL;
+  doName = (whatTodoRec == 1) ? "True" : NULL;
+  doAll  = (whatTodoRec == 0) ? "True" : NULL;
+  extraAction = false;
   recordingIsInUse = ruNone;
   Set();
+  if (!recordingIsInUse && doName)
+     cRemote::Put(kRight);
 }
 
 void myMenuRecordingEdit::Set(void)
@@ -198,15 +282,15 @@ void myMenuRecordingEdit::Set(void)
   dsyslog ("%s %s %d whatTodoRec = %i\n", __FILE__, __func__,  __LINE__, whatTodoRec);
   recordingIsInUse = recording->IsInUse();
   cOsdItem *p;
-  if (whatTodoRec == 2) {
+  if (doAll || doMove || doCopy) {
      Add(p = folderItem = new cMenuEditStrItem(tr("Folder"), folder, sizeof(folder)));
      p->SetSelectable(!recordingIsInUse);
      }
-  else if (whatTodoRec == 1) {
+  if (doAll || doName) {
      Add(p = nameItem = new cMenuEditStrItem(tr("Name"), name, sizeof(name)));
      p->SetSelectable(!recordingIsInUse);
      }
-  else {
+  if (doAll || doRest) {
      Add(p = new cMenuEditIntItem(tr("Priority"), &priority, 0, MAXPRIORITY));
      p->SetSelectable(!recordingIsInUse);
      Add(p = new cMenuEditIntItem(tr("Lifetime"), &lifetime, 0, MAXLIFETIME));
@@ -217,17 +301,32 @@ void myMenuRecordingEdit::Set(void)
      Add(new cOsdItem(tr("This recording is currently in use - no changes are possible!"), osUnknown, false));
      }
   SetCurrent(Get(current));
-  Display();
-  SetHelpKeys();
+  if (!recordingIsInUse && !doAll && (doMove || doCopy)) {
+     dsyslog ("%s %s %d (doMove || doCopy)\n", __FILE__, __func__,  __LINE__);
+     Folder();
+     }
+/*  else if (!recordingIsInUse && doName) {
+     dsyslog ("%s %s %d (doName)\n", __FILE__, __func__,  __LINE__);
+     cRemote::Put(kRight);
+     cRemote::Put(kLeft);
+     }*/
+  else {
+    Display();
+    SetHelpKeys();
+  }
 }
 
 void myMenuRecordingEdit::SetHelpKeys(void)
 {
-  buttonFolder = (!recordingIsInUse && (whatTodoRec == 2)) ? tr("Button$Folder") : NULL;
+  if (doAll)
+     buttonFolder = !recordingIsInUse ? tr("Button$Folder") : NULL;
   buttonAction = NULL;
+  buttonExtraAction = NULL;
   buttonDeleteMarks = NULL;
   actionCancel = NULL;
   doCut = NULL;
+//  doCopy = NULL;
+//  doMove = NULL;
   if ((recordingIsInUse & ruCut) != 0)
      buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? tr("Button$Cancel cutting") : tr("Button$Stop cutting");
   else if ((recordingIsInUse & ruMove) != 0)
@@ -238,7 +337,15 @@ void myMenuRecordingEdit::SetHelpKeys(void)
      buttonAction = doCut = tr("Button$Cut");
      buttonDeleteMarks = tr("Button$Delete marks");
      }
-  SetHelp(buttonFolder, buttonAction, buttonDeleteMarks);
+  if (doAll)
+     if (extraAction)
+        buttonExtraAction = doCopy = tr("Button$Move");
+     else 
+        buttonExtraAction = doMove = tr("Button$Copy");
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+  SetTitle((actionCancel || doName || doRest) ? tr("Edit recording") : doCopy ? tr("Edit recording (Copy)") : tr("Edit recording (Move)"));
+  Display();
+  SetHelp(buttonFolder, buttonAction, buttonDeleteMarks, (actionCancel || doName || doRest) ? NULL : buttonExtraAction);
 }
 
 bool myMenuRecordingEdit::RefreshRecording(void)
@@ -268,7 +375,8 @@ eOSState myMenuRecordingEdit::SetFolder(void)
 
 eOSState myMenuRecordingEdit::Folder(void)
 {
-  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, recording->Name()));
+//  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, recording->Name()));
+  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, recording->Name(), whatTodoRec));
 }
 
 eOSState myMenuRecordingEdit::Action(void)
@@ -345,15 +453,30 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
   cString NewName = *folder ? cString::sprintf("%s%c%s", folder, FOLDERDELIMCHAR, name) : name;
   NewName.CompactChars(FOLDERDELIMCHAR);
   if (strcmp(NewName, Recording->Name())) {
-     if (!Recording->ChangeName(NewName)) {
-        StateKey.Remove(Modified);
-        Skins.Message(mtError, tr("Error while changing folder/name!"));
-        return osContinue;
+     if (doCopy) {
+//        dsyslog ("%s %s %d OldName = '%s' OldFolder = '%s'\n", __FILE__, __func__,  __LINE__, (const char*)OldName, (const char*)OldFolder);
+//        dsyslog ("%s %s %d NewName = '%s' RecordingName = '%s'\n", __FILE__, __func__,  __LINE__, (const char*)NewName, Recording->Name());
+//        dsyslog ("%s %s %d FromName = '%s' ToName = '%s'\n", __FILE__, __func__,  __LINE__, (const char*)FromName, (const char*)ToName);
+//        dsyslog ("%s %s %d FileName = '%s'\n", __FILE__, __func__,  __LINE__, (const char*)FileName);
+        if (!Recording->CopyName(NewName)) {
+           StateKey.Remove(Modified);
+           Skins.Message(mtError, tr("Error while copying folder/name!"));
+           return osContinue;
+           }
+        }
+     else {
+        if (!Recording->ChangeName(NewName)) {
+           StateKey.Remove(Modified);
+           Skins.Message(mtError, tr("Error while changing folder/name!"));
+           return osContinue;
+           }
         }
      Modified = true;
      }
   if (Modified) {
      eOSState  state = osUserRecRenamed;
+     if (doCopy)
+        state = osUserRecCopied;
      if (strcmp(Recording->Folder(), OldFolder))
         state = osUserRecMoved;
      Recordings->TouchUpdate();
@@ -377,12 +500,20 @@ eOSState myMenuRecordingEdit::ProcessKey(eKeys Key)
        case kRed:    return buttonFolder ? Folder() : osContinue;
        case kGreen:  return buttonAction ? Action() : osContinue;
        case kYellow: return buttonDeleteMarks ? DeleteMarks() : osContinue;
+       case kBlue:   extraAction = !extraAction; SetHelpKeys(); return osContinue;
        case kOk:     return !recordingIsInUse ? ApplyChanges() : osBack;
        default: break;
        }
      }
-  else if (state == osEnd && HasSubMenu())
+  else if (state == osEnd && HasSubMenu()) {
      state = SetFolder();
+     if (doMove || doCopy)
+        return !recordingIsInUse ? ApplyChanges() : osBack;
+     }
+  else if ((state == osUser6 && Key == kRed) || (!HasSubMenu() && Key == kBack)) {
+//     dsyslog ("%s %s %d state = %i Key = %i\n", __FILE__, __func__,  __LINE__, state, Key);
+     return osBack; // close the edit menu
+     }
   return state;
 }
 
@@ -396,7 +527,7 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
   withButtons = WithButtons;
   deletedRecording = DeletedRecording;
   if(withButtons)
-    SetHelp(tr("Button$Play"), tr("Button$Rewind"), NULL, tr("Button$Back"));
+    SetHelp(tr("Button$Play"), tr("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
 }
 
 bool myMenuRecording::RefreshRecording(void)
@@ -510,8 +641,11 @@ eOSState myMenuRecording::ProcessKey(eKeys Key)
                        break;
                     cRemote::Put(Key, true);
                     // continue with osBack to close the info menu and process the key
-      case kBlue:
+      case kYellow: return AddSubMenu(new myMenuRecordingEdit(recording, 4));
       case kOk:     return osBack;
+      case kBlue:   if (withButtons)
+                       return osBack;
+                    break;
       default: break;
       }
     }
@@ -843,7 +977,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   level = Setup.RecordingDirs ? Level : -1;
   filter = Filter;
   helpkeys = -1;
-  editMenu = false;
+  editMenu = EditMenu = false;
   deletedRec = false;
   buttonRed = NULL;
   hadcutterthread = false;
@@ -1036,19 +1170,19 @@ void myMenuRecordings::SetHelpKeys(void)
       else
          deletedrec = false;
       }
-      if (newhelpkeys != helpkeys || deletedrec != deletedRec) {
+      if (newhelpkeys != helpkeys  || EditMenu != editMenu || deletedrec != deletedRec) {
 //         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
          if (newhelpkeys == 1)
-            buttonRed = deletedrec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
+            buttonRed = editMenu ? tr("Button$Rename") : deletedrec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
          else if (newhelpkeys > 1 && newhelpkeys < 6)
-            buttonRed = deletedrec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
+            buttonRed = editMenu ? tr("Button$Rename") : deletedrec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
          else
             buttonRed = deletedrec ? tr("Button$UNDELETE") : tr("Button$Open");
 
          switch (newhelpkeys) {
            case 0: SetHelp(NULL); break;
-           case 1: SetHelp(buttonRed, NULL, tr("Button$Edit")); break;
-           case 2: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Edit"), tr("Button$Info")); break;
+	   case 1: SetHelp(buttonRed, editMenu ? tr("Button$Move") : NULL, editMenu ? NULL : tr("Button$Edit"), editMenu ? tr("Button$Copy") : NULL); break;
+	   case 2: SetHelp(buttonRed, editMenu ? tr("Button$Move") : tr("Button$Rewind"), editMenu ? tr("Button$Delete") : tr("Button$Edit"), editMenu ? tr("Button$Copy") : tr("Button$Info")); break;
            case 3: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Cancel"), tr("Button$Info")); break;
            case 4: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Edit"), NULL); break;
            case 5: SetHelp(buttonRed, tr("Button$Rewind"), tr("Button$Cancel"), NULL); break;
@@ -1057,6 +1191,7 @@ void myMenuRecordings::SetHelpKeys(void)
       }
       helpkeys = newhelpkeys;
       deletedRec = deletedrec;
+      EditMenu = editMenu;
     }
   }
 }
@@ -1423,16 +1558,16 @@ eOSState myMenuRecordings::Delete(void)
 }
 
 // renames a recording
-eOSState myMenuRecordings::Rename(void)
+eOSState myMenuRecordings::MoveRename(int i)
 {
   editMenu = false;
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
      if (ri->IsDirectory())
-        return AddSubMenu(new myMenuPathEdit(cString(ri->Recording()->Name(), strchrn(ri->Recording()->Name(), FOLDERDELIMCHAR, ri->Level() + 1)), false));
+        return AddSubMenu(new myMenuPathEdit(cString(ri->Recording()->Name(), strchrn(ri->Recording()->Name(), FOLDERDELIMCHAR, ri->Level() + 1)), i));
      else if (ri->Recording())
-        return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 1));
+        return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), i));
   }
   return osContinue;
 }
@@ -1445,23 +1580,7 @@ eOSState myMenuRecordings::Details(void)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
      if (ri->Recording())
-        return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 0));
-     }
-  return osContinue;
-}
-
-// moves a recording
-eOSState myMenuRecordings::MoveRec(void)
-{
-  editMenu = false;
-  if (HasSubMenu() || Count() == 0)
-    return osContinue;
-  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
-     myMenuMoveRecording::clearall = false;
-     if (ri->IsDirectory())
-        return AddSubMenu(new myMenuMoveRecording(NULL, base, ri->Name()));
-     else 
-        return AddSubMenu(new myMenuMoveRecording(ri->Recording(), NULL, NULL));
+        return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 4));
      }
   return osContinue;
 }
@@ -1524,19 +1643,7 @@ eOSState myMenuRecordings::Sort(void)
   Set(true);
   return osContinue;
 }
-
-eOSState myMenuRecordings::Red(void)
-{
-  if (HasSubMenu() || Count() == 0)
-     return osContinue;
-  myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
-  if (deletedRec)
-     return AddSubMenu(new myMenuUndeleteRecordings());
-  else
-     (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
-  return osContinue;
-}
-
+/*
 eOSState myMenuRecordings::Yellow(void)
 {
   if (HasSubMenu() || Count() == 0)
@@ -1595,7 +1702,7 @@ eOSState myMenuRecordings::Yellow(void)
 //  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return osContinue;
 }
-
+*/
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   if (!hadcutterthread && MoveCutterThread.Working()) {
@@ -1623,44 +1730,17 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      switch(Key) {
        case kPlayPause:
        case kPlay:
-       case kOk:     if (editMenu)
-                        break;
-                     else
-                        return Play();
-       case kRed:    if (editMenu) {
-                        state = Rename();
-                        break;
-                        }
-                     else
-                        return Red(); //(helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
-       case kGreen:  if (editMenu)
-                        return MoveRec();
-                     else
-                        return Rewind();
-       case kYellow: if (editMenu) {
-                        state = Delete();
-                        break;
-                        }
-                     else
-                        return Yellow();
+       case kOk:     return editMenu ? osContinue : Play();
+       case kRed:    return editMenu ? MoveRename(1) :
+                                       deletedRec ? AddSubMenu(new myMenuUndeleteRecordings()) :
+                                                    (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
+       case kGreen:  return editMenu ? MoveRename(2) : Rewind();
+       case kYellow: if (!editMenu) {editMenu = true; SetHelpKeys(); return osContinue;} else return Delete();
        case kInfo:   return Info();
-       case kBlue:   if (editMenu)
-                        if (ri && !ri->IsDVD() && !ri->IsHDD())
-                           return Details();
-                        else
-                           break;
-                     else
-                        return Info();
-       case k1...k9: if (editMenu)
-                        break;
-                     else
-                        return Commands(Key);
+       case kBlue:   return editMenu ? MoveRename(3) : (ri && !ri->IsDVD() && !ri->IsHDD()) ? Info() : osContinue;
        case k0:      return Sort();
-       case kBack:   if (editMenu) {
-                        editMenu = false;
-                        SetHelpKeys();
-                        return osContinue;
-                        }
+       case k1...k9: return editMenu ? osContinue : Commands(Key);
+       case kBack:   if (editMenu) {editMenu = false; SetHelpKeys(); Key = kNone; state = osContinue;}
        default: break;
        }
 //     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
@@ -1671,6 +1751,15 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      CloseSubMenu(false);  // this is the cMenuRecordingEdit/cMenuPathEdit
      path = NULL;
      fileName = NULL;
+     state = osContinue;
+     }
+  else if (state == osUserRecCopied) {
+     dsyslog ("%s %s %d osUserRecCopied\n", __FILE__, __func__,  __LINE__);
+     CloseSubMenu(false); // this is the cMenuRecordingEdit/cMenuPathEdit
+     path = NULL;
+     fileName = NULL;
+     Set(); // the recording might have been copied into a new subfolder of this folder
+     Display();
      state = osContinue;
      }
   else if (state == osUserRecMoved) {

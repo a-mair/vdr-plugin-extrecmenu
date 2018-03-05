@@ -17,7 +17,7 @@
 #define osUserRecEmpty   osUser4
 
 using namespace std;
-
+/*
 // --- myMenuNewName ----------------------------------------------------------
 bool myMenuMoveRecording::clearall = false;
 char newname[128]; //TODO
@@ -344,4 +344,4 @@ eOSState myMenuMoveRecording::ProcessKey(eKeys Key)
   if (clearall)
      return osBack;
   return state;
-}
+}*/

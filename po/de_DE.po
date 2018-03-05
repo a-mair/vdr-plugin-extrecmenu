@@ -31,6 +31,9 @@ msgstr "Abbrechen"
 msgid "Button$Create"
 msgstr "Anlegen"
 
+msgid "Button$Copy"
+msgstr "Kopieren"
+
 msgid "Button$Move"
 msgstr "Verschieben"
 
@@ -68,8 +71,14 @@ msgstr "Verzeichnis wählen"
 msgid "Move entire folder containing %d recordings?"
 msgstr "Ganzes Verzeichnis mit %d Aufnahmen verschieben?"
 
+msgid "Copy entire folder containing %d recordings?"
+msgstr "Ganzes Verzeichnis mit %d Aufnahmen kopieren?"
+
 msgid "Error while moving folder!"
 msgstr "Fehler beim Verschieben des Verzeichnisses!"
+
+msgid "Error while copying folder!"
+msgstr "Fehler beim Kopieren des Verzeichnisses!"
 
 msgid "Edit recording"
 msgstr "Aufnahme bearbeiten"
