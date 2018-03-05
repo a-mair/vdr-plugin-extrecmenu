@@ -4,25 +4,6 @@
 
 std::string myStrReplace(std::string S, char C1, const char* C2);
 
-class SortListItem:public cListObject
-{
-  private:
-    std::string path;
-  public:
-    SortListItem(std::string Path) {path = Path;};
-    std::string Path() {return path;}
-};
-
-class SortList:public cList<SortListItem>
-{
-  public:
-    void ReadConfigFile();
-    void WriteConfigFile();
-    bool Find(std::string Path);
-};
-
-extern SortList *mySortList;
-
 bool MoveRename(const char *OldName, const char *NewName, const cRecording *Recording, bool Move);
 
 class myRecListItem:public cListObject

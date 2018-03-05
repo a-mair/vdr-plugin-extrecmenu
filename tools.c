@@ -19,7 +19,6 @@ extern bool VfatFileSytem;
 #define CONFIGFILE "/extrecmenu.sort.conf"
 #define BUFFERSIZE 20972 // (2 * 1024 * 1024) / 100
 
-SortList *mySortList;
 WorkerThread *MoveCutterThread;
 
 string myStrEscape(string S, const char *Chars)
@@ -44,43 +43,6 @@ string myStrReplace(string S, char C1, const char* C2)
      i++;
      }
   return S;
-}
-
-// --- SortList ---------------------------------------------------------------
-void SortList::ReadConfigFile()
-{
-  string configfile(cPlugin::ConfigDirectory());
-  configfile += CONFIGFILE;
-
-  ifstream in(configfile.c_str());
-  if (in) {
-     string buf;
-     while (!in.eof()) {
-        getline(in, buf);
-        if (buf.length() > 0)
-           Add(new SortListItem(buf));
-        }
-     }
-}
-
-void SortList::WriteConfigFile()
-{
-  string configfile(cPlugin::ConfigDirectory());
-  configfile += CONFIGFILE;
-
-  ofstream outfile(configfile.c_str());
-
-  for (SortListItem *item = First(); item; item = Next(item))
-     outfile << item->Path() << endl;
-}
-
-bool SortList::Find(string Path)
-{
-  for (SortListItem *item = First(); item; item = Next(item)) {
-     if (item->Path() == Path)
-        return true;
-     }
-  return false;
 }
 
 // --- MoveRename -------------------------------------------------------------
@@ -399,6 +361,7 @@ void WorkerThread::CancelCut(string Path)
 
 #ifndef USE_VDR_CUTTER
 // this based mainly upon VDR's code (cutter.c)
+/*
 void WorkerThread::Cut(string From, string To)
 {
   cUnbufferedFile *fromfile = NULL, *tofile = NULL;
@@ -543,7 +506,7 @@ void WorkerThread::Cut(string From, string To)
   delete tofilename;
   delete fromindex;
   delete toindex;
-}
+} */
 #endif
 
 bool WorkerThread::IsMoving(string Path)
@@ -630,7 +593,7 @@ bool WorkerThread::Move(string From,string To)
                        }
                        while (sz_write < sz_read);
                     if (mysetup.LimitBandwidth)
-                       usleep(10);
+                       usleep(100);
                     }
                  close(infile);
                  close(outfile);

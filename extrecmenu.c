@@ -70,9 +70,6 @@ bool cPluginExtrecmenu::Initialize(void)
 
 bool cPluginExtrecmenu::Start(void)
 {
-  mySortList = new SortList;
-  mySortList->ReadConfigFile();
-
   Icons::InitCharSet();
 
   MoveCutterThread = new WorkerThread();
@@ -84,7 +81,6 @@ bool cPluginExtrecmenu::Start(void)
 
 void cPluginExtrecmenu::Stop(void)
 {
-  delete mySortList;
   delete MoveCutterThread;
 }
 

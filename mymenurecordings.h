@@ -59,6 +59,7 @@ class myMenuRecordings : public cOsdMenu
   int level;
   int helpkeys;
   bool editMenu;
+  bool secondMenu;
   void Set(bool Refresh=false);
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);
@@ -75,6 +76,7 @@ class myMenuRecordings : public cOsdMenu
   eOSState Commands(eKeys Key=kNone);
   eOSState ChangeSorting(void);
   eOSState Yellow(void);
+  eOSState Red(void);
   eOSState state;
   int FreeMB();
  protected:
