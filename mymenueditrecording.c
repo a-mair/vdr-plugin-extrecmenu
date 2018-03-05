@@ -230,15 +230,16 @@ myMenuMoveRecordingItem::myMenuMoveRecordingItem(cRecording *Recording,int _Leve
 }
 
 // --- myMenuMoveRecording ----------------------------------------------------
-myMenuMoveRecording::myMenuMoveRecording(cRecording *Recording,const char *DirBase,const char *DirName,const char *Base,int Level):cOsdMenu(Base?Base:"")
+myMenuMoveRecording::myMenuMoveRecording(cRecording *Recording, const char *DirBase, const char *DirName, const char *Base, int Level)
+:cOsdMenu(Base ? Base : "")
 {
- dirbase=DirBase?strdup(DirBase):NULL;
- dirname=DirName?strdup(DirName):NULL;
- strn0cpy(newname,"",sizeof(newname));
- recording=Recording;
- base=Base?strdup(Base):NULL;
+ dirbase = DirBase ? strdup(DirBase) : NULL;
+ dirname = DirName ? strdup(DirName) : NULL;
+ strn0cpy(newname, "", sizeof(newname));
+ recording = Recording;
+ base = Base ? strdup(Base) : NULL;
 
- level=Level;
+ level = Level;
  Set();
  SetHelp(tr("Button$Cancel"),NULL,tr("Button$Create"),tr("Button$Move"));
 }
@@ -256,7 +257,7 @@ void myMenuMoveRecording::Set()
     Add(new myMenuMoveRecordingItem(tr("[base dir]"),0));
 
 #if VDRVERSNUM >= 20301
-	LOCK_RECORDINGS_WRITE
+  LOCK_RECORDINGS_WRITE
   Recordings->Sort();
 #else
   cThreadLock RecordingsLock(&Recordings);
@@ -300,22 +301,19 @@ void myMenuMoveRecording::Set()
 
 eOSState myMenuMoveRecording::Open()
 {
- myMenuMoveRecordingItem *item=(myMenuMoveRecordingItem*)Get(Current());
- if(item)
- {
-  if(item->Level()>level)
-  {
-   const char *t=item->Text();
-   char buffer[MaxFileName];
-   if(base)
-   {
-    snprintf(buffer,sizeof(buffer),"%s~%s",base,t);
-    t=buffer;
-   }
-   return AddSubMenu(new myMenuMoveRecording(recording,dirbase,dirname,t,level+1));
-  }
- }
- return osContinue;
+  myMenuMoveRecordingItem *item = (myMenuMoveRecordingItem*)Get(Current());
+  if (item) {
+     if (item->Level() > level) {
+        const char *t = item->Text();
+        char buffer[MaxFileName];
+        if (base) {
+           snprintf(buffer, sizeof(buffer), "%s~%s", base, t);
+           t = buffer;
+           }
+        return AddSubMenu(new myMenuMoveRecording(recording, dirbase, dirname, t, level+1));
+        }
+     }
+  return osContinue;
 }
 
 eOSState myMenuMoveRecording::MoveRec()
@@ -408,14 +406,12 @@ eOSState myMenuMoveRecording::MoveRec()
       stat(oldname,&stat1);
       stat(path.c_str(),&stat2);
       // are source and target at the same filesystem?
-      if(stat1.st_dev==stat2.st_dev)
-      {
-        if(MoveRename(oldname,_newname,dirname?NULL:recording,true))
-        {
-          clearall=true;
-          state=osBack;
+      if (stat1.st_dev == stat2.st_dev) {
+        if (MoveRename(oldname, _newname, dirname ? NULL : recording, true)) {
+           clearall=true;
+           state=osBack;
+           }
         }
-      }
       else
       {
         struct statvfs fsstat;
@@ -445,7 +441,7 @@ eOSState myMenuMoveRecording::MoveRec()
             else
             {
 #if VDRVERSNUM >= 20301
-							LOCK_RECORDINGS_READ
+              LOCK_RECORDINGS_READ
               for(const cRecording *rec=Recordings->First();rec;rec=Recordings->Next(rec))
 #else
               cThreadLock RecordingsLock(&Recordings);
@@ -626,7 +622,7 @@ bool myMenuRecordingDetails::ModifyInfo(cRecording *Recording, const char *Info)
 { //This has been taken from remotetimers-0.1.5, written by Frank Schmirler <vdrdev@schmirler.de>
 
 #if VDRVERSNUM > 10713
-  cString InfoFileName=cString::sprintf(Recording->IsPesRecording()?"%s/"INFOFILE_PES:"%s/"INFOFILE_TS,Recording->FileName());
+  cString InfoFileName = cString::sprintf("%s/%s", Recording->FileName(), Recording->IsPesRecording() ? INFOFILE_PES : INFOFILE_TS);
 	FILE *f = fopen(InfoFileName, "a");
 	if (f)
 	{

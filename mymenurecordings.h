@@ -1,49 +1,49 @@
 // --- myMenuRecordingsItem ---------------------------------------------------
-class myMenuRecordingsItem:public cOsdItem
-{
-  private:
+class myMenuRecordingsItem : public cOsdItem {
+private:
 #if VDRVERSNUM >= 10733
 #if VDRVERSNUM >= 20301
-    const cRecording *recording_copy;
-    const cRecording *recording;
+  const cRecording *recording_copy;
+  const cRecording *recording;
 #else
-    cRecording *recording_copy;
-    cRecording *recording;
+  cRecording *recording_copy;
+  cRecording *recording;
 #endif
 #endif
-    bool dirismoving;
-    bool isdvd;
-    bool ishdd;
-    bool isPesRecording;
-    int level, isdirectory;
-    int totalentries, newentries;
-    char *title;
-    char *name;
-    const char *filename;
-    std::string uniqid; // this is the unique name that identifies a recording
-  public:
+  bool dirismoving;
+  bool isdvd;
+  bool ishdd;
+  bool isPesRecording;
+  int level, isdirectory;
+  int totalentries, newentries;
+  char *title;
+  char *name;
+  const char *filename;
+  std::string uniqid; // this is the unique name that identifies a recording
+public:
 #if VDRVERSNUM >= 20301
-    myMenuRecordingsItem(const cRecording *Recording, int Level);
+  myMenuRecordingsItem(const cRecording *Recording, int Level);
 #else
-    myMenuRecordingsItem(cRecording *Recording, int Level);
+  myMenuRecordingsItem(cRecording *Recording, int Level);
 #endif
-    ~myMenuRecordingsItem();
-    const char *FileName() { return filename; }
-    const char *Name() { return name; }
+  ~myMenuRecordingsItem();
 #if VDRVERSNUM >= 10733
-    inline void rec_copy(void);
+  inline void rec_copy(void);
 #endif
-    void IncrementCounter(bool IsNew);
-    const cRecording *Recording(void) { return recording; }
-    bool IsDirectory(void) { return name != NULL; }
-    bool IsPesRecording(void) const { return isPesRecording; }
-    bool IsDVD() {return isdvd;}
-    bool IsHDD() {return ishdd;}
-    void SetDirIsMoving(bool moving) { dirismoving = moving; }
-    bool GetDirIsMoving() {return dirismoving; }
-    const char *UniqID() {return uniqid.length() ? uniqid.c_str() : ""; }
+  void IncrementCounter(bool New);
+  const char *Name() { return name; }
+  const char *FileName() { return filename; }
+  int Level(void) { return level; }
+  const cRecording *Recording(void) { return recording; }
+  bool IsDirectory(void) { return name != NULL; }
+  bool IsPesRecording(void) const { return isPesRecording; }
+  bool IsDVD() {return isdvd;}
+  bool IsHDD() {return ishdd;}
+  void SetDirIsMoving(bool moving) { dirismoving = moving; }
+  bool GetDirIsMoving() {return dirismoving; }
+  const char *UniqID() {return uniqid.length() ? uniqid.c_str() : ""; }
 #if VDRVERSNUM >= 10733
-    virtual void SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable);
+  virtual void SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable);
 #endif
 };
 
@@ -105,7 +105,7 @@ class myMenuRenameRecording:public cOsdMenu
   cRecording *recording;
   myMenuRecordings *menurecordings;
  public:
-  myMenuRenameRecording(cRecording *Recording,const char *DirBase,const char *DirName);
+  myMenuRenameRecording(cRecording *Recording, const char *DirBase, const char *DirName);
   ~myMenuRenameRecording();
   virtual eOSState ProcessKey(eKeys Key);
 };
@@ -116,7 +116,7 @@ class myMenuMoveRecording:public cOsdMenu
  private:
   int level;
   char *base;
-  char *dirbase,*dirname;
+  char *dirbase, *dirname;
   cRecording *recording;
   myMenuRecordings *menurecordings;
   void Set();
@@ -124,7 +124,7 @@ class myMenuMoveRecording:public cOsdMenu
   eOSState MoveRec();
   eOSState Create();
  public:
-  myMenuMoveRecording(cRecording *Recording,const char *DirBase,const char *DirName,const char *Base=NULL,int Level=0);
+  myMenuMoveRecording(cRecording *Recording, const char *DirBase, const char *DirName, const char *Base=NULL, int Level=0);
   ~myMenuMoveRecording();
   virtual eOSState ProcessKey(eKeys Key);
   static bool clearall;
