@@ -269,9 +269,9 @@ eOSState myMenuMoveRecording::MoveRec()
              if (recording) {
                 recmb = DirSizeMB(recording->FileName());
                 if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
-                   isyslog("MoveRec Recording 1a");
+                   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                    MoveCutterThread->AddToMoveList(oldname, newname);
-		   isyslog("MoveRec Recording 1b");
+                   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                    clearall = true;
                    state = osBack;
                    }
@@ -309,9 +309,9 @@ eOSState myMenuMoveRecording::MoveRec()
                                if (-1 == asprintf(&_buf, "%s%s", newname, rec->FileName()+strlen(oldname)))
                                   _buf = NULL;
                                if (_buf) {
-                                  isyslog("MoveRec Directory 1a");
+                                  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                                   MoveCutterThread->AddToMoveList(rec->FileName(), _buf);
-                                  isyslog("MoveRec Directory 1b");
+                                  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                                   }
                                }
                             free(_buf);
@@ -388,7 +388,7 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
     LOCK_RECORDINGS_READ;
     pathIsInUse = Recordings->PathIsInUse(path);
   }
-  dsyslog("myMenuPathEdit::myMenuPathEdit: %i", whatTodoPath);
+  dsyslog ("%s %s %d whatTodoPath = %i\n", __FILE__, __func__,  __LINE__, whatTodoPath);
   cOsdItem *p;
   if (whatTodoPath) {
      Add(p = folderItem = new cMenuEditStrItem(tr("Folder"), folder, sizeof(folder)));
@@ -494,7 +494,7 @@ void myMenuRecordingEdit::Set(void)
 {
   int current = Current();
   Clear();
-  dsyslog("myMenuRecordingEdit_Set: %i", whatTodoRec);
+  dsyslog ("%s %s %d whatTodoRec = %i\n", __FILE__, __func__,  __LINE__, whatTodoRec);
   recordingIsInUse = recording->IsInUse();
   cOsdItem *p;
   if (whatTodoRec == 2) {

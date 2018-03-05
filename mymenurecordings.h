@@ -58,6 +58,7 @@ class myMenuRecordings : public cOsdMenu
   char *base;
   int level;
   int helpkeys;
+  bool editMenu;
   void Set(bool Refresh=false);
   bool Open(bool OpenSubMenus = false);
   void SetHelpKeys(void);
