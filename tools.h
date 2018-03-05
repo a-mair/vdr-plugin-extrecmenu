@@ -17,11 +17,7 @@ class myRecListItem:public cListObject
     static char *StripEpisodeName(char *s);
     char *SortName(void) const;
   public:
-#if VDRVERSNUM >= 20301
     myRecListItem(const cRecording *Recording);
-#else
-    myRecListItem(cRecording *Recording);
-#endif
     ~myRecListItem();
     virtual int Compare(const cListObject &ListObject)const;
     cRecording *recording;
@@ -81,7 +77,8 @@ class CutterList:public cList<CutterListItem>
 class WorkerThread:public cThread
 {
   private:
-    bool cancelmove,cancelcut;
+    bool cancelmove, cancelcut;
+    bool cutEnd, moveEnd;
     MoveList *MoveBetweenFileSystemsList;
     CutterList *CutterQueue;
     void Cut(std::string From, std::string To);

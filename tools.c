@@ -216,7 +216,7 @@ void myRecList::Sort(bool SortByName)
 }
 
 // --- WorkerThread -----------------------------------------------------------
-WorkerThread::WorkerThread():cThread("extrecmenu worker thread")
+WorkerThread::WorkerThread():cThread("[extrecmenu] workerthread")
 {
   cancelmove = cancelcut = false;
   CutterQueue = new CutterList();
@@ -248,6 +248,7 @@ void WorkerThread::Action()
 {
   CutterListItem *cutteritem = NULL;
   MoveListItem *moveitem = NULL;
+  bool cutEnd = moveEnd = false;
 
   SetPriority(19);
   SetIOPriority(7);
@@ -256,17 +257,12 @@ void WorkerThread::Action()
     if ((cutteritem = CutterQueue->First()) != NULL) {
       cutteritem->SetCutInProgress();
 
-#ifdef USE_VDR_CUTTER
       if (!CutRecording(cutteritem->FileName().c_str()))
         Skins.QueueMessage(mtError, tr("Can't start editing process!"));
-#endif
       CutterQueue->Del(cutteritem);
-
-      {
-      LOCK_RECORDINGS_WRITE; // to trigger a state change
-      Recordings->TouchUpdate();
-      }	//TODO???
       }
+    else
+      cutEnd = true;
 
     if ((moveitem = MoveBetweenFileSystemsList->First()) != NULL) {
        moveitem->SetMoveInProgress();
@@ -275,14 +271,17 @@ void WorkerThread::Action()
        else
           // error occured -> empty move queue
           MoveBetweenFileSystemsList->Clear();
+      }
+    else
+      moveEnd = true;
 
-      {
+    if (cutEnd && moveEnd) {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
       Recordings->TouchUpdate();
-      }	//TODO???
+      break;
       }
 
-      sleep(1);
+    sleep(1);
     }
 }
 
@@ -341,11 +340,6 @@ void WorkerThread::CancelMove(string Path)
 void WorkerThread::AddToMoveList(string From, string To)
 {
   MoveBetweenFileSystemsList->Add(new MoveListItem(From, To));
-#if VDRVERSNUM >= 20301
-	//TODO???
-#else
-  Recordings.ChangeState();
-#endif
 }
 
 bool WorkerThread::Move(string From,string To)

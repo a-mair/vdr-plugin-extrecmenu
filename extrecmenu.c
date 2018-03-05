@@ -71,9 +71,6 @@ bool cPluginExtrecmenu::Initialize(void)
 bool cPluginExtrecmenu::Start(void)
 {
   Icons::InitCharSet();
-
-  MoveCutterThread = new WorkerThread();
-
   RecordingDirCommands.Load(AddDirectory(cPlugin::ConfigDirectory(PLUGIN_NAME_I18N), "dircmds.conf"));
 
   return true;
@@ -81,7 +78,8 @@ bool cPluginExtrecmenu::Start(void)
 
 void cPluginExtrecmenu::Stop(void)
 {
-  delete MoveCutterThread;
+  if (MoveCutterThread)
+     delete MoveCutterThread;
 }
 
 void cPluginExtrecmenu::Housekeeping(void)
@@ -90,7 +88,7 @@ void cPluginExtrecmenu::Housekeeping(void)
 
 cString cPluginExtrecmenu::Active(void)
 {
-  return MoveCutterThread->Working();
+  return MoveCutterThread ? MoveCutterThread->Working() : NULL;
 }
 
 cOsdObject *cPluginExtrecmenu::MainMenuAction(void)

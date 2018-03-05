@@ -270,6 +270,8 @@ eOSState myMenuMoveRecording::MoveRec()
                 recmb = DirSizeMB(recording->FileName());
                 if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
                    dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+                   if (!MoveCutterThread)
+                      MoveCutterThread = new WorkerThread();
                    MoveCutterThread->AddToMoveList(oldname, newname);
                    dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                    clearall = true;
@@ -310,6 +312,8 @@ eOSState myMenuMoveRecording::MoveRec()
                                   _buf = NULL;
                                if (_buf) {
                                   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+                                  if (!MoveCutterThread)
+                                     MoveCutterThread = new WorkerThread();
                                   MoveCutterThread->AddToMoveList(rec->FileName(), _buf);
                                   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                                   }
@@ -371,6 +375,7 @@ eOSState myMenuMoveRecording::ProcessKey(eKeys Key)
 myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
 :cOsdMenu(tr("Edit path"), 12)
 {
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   SetMenuCategory(mcRecordingEdit);
   path = Path;
   *folder = 0;

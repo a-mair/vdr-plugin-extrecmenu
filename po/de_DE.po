@@ -81,7 +81,7 @@ msgid "Lifetime"
 msgstr "Lebenszeit"
 
 msgid "This recording is currently in use - no changes are possible!"
-msgstr "Diese Aufnahme wird gerade benutzt - es sind keine Änderungen möglich!"
+msgstr "Diese Aufnahme ist zur Zeit in Verwendung - es sind keine Änderungen möglich!"
 
 msgid "Button$Cancel cutting"
 msgstr "Schnitt abbrechen"
@@ -108,16 +108,16 @@ msgid "Button$Delete marks"
 msgstr "Marken löschen"
 
 msgid "Recording vanished!"
-msgstr "die Aufzeichnung ist verschwunden!"
+msgstr "Die Aufzeichnung ist verschwunden!"
 
 msgid "Edited version already exists - overwrite?"
-msgstr "eine Bearbeitete Version ist bereits vorhanden - überschreiben?"
+msgstr "Geschnittene Version existiert bereits - überschreiben?"
 
 msgid "Error while queueing recording for cutting!"
-msgstr "Fehler beim Hinzufügen zur Schnittwarteschlange!"
+msgstr "Fehler beim Hinzufügen der Aufnahme zur Schnittwarteschlange!"
 
 msgid "Rename recording to folder name?"
-msgstr "Aufnahme in Ordnernamen umbenennen?"
+msgstr "Aufnahme in Ordnername umbenennen?"
 
 msgid "Delete editing marks for this recording?"
 msgstr "Schnittmarken für diese Aufnahme löschen?"

@@ -199,7 +199,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
   totalEntries = newEntries = 0;
   isdvd = false;
   ishdd = false;
-  dirismoving = true;
+  dirismoving = false; //true;
   filename = Recording->FileName();
   int savedlevel = level;
   // get the level of this recording
@@ -250,13 +250,13 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
            buffer += "/hdd.vdr";
            ishdd =! access(buffer.c_str(), R_OK);
            }
-        if (MoveCutterThread->IsMoving(filename))
+        if (MoveCutterThread && MoveCutterThread->IsMoving(filename))
            titlebuffer << Icons::MovingRecording(); // moving recording
         else if (ishdd)
            titlebuffer << Icons::HDD(); // archive hdd
         else if (isdvd)
            titlebuffer << Icons::DVD(); // archive dvd
-        else if(MoveCutterThread->IsCutting(filename))
+        else if(MoveCutterThread && MoveCutterThread->IsCutting(filename))
            titlebuffer << Icons::Scissor(); // cutting recording
         else if(Recording->IsNew() && !mysetup.PatchNew)
            titlebuffer << '*';
@@ -630,13 +630,13 @@ int myMenuRecordings::FreeMB()
 void myMenuRecordings::Title()
 {
   stringstream buffer;
-  if (MoveCutterThread->IsMoveListEmpty())
+  if (MoveCutterThread && MoveCutterThread->IsMoveListEmpty())
     buffer << Icons::MovingRecording();
 
-  if (MoveCutterThread->IsCutterQueueEmpty())
+  if (MoveCutterThread && MoveCutterThread->IsCutterQueueEmpty())
     buffer << Icons::Scissor();
 
-  if (MoveCutterThread->IsMoveListEmpty() || MoveCutterThread->IsCutterQueueEmpty())
+  if (MoveCutterThread && (MoveCutterThread->IsMoveListEmpty() || MoveCutterThread->IsCutterQueueEmpty()))
     buffer << ' ';
 
   if (base)
@@ -680,11 +680,11 @@ void myMenuRecordings::SetHelpKeys(void)
           if (mysetup.UseVDRsRecInfoMenu) {
             if (!ri->Recording()->Info()->Title()) {
               newhelpkeys = 4;
-              if (MoveCutterThread->IsMoving(ri->Recording()->FileName()) || MoveCutterThread->IsCutting(ri->Recording()->FileName()))
+              if (MoveCutterThread && (MoveCutterThread->IsMoving(ri->Recording()->FileName()) || MoveCutterThread->IsCutting(ri->Recording()->FileName())))
                 newhelpkeys = 5;
               }
             }
-          if(MoveCutterThread->IsMoving(ri->Recording()->FileName()) || MoveCutterThread->IsCutting(ri->Recording()->FileName()))
+          if(MoveCutterThread && (MoveCutterThread->IsMoving(ri->Recording()->FileName()) || MoveCutterThread->IsCutting(ri->Recording()->FileName())))
             newhelpkeys = 3;
           }
         }
@@ -758,8 +758,8 @@ void myMenuRecordings::Set(bool Refresh)
               delete Item;
            if (LastItem || LastDir) {
               if (LastItem) {
-                 if (!MoveCutterThread->IsMoving(Recording->FileName()))
-                    LastItem->SetDirIsMoving(false);
+                 if (MoveCutterThread && MoveCutterThread->IsMoving(Recording->FileName()))
+                    LastItem->SetDirIsMoving(true);
                  }
               if (*path) {
                  if (strcmp(path, Recording->Folder()) == 0)
@@ -974,14 +974,14 @@ eOSState myMenuRecordings::Play(void)
 eOSState myMenuRecordings::Rewind(void)
 {
   if (HasSubMenu() || Count() == 0)
-    return osContinue;
+     return osContinue;
   myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri && !ri->IsDirectory()) {
-    cDevice::PrimaryDevice()->StopReplay(); // must do this first to be able to rewind the currently replayed recording
-    cResumeFile ResumeFile(ri->Recording()->FileName(), ri->Recording()->IsPesRecording());
-    ResumeFile.Delete();
-    return Play();
-  }
+     cDevice::PrimaryDevice()->StopReplay(); // must do this first to be able to rewind the currently replayed recording
+     cResumeFile ResumeFile(ri->Recording()->FileName(), ri->Recording()->IsPesRecording());
+     ResumeFile.Delete();
+     return Play();
+     }
   return osContinue;
 }
 
@@ -1202,13 +1202,13 @@ eOSState myMenuRecordings::Yellow(void)
         if (cStatus::MsgReplayProtected(recording, item->Name(), base, item->IsDirectory()) == true)
            break;
 #endif
-        if (MoveCutterThread->IsCutting(recording->FileName())) {
+        if (MoveCutterThread && MoveCutterThread->IsCutting(recording->FileName())) {
            if (Interface->Confirm(trVDR("Cancel editing?"))) {
               MoveCutterThread->CancelCut(recording->FileName());
               Set(true);
               }
            }
-        else if (MoveCutterThread->IsMoving(recording->FileName())) {
+        else if (MoveCutterThread && MoveCutterThread->IsMoving(recording->FileName())) {
            if (Interface->Confirm(tr("Cancel moving?"))) {
               MoveCutterThread->CancelMove(recording->FileName());
               Set(true);
@@ -1321,7 +1321,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
               return osBack;
            }
         }
-     if (MoveCutterThread->IsCutterQueueEmpty() || MoveCutterThread->IsMoveListEmpty()) {
+     if (MoveCutterThread && (MoveCutterThread->IsCutterQueueEmpty() || MoveCutterThread->IsMoveListEmpty())) {
         LOCK_RECORDINGS_WRITE; // to trigger a state change
         Recordings->TouchUpdate();
         }

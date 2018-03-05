@@ -39,7 +39,7 @@ eOSState myReplayControl::ProcessKey(eKeys Key)
            if (Key == kEditCut) {
               const char *filename = cReplayControl::NowReplaying();
               if (filename) {
-                 if (MoveCutterThread->IsCutting(filename))
+                 if (MoveCutterThread && MoveCutterThread->IsCutting(filename))
                     Skins.Message(mtError, tr("Editing process already active!"));
 //                    Skins.Message(mtError, tr("Recording already in cutter queue!"));
                  else {
@@ -52,6 +52,8 @@ eOSState myReplayControl::ProcessKey(eKeys Key)
                     else if (!marks.GetNumSequences())
                        Skins.Message(mtError, tr("No editing sequences defined!"));
                     else {
+                       if (!MoveCutterThread)
+                          MoveCutterThread = new WorkerThread();
                        MoveCutterThread->AddToCutterQueue(filename);
                        Skins.Message(mtInfo,tr("Added recording to cutter queue"));
                        }

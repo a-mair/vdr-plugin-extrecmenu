@@ -1,4 +1,4 @@
-class myReplayControl:public cReplayControl
+class myReplayControl : public cReplayControl
 {
  private:
    bool timesearchactive;
