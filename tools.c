@@ -72,15 +72,9 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
 	return false;
         }
      Modified = true;
-#if VDRVERSNUM >= 20301
      Recordings->DelByName(OldName);
      Recordings->AddByName(NewName);
      StateKey.Remove(Modified);
-#else
-     cThreadLock RecordingsLock(&Recordings);
-     Recordings.DelByName(OldName);
-     Recordings.AddByName(NewName);
-#endif
 
     // set user command for '-r'-option of VDR
      if (-1 != asprintf(&buf, "%s \"%s\"", Move ? "move" : "rename", *strescape(OldName, "'\\\"$"))) {
@@ -103,13 +97,9 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
 
      dsyslog("[extrecmenu] MoveRename Directory 1");
      myRecList *list = new myRecList();
-#if VDRVERSNUM >= 20301
      {
      LOCK_RECORDINGS_READ
      for (const cRecording *recording = Recordings->First(); recording; recording = Recordings->Next(recording))
-#else
-     for (cRecording *recording = Recordings.First(); recording; recording = Recordings.Next(recording))
-#endif
         list->Add(new myRecListItem(recording));
      }
      myRecListItem *item = list->First();
@@ -151,11 +141,7 @@ bool MoveRename(const char *OldName, const char *NewName, const cRecording *Reco
 // --- myRecListItem ----------------------------------------------------------
 bool myRecListItem::SortByName = false;
 
-#if VDRVERSNUM >= 20301
 myRecListItem::myRecListItem(const cRecording *Recording)
-#else
-myRecListItem::myRecListItem(cRecording *Recording)
-#endif
 {
   recording = (cRecording *)Recording;
   filename = strdup(recording->FileName());
@@ -273,40 +259,13 @@ void WorkerThread::Action()
 #ifdef USE_VDR_CUTTER
       if (!CutRecording(cutteritem->FileName().c_str()))
         Skins.QueueMessage(mtError, tr("Can't start editing process!"));
-#else
-      // create filename for edited recording, check for recordings with this name, if exists -> delete recording
-      // (based upon VDR's code (cutter.c))
-/*      cRecording rec(cutteritem->FileName().c_str());
-      const char *editedfilename = rec.PrefixFileName('%');
-      if (editedfilename && RemoveVideoFile(editedfilename) && MakeDirs(editedfilename, true)) {
-        char *s = strdup(editedfilename);
-        char *e = (char*)strrchr(s, '.'); //TODO
-        if (e) {
-           if (!strcmp(e, ".rec")) {
-              strcpy(e, ".del");
-              RemoveVideoFile(s);
-              }
-           }
-        free(s);
-        rec.WriteInfo(); // don't know why, but VDR also does it
-        Recordings.AddByName(editedfilename);
-        cutteritem->SetNewFileName(editedfilename);
-        Cut(cutteritem->FileName(), editedfilename);
-        }
-      else
-        Skins.QueueMessage(mtError, tr("Can't start editing process!"));
-*/
 #endif
       CutterQueue->Del(cutteritem);
 
-#if VDRVERSNUM >= 20301
       {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
       Recordings->TouchUpdate();
       }	//TODO???
-#else
-      Recordings.ChangeState();
-#endif
       }
 
     if ((moveitem = MoveBetweenFileSystemsList->First()) != NULL) {
@@ -317,14 +276,10 @@ void WorkerThread::Action()
           // error occured -> empty move queue
           MoveBetweenFileSystemsList->Clear();
 
-#if VDRVERSNUM >= 20301
       {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
       Recordings->TouchUpdate();
       }	//TODO???
-#else
-      Recordings.ChangeState();
-#endif
       }
 
       sleep(1);
@@ -358,156 +313,6 @@ void WorkerThread::CancelCut(string Path)
         }
   }
 }
-
-#ifndef USE_VDR_CUTTER
-// this based mainly upon VDR's code (cutter.c)
-/*
-void WorkerThread::Cut(string From, string To)
-{
-  cUnbufferedFile *fromfile = NULL, *tofile = NULL;
-  cFileName *fromfilename = NULL, *tofilename = NULL;
-  cIndexFile *fromindex = NULL, *toindex = NULL;
-  cMarks frommarks, tomarks;
-  cMark *mark;
-  const char *error = NULL;
-  uchar buffer[MAXFRAMESIZE];
-  int index, currentfilenumber = 0, lastiframe = 0;
-  bool lastmark = false, cutin = true;
-  off_t maxVideoFileSize = MEGABYTE(Setup.MaxVideoFileSize);
-  bool isPesRecording;
-  uint16_t filenumber;
-  off_t fileoffset, filesize = 0;
-  int length;
-  bool picturetype;
-
-  cRecording Recording(From.c_str());
-  isPesRecording = Recording.IsPesRecording();
-  if (frommarks.Load(From.c_str(), Recording.FramesPerSecond(), isPesRecording) && frommarks.Count()) {
-     fromfilename = new cFileName(From.c_str(), false, true, isPesRecording);
-     tofilename = new cFileName(To.c_str(), true, false, isPesRecording);
-     fromindex = new cIndexFile(From.c_str(), false, isPesRecording);
-     toindex = new cIndexFile(To.c_str(), true, isPesRecording);
-     tomarks.Load(To.c_str(), Recording.FramesPerSecond(), isPesRecording);
-     if (isPesRecording && maxVideoFileSize > MEGABYTE(MAXVIDEOFILESIZEPES))
-        maxVideoFileSize = MEGABYTE(MAXVIDEOFILESIZEPES);
-     }
-  else {
-     esyslog("[extrecmenu] no editing marks found for %s", From.c_str());
-     return;
-     }
-  if ((mark = frommarks.First()) != NULL) {
-     if (!(fromfile = fromfilename->Open()) || !(tofile = tofilename->Open()))
-        return;
-     fromfile->SetReadAhead(MEGABYTE(20));
-     index = mark->Position();
-     mark = frommarks.Next(mark);
-     tomarks.Add(0);
-     tomarks.Save();
-     }
-  else {
-     esyslog("[extrecmenu] no editing marks found for %s", From.c_str());
-     return;
-     }
-  isyslog("[extecmenu] editing %s",From.c_str());
-  while (fromindex->Get(index++, &filenumber, &fileoffset, &picturetype, &length) && Running() && !cancelcut) {
-     AssertFreeDiskSpace(-1);
-     if (filenumber != currentfilenumber) {
-        fromfile = fromfilename->SetOffset(filenumber, fileoffset);
-        fromfile->SetReadAhead(MEGABYTE(20));
-        currentfilenumber = filenumber;
-        }
-     if (fromfile) {
-        int len = ReadFrame(fromfile, buffer, length, sizeof(buffer));
-        if (len < 0) {
-           error = "ReadFrame";
-           break;
-           }
-        if (len != length) {
-           currentfilenumber = 0;
-           length = len;
-           }
-        }
-     else {
-        error = "fromfile";
-        break;
-        }
-     if (picturetype) {
-        if (lastmark)
-           break;
-        if (filesize > maxVideoFileSize) {
-           tofile = tofilename->NextFile();
-           if (!tofile) {
-              error = "tofile 1";
-              break;
-              }
-           filesize = 0;
-           }
-        lastiframe = 0;
-        if (cutin) {
-           if (isPesRecording)
-              cRemux::SetBrokenLink(buffer, length);
-           else
-              TsSetTeiOnBrokenPackets(buffer, length);
-           cutin = false;
-           }
-        }
-     if (tofile->Write(buffer, length) < 0) {
-        error = "safe_write";
-        break;
-        }
-     if (!toindex->Write(picturetype, (uint16_t)(tofilename->Number()), filesize)) {
-        error = "toindex";
-        break;
-        }
-     filesize += length;
-     if (!lastiframe)
-        lastiframe = toindex->Last();
-     if (mark && index >= mark->Position()) {
-        mark = frommarks.Next(mark);
-        tomarks.Add(lastiframe);
-        if (mark)
-           tomarks.Add(toindex->Last() + 1);
-        tomarks.Save();
-        if (mark) {
-           index = mark->Position();
-           mark = frommarks.Next(mark);
-           currentfilenumber = 0;
-           cutin = true;
-           if (Setup.SplitEditedFiles) {
-              tofile = tofilename->NextFile();
-              if (!tofile) {
-                 error = "tofile 2";
-                 break;
-                 }
-              filesize = 0;
-              }
-           }
-        else
-           lastmark = true;
-        }
-     if (mysetup.LimitBandwidth)
-        usleep(100);
-     }
-  if (!Running() || cancelcut || error) {
-     if (error)
-        esyslog("[extrecmenu] ERROR: '%s' during editing process", error);
-     else
-        isyslog("[extrecmenu] editing process canceled, deleting edited recording");
-     cancelcut = false;
-     RemoveVideoFile(To.c_str());
-     Recordings.DelByName(To.c_str());
-     }
-  else {
-     isyslog("[extrecmenu] editing process ended");
-     cRecordingUserCommand::InvokeCommand(RUC_EDITEDRECORDING, To.c_str());
-     }
-  Recordings.TouchUpdate();
-  delete fromfilename;
-  delete tofilename;
-  delete fromindex;
-  delete toindex;
-} */
-#endif
 
 bool WorkerThread::IsMoving(string Path)
 {
@@ -611,28 +416,16 @@ bool WorkerThread::Move(string From,string To)
         }
      if (ok) {
         closedir(dir);
-#if VDRVERSNUM >= 20301
         LOCK_RECORDINGS_WRITE
         cRecording rec(From.c_str());
         rec.Delete();
         Recordings->DelByName(From.c_str());
         Recordings->AddByName(To.c_str());
-#else
-        cThreadLock RecordingsLock(&Recordings);
-        cRecording rec(From.c_str());
-        rec.Delete();
-        Recordings.DelByName(From.c_str());
-        Recordings.AddByName(To.c_str());
-#endif
         string cmdstring = "move \"";
         cmdstring += myStrEscape(From, "'\\\"$");
         cmdstring += "\"";
         cRecordingUserCommand::InvokeCommand(cmdstring.c_str(), To.c_str());
-#if VDRVERSNUM >= 20301
         Recordings->TouchUpdate();
-#else
-        Recordings.TouchUpdate();
-#endif
         return true;
         }
      }

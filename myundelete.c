@@ -28,27 +28,29 @@
 static bool UndeleteRecording(cRecording *Recording)
 {
   bool result = true;
-  char *NewName = strdup(Recording->FileName());
-  char *ext = strrchr(NewName, '.');
-  if (ext && strcmp(ext, DELEXT) == 0) {
+  cString NewName = Recording->FileName();
+  char *ext = (char *)strrchr(NewName, '.');
+  if (strcmp(ext, DELEXT) == 0) {
      strncpy(ext, RECEXT, strlen(ext));
      while (access(NewName, F_OK) == 0) {
        // the new name already exists
        cString p = cVideoDirectory::PrefixVideoFileName(NewName, '!');
-       if (*p) {
-         free(NewName);
-	 NewName = strdup(p);
-         } 
+       if (*p)
+	 NewName = p;
      }
      isyslog("restoring deleted recording %s", Recording->FileName());
-     if (access(Recording->FileName(), F_OK) == 0)
+     if (access(Recording->FileName(), F_OK) == 0) {
         result = cVideoDirectory::RenameVideoFile(Recording->FileName(), NewName);
+        if (result) {
+           LOCK_RECORDINGS_WRITE;
+           Recordings->AddByName(NewName);
+           }
+        }
      else {
         isyslog("deleted recording '%s' vanished", Recording->FileName());
         result = false;
         }
      }
-  free(NewName);
   return result;
 }
 
@@ -114,15 +116,7 @@ myMenuUndeleteRecordings::myMenuUndeleteRecordings(const char *Base, int Level, 
 
 myMenuUndeleteRecordings::~myMenuUndeleteRecordings()
 {
-#if VDRVERSNUM >= 20301
-//  LOCK_DELETEDRECORDINGS_WRITE;
-//  DeletedRecordings->Clear();
-//  LOCK_RECORDINGS_WRITE;
-//  Recordings->Update();
-#else
-//  DeletedRecordings.Clear();
-//  Recordings.Update();
-#endif
+  cRecordings::TouchUpdate();
   free(base);
   helpKeys = -1;
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
@@ -254,8 +248,6 @@ eOSState myMenuUndeleteRecordings::Undelete(void)
                  if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
                     DeletedRecordings->Del(recording);
                     recordingsStateKey.Remove(true);
-//                    cRecordings::TouchUpdate();
-                    cRecordings::Update();
                     }
                  else
                     Skins.Message(mtError, tr("Error while removing recording!"));

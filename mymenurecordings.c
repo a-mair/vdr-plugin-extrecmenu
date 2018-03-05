@@ -649,17 +649,18 @@ void myMenuRecordings::SetHelpKeys(void)
       {
       LOCK_DELETEDRECORDINGS_READ;
       if (DeletedRecordings->Count())
-         deletedRec = true;
+         deletedrec = true;
       else
-         deletedRec = false;
+         deletedrec = false;
       }
       if (newhelpkeys != helpkeys || deletedrec != deletedRec) {
+         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
          if (newhelpkeys == 1)
-	    buttonRed = deletedRec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
+            buttonRed = deletedrec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
          else if (newhelpkeys > 1 && newhelpkeys < 6)
-            buttonRed = deletedRec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
+            buttonRed = deletedrec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
          else
-            buttonRed = deletedRec ? tr("Button$UNDELETE") : tr("Button$Open");
+            buttonRed = deletedrec ? tr("Button$UNDELETE") : tr("Button$Open");
 
          switch (newhelpkeys) {
            case 0: SetHelp(NULL); break;
@@ -672,7 +673,7 @@ void myMenuRecordings::SetHelpKeys(void)
            }
       }
       helpkeys = newhelpkeys;
-      deletedrec = deletedRec;
+      deletedRec = deletedrec;
     }
   }
 }
@@ -741,6 +742,7 @@ void myMenuRecordings::Set(bool Refresh)
      Title();
      if (Refresh) {
         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+        SetHelpKeys();
         Display();
         }
      }
@@ -1193,10 +1195,11 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   bool HadSubMenu = HasSubMenu();
   eOSState state = cOsdMenu::ProcessKey(Key);
 
-  if (!(state == osUnknown) || (state == osContinue))
+  if (!((state == osUnknown) || (state == osContinue)))
      dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
 
-  dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
+  if (!(Key == kNone))
+     dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
 
   if (state == osUnknown || state == osBack) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
@@ -1270,7 +1273,9 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
            ri->SetRecording(riSub->Recording());
         }
-     Set();
+//     Set();
+     if (Key != kNone)
+        SetHelpKeys();
      }
   if (!HasSubMenu()) {
      if (HadSubMenu) {
@@ -1288,8 +1293,8 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         Recordings->TouchUpdate();
         }
      Set(true);
-    if (Key != kNone)
-      SetHelpKeys();
+     if (Key != kNone)
+        SetHelpKeys();
   }
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return state;
