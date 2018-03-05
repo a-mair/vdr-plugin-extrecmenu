@@ -36,6 +36,7 @@ public:
   int Level(void) { return level; }
   const cRecording *Recording(void) { return recording; }
   bool IsDirectory(void) { return name != NULL; }
+  void SetRecording(const cRecording *Recording) { recording = Recording; }
   bool IsPesRecording(void) const { return isPesRecording; }
   bool IsDVD() {return isdvd;}
   bool IsHDD() {return ishdd;}
@@ -83,11 +84,14 @@ class myMenuRecordings:public cOsdMenu
   eOSState Details(void);
   eOSState Commands(eKeys Key=kNone);
   eOSState ChangeSorting(void);
+  eOSState Yellow(void);
   int FreeMB();
  public:
   myMenuRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
   ~myMenuRecordings();
   virtual eOSState ProcessKey(eKeys Key);
+  static void SetPath(const char *Path);
+  static void SetRecording(const char *FileName);
 #ifdef USE_GRAPHTFT
   virtual const char* MenuKind(){return"MenuExtRecordings";}
 #endif
