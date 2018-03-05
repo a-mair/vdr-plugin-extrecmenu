@@ -254,10 +254,7 @@ eOSState myMenuMoveRecording::MoveRec()
              if (recording) {
                 recmb = DirSizeMB(recording->FileName());
                 if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
-                   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-                   if (!MoveCutterThread)
-                      MoveCutterThread = new WorkerThread();
-                   MoveCutterThread->AddToMoveList(oldname, newname);
+                   MoveCutterThread.AddToMoveList(oldname, newname);
                    dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                    clearall = true;
                    state = osBack;
@@ -271,15 +268,13 @@ eOSState myMenuMoveRecording::MoveRec()
                    Skins.Message(mtError,tr("Moving into own sub-directory not allowed!"));
                 else {
                    LOCK_RECORDINGS_READ
-                   for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
-                   {
+                   for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec)) {
                       if (!strncmp(oldname, rec->FileName(), strlen(oldname)))
                          recmb += DirSizeMB(rec->FileName());
                       }
 
                    if (freemb-recmb > 0  || Interface->Confirm(tr("Target filesystem filled - try anyway?"))) {
-                      for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec))
-                      {
+                      for (const cRecording *rec = Recordings->First(); rec; rec = Recordings->Next(rec)) {
                          if (!strncmp(oldname, rec->FileName(), strlen(oldname))) {
                             char *_buf = ExchangeChars(strdup(oldname+strlen(cVideoDirectory::Name()) + 1), false);
                             if (strcmp(rec->Name(), _buf)) {
@@ -287,10 +282,7 @@ eOSState myMenuMoveRecording::MoveRec()
                                if (-1 == asprintf(&_buf, "%s%s", newname, rec->FileName()+strlen(oldname)))
                                   _buf = NULL;
                                if (_buf) {
-                                  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-                                  if (!MoveCutterThread)
-                                     MoveCutterThread = new WorkerThread();
-                                  MoveCutterThread->AddToMoveList(rec->FileName(), _buf);
+                                  MoveCutterThread.AddToMoveList(rec->FileName(), _buf);
                                   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
                                   }
                                }

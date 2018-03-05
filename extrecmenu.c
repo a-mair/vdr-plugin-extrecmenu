@@ -9,8 +9,8 @@
 #include "tools.h"
 
 #if defined(VDRVERSNUM)
-#  if VDRVERSNUM < 20200
-#    error "VDR-2.2.0 greater is required!"
+#  if VDRVERSNUM < 20300
+#    error "VDR-2.3.0 or greater is required!"
 #  endif
 #endif
 
@@ -78,8 +78,6 @@ bool cPluginExtrecmenu::Start(void)
 
 void cPluginExtrecmenu::Stop(void)
 {
-  if (MoveCutterThread)
-     delete MoveCutterThread;
 }
 
 void cPluginExtrecmenu::Housekeeping(void)
@@ -88,7 +86,7 @@ void cPluginExtrecmenu::Housekeeping(void)
 
 cString cPluginExtrecmenu::Active(void)
 {
-  return MoveCutterThread ? MoveCutterThread->Working() : NULL;
+  return MoveCutterThread.Working();
 }
 
 cOsdObject *cPluginExtrecmenu::MainMenuAction(void)

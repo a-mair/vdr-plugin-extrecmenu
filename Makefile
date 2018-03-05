@@ -59,10 +59,6 @@ ifdef USE_PINPLUGIN
 DEFINES += -DUSE_PINPLUGIN
 endif
 
-ifdef EXTRECMENU_USE_VDR_CUTTER
-DEFINES += -DUSE_VDR_CUTTER
-endif
-
 ### The object files (add further files here):
 
 OBJS = $(PLUGIN).o mymenurecordings.o mymenueditrecording.o myreplaycontrol.o mymenusetup.o tools.o

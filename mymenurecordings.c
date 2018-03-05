@@ -20,7 +20,6 @@
 #include "myreplaycontrol.h"
 #include "mymenurecordings.h"
 #include "mymenusetup.h"
-//#include "myundelete.h"
 #include "tools.h"
 
 #define DISKSPACECHEK     5 // seconds between disk space checks
@@ -250,13 +249,13 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
            buffer += "/hdd.vdr";
            ishdd =! access(buffer.c_str(), R_OK);
            }
-        if (MoveCutterThread && MoveCutterThread->IsMoving(filename))
+        if (MoveCutterThread.IsMoving(filename))
            titlebuffer << Icons::MovingRecording(); // moving recording
         else if (ishdd)
            titlebuffer << Icons::HDD(); // archive hdd
         else if (isdvd)
            titlebuffer << Icons::DVD(); // archive dvd
-        else if(MoveCutterThread && MoveCutterThread->IsCutting(filename))
+        else if(MoveCutterThread.IsCutting(filename))
            titlebuffer << Icons::Scissor(); // cutting recording
         else if(Recording->IsNew() && !mysetup.PatchNew)
            titlebuffer << '*';
@@ -631,13 +630,13 @@ int myMenuRecordings::FreeMB()
 void myMenuRecordings::Title()
 {
   stringstream buffer;
-  if (MoveCutterThread && MoveCutterThread->IsMoveListEmpty())
+  if (MoveCutterThread.IsMoveListEmpty())
     buffer << Icons::MovingRecording();
 
-  if (MoveCutterThread && MoveCutterThread->IsCutterQueueEmpty())
+  if (MoveCutterThread.IsCutterQueueEmpty())
     buffer << Icons::Scissor();
 
-  if (MoveCutterThread && (MoveCutterThread->IsMoveListEmpty() || MoveCutterThread->IsCutterQueueEmpty()))
+  if (MoveCutterThread.IsMoveListEmpty() || MoveCutterThread.IsCutterQueueEmpty())
     buffer << ' ';
 
   if (base)
@@ -681,11 +680,11 @@ void myMenuRecordings::SetHelpKeys(void)
           if (mysetup.UseVDRsRecInfoMenu) {
             if (!ri->Recording()->Info()->Title()) {
               newhelpkeys = 4;
-              if (MoveCutterThread && (MoveCutterThread->IsMoving(ri->Recording()->FileName()) || MoveCutterThread->IsCutting(ri->Recording()->FileName())))
+              if (MoveCutterThread.IsMoving(ri->Recording()->FileName()) || MoveCutterThread.IsCutting(ri->Recording()->FileName()))
                 newhelpkeys = 5;
               }
             }
-          if(MoveCutterThread && (MoveCutterThread->IsMoving(ri->Recording()->FileName()) || MoveCutterThread->IsCutting(ri->Recording()->FileName())))
+          if(MoveCutterThread.IsMoving(ri->Recording()->FileName()) || MoveCutterThread.IsCutting(ri->Recording()->FileName()))
             newhelpkeys = 3;
           }
         }
@@ -736,6 +735,11 @@ void myMenuRecordings::Set(bool Refresh)
      Clear();
      GetRecordingsSortMode(DirectoryName());
      Recordings->Sort();
+#ifdef USE_PINPLUGIN
+     bool hidepinprotectedrecs = false;
+     if (cPlugin *pinplugin = cPluginManager::GetPlugin("pin"))
+        hidepinprotectedrecs = pinplugin->SetupParse("hideProtectedRecordings","1");
+#endif
      for (const cRecording *Recording = (mysetup.DescendSorting == 0 ? Recordings->First() : Recordings->Last()); Recording; Recording = (mysetup.DescendSorting == 0 ? Recordings->Next(Recording) : Recordings->Prev(Recording))) {
         if ((!filter || filter->Filter(Recording)) && (!base || (strstr(Recording->Name(), base) == Recording->Name() && Recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
            myMenuRecordingItem *Item = new myMenuRecordingItem(Recording, level);
@@ -750,16 +754,24 @@ void myMenuRecordings::Set(bool Refresh)
                  }
               }
            if (*Item->Text() && !LastDir) {
-              Add(Item);
-              LastItem = Item;
-              if (Item->IsDirectory())
-                 LastDir = Item;
+#ifdef USE_PINPLUGIN
+              if (!(hidepinprotectedrecs && cStatus::MsgReplayProtected(Recording, Item->Name(), base, Item->IsDirectory(), true))) {
+#endif
+                 Add(Item);
+                 LastItem = Item;
+                 if (Item->IsDirectory())
+                    LastDir = Item;
+#ifdef USE_PINPLUGIN
+                 }
+              else
+                 lastitem=NULL;
+#endif
               }
            else
               delete Item;
            if (LastItem || LastDir) {
               if (LastItem) {
-                 if (MoveCutterThread && MoveCutterThread->IsMoving(Recording->FileName()))
+                 if (MoveCutterThread.IsMoving(Recording->FileName()))
                     LastItem->SetDirIsMoving(true);
                  }
               if (*path) {
@@ -837,8 +849,7 @@ eOSState myMenuRecordings::Play(void)
 
   char path[MaxFileName];
 
-  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if (ri) {
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
 #ifdef USE_PINPLUGIN
     if (cStatus::MsgReplayProtected(ri->Recording(), ri->Name(), base, ri->IsDirectory()) == true)
       return osContinue;
@@ -989,6 +1000,7 @@ eOSState myMenuRecordings::Rewind(void)
 // delete a recording
 eOSState myMenuRecordings::Delete(void)
 {
+  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   editMenu = false;
   if (HasSubMenu() || Count()==0)
     return osContinue;
@@ -1037,8 +1049,10 @@ eOSState myMenuRecordings::Delete(void)
            recordingsStateKey.Remove();
            Display();
            if (!Count()) {
+              dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
               return osBack;
               }
+           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
            return osUser2;
            }
         else
@@ -1063,8 +1077,7 @@ eOSState myMenuRecordings::Rename(void)
      else if (ri->Recording())
         return AddSubMenu(new myMenuRecordingEdit(ri->Recording(), 1));
   }
-//  return osContinue;
-  return osUser1;
+  return osContinue;
 }
 
 // edit details of a recording
@@ -1188,7 +1201,7 @@ eOSState myMenuRecordings::Yellow(void)
            for (const cRecording *recording = Recordings->First(); recording; recording = Recordings->Next(recording))
            {
                if (!strncmp(path.c_str(), recording->Name(), path.length()))
-                  MoveCutterThread->CancelMove(recording->FileName());
+                  MoveCutterThread.CancelMove(recording->FileName());
                }
            Set(true);
            }
@@ -1200,18 +1213,18 @@ eOSState myMenuRecordings::Yellow(void)
   else {
      if (const cRecording *recording = ri->Recording()) {
 #ifdef USE_PINPLUGIN
-        if (cStatus::MsgReplayProtected(recording, item->Name(), base, item->IsDirectory()) == true)
+        if (cStatus::MsgReplayProtected(recording, ri->Name(), base, ri->IsDirectory()) == true)
            break;
 #endif
-        if (MoveCutterThread && MoveCutterThread->IsCutting(recording->FileName())) {
+        if (MoveCutterThread.IsCutting(recording->FileName())) {
            if (Interface->Confirm(trVDR("Cancel editing?"))) {
-              MoveCutterThread->CancelCut(recording->FileName());
+              MoveCutterThread.CancelCut(recording->FileName());
               Set(true);
               }
            }
-        else if (MoveCutterThread && MoveCutterThread->IsMoving(recording->FileName())) {
+        else if (MoveCutterThread.IsMoving(recording->FileName())) {
            if (Interface->Confirm(tr("Cancel moving?"))) {
-              MoveCutterThread->CancelMove(recording->FileName());
+              MoveCutterThread.CancelMove(recording->FileName());
               Set(true);
               }
            }
@@ -1227,19 +1240,19 @@ eOSState myMenuRecordings::Yellow(void)
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
-  if (MoveCutterThread && MoveCutterThread->Working()) {
-     dsyslog ("%s %s %d Cutterthread is on\n", __FILE__, __func__,  __LINE__);
+  if (MoveCutterThread.Working()) {
+     dsyslog ("%s %s %d Cutterthread active\n", __FILE__, __func__,  __LINE__);
      hadcutterthread = true;
      }
 
   eOSState state = cOsdMenu::ProcessKey(Key);
-
+/*
   if (!((state == osUnknown) || (state == osContinue)))
      dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
 
   if (!(Key == kNone))
      dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
-
+*/
   if (state == osUnknown || state == osBack) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
@@ -1256,16 +1269,20 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                         break;
                      else
                         return Play();
-       case kRed:    if (editMenu)
-                        return Rename();
+       case kRed:    if (editMenu) {
+                        state = Rename();
+                        break;
+                        }
                      else
                         return Red(); //(helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
        case kGreen:  if (editMenu)
                         return MoveRec();
                      else
                         return Rewind();
-       case kYellow: if (editMenu)
-                        return Delete();
+       case kYellow: if (editMenu) {
+                        state = Delete();
+                        break;
+                        }
                      else
                         return Yellow();
        case kInfo:   return Info();
@@ -1288,6 +1305,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                         }
        default: break;
        }
+//     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
      }
   else if (state == osUser1) {
      dsyslog ("%s %s %d osUser1\n", __FILE__, __func__,  __LINE__);
@@ -1304,7 +1322,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      path = NULL;
      fileName = NULL;
      }
-  else if (state == osUser2) {
+  if (state == osUser2) {
      dsyslog ("%s %s %d osUser2\n", __FILE__, __func__,  __LINE__);
      // a recording in a sub folder was deleted, so update the current item
      cOsdMenu *m = HasSubMenu() ? SubMenu() : this;
@@ -1312,37 +1330,42 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
            ri->SetRecording(riSub->Recording());
         }
+     {
+     LOCK_RECORDINGS_WRITE; // to trigger a state change
+     }
+     Set(true);
      if (Key != kNone)
         SetHelpKeys();
      }
   if (!HasSubMenu()) {
      if (HadSubMenu) {
-//        dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
+        dsyslog ("%s %s %d SubMenu\n", __FILE__, __func__,  __LINE__);
         if (Key == kYellow || state == osUser3) {
-           dsyslog ("%s %s %d Clear Subdirectory\n", __FILE__, __func__,  __LINE__);
+           dsyslog ("%s %s %d Clear SubMenu\n", __FILE__, __func__,  __LINE__);
            // the last recording in a subdirectory was deleted, so let's go back up
            cOsdMenu::Del(Current());
            if (!Count())
               return osBack;
            }
         }
-     if (MoveCutterThread && (MoveCutterThread->IsCutterQueueEmpty() || MoveCutterThread->IsMoveListEmpty())) {
-        LOCK_RECORDINGS_WRITE; // to trigger a state change
-        Recordings->TouchUpdate();
-        }
+//     if (MoveCutterThread.IsCutterQueueEmpty() || MoveCutterThread.IsMoveListEmpty()) {
+//        LOCK_RECORDINGS_WRITE; // to trigger a state change
+//        }
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
      }
   if (hadcutterthread) {
-     dsyslog ("%s %s %d Cutterthread\n", __FILE__, __func__,  __LINE__);
-     if (MoveCutterThread && !MoveCutterThread->Working()) {
+     if (!MoveCutterThread.Working()) {
         hadcutterthread = false;
         dsyslog ("%s %s %d Cutterthread Ende\n", __FILE__, __func__,  __LINE__);
         if (!Count()) {
            return osBack;
            }
         }
+     {
+     LOCK_RECORDINGS_WRITE; // to trigger a state change
+     }
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
@@ -1594,22 +1617,12 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
                         return state; // closes all recording menus except for the top one
                      else
                         return osBack;
-//       case kRed:    return osUser4;
        case kGreen:  return Undelete();
        case kYellow: return Remove();
        case kBlue:   return Info();
        default: break;
        }
      }
-/*  else if (state == osUser4) {
-     dsyslog ("%s %s %d osUser4\n", __FILE__, __func__,  __LINE__);
-     // a recording or path was renamed, so let's refresh the menu
-     CloseSubMenu(false);
-     if (base)
-        return state; // closes all recording menus except for the top one
-     else
-        return osBack;
-     }*/
   if ((Key == kYellow || Key == kGreen) && HadSubMenu && !HasSubMenu()) {
      // the last recording in a subdirectory was deleted, so let's go back up
      cOsdMenu::Del(Current());

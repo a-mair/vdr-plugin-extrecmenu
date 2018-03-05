@@ -99,7 +99,7 @@ class WorkerThread:public cThread
     bool IsMoveListEmpty() {return MoveBetweenFileSystemsList->First();}
 };
 
-extern WorkerThread *MoveCutterThread;
+extern WorkerThread MoveCutterThread;
 
 class Icons
 {

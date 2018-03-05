@@ -19,8 +19,6 @@ extern bool VfatFileSytem;
 #define CONFIGFILE "/extrecmenu.sort.conf"
 #define BUFFERSIZE 20972 // (2 * 1024 * 1024) / 100
 
-WorkerThread *MoveCutterThread;
-
 string myStrEscape(string S, const char *Chars)
 {
   int i = 0;
@@ -216,14 +214,14 @@ void myRecList::Sort(bool SortByName)
 }
 
 // --- WorkerThread -----------------------------------------------------------
-WorkerThread::WorkerThread():cThread("[extrecmenu] workerthread")
+WorkerThread MoveCutterThread;
+
+WorkerThread::WorkerThread()
+:cThread("[extrecmenu] workerthread")
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   cancelmove = cancelcut = false;
   CutterQueue = new CutterList();
   MoveBetweenFileSystemsList = new MoveList();
-
-//  Start();
 }
 
 WorkerThread::~WorkerThread()
@@ -232,7 +230,6 @@ WorkerThread::~WorkerThread()
 
   delete CutterQueue;
   delete MoveBetweenFileSystemsList;
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
 const char *WorkerThread::Working()
@@ -279,9 +276,6 @@ void WorkerThread::Action()
 
     if (cutEnd && moveEnd) {
       LOCK_RECORDINGS_WRITE; // to trigger a state change
-      Recordings->TouchUpdate();
-//      Cancel(3);
-      dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
       break;
       }
 
