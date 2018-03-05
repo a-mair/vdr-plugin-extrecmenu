@@ -26,6 +26,11 @@
 #define RECEXT       ".rec"
 #define DELEXT       ".del"
 
+#define osUserRecRenamed osUser1
+#define osUserRecMoved   osUser2
+#define osUserRecRemoved osUser3
+#define osUserRecEmpty   osUser4
+
 int Ebene = 0;
 
 using namespace std;
@@ -83,6 +88,7 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, bool WhatTodoPath)
     pathIsInUse = Recordings->PathIsInUse(path);
   }
   dsyslog ("%s %s %d whatTodoPath = %i\n", __FILE__, __func__,  __LINE__, whatTodoPath);
+  oldFolder = folder;
   cOsdItem *p;
   if (whatTodoPath) {
      Add(p = folderItem = new cMenuEditStrItem(tr("Folder"), folder, sizeof(folder)));
@@ -134,9 +140,10 @@ eOSState myMenuPathEdit::ApplyChanges(void)
         Skins.Message(mtError, tr("Error while moving folder!"));
         return osContinue;
         }
-     myMenuRecordings::SetPath(NewPath); // makes sure the Recordings menu will reposition to the new path
      Recordings->SetModified();
-     return osUser1;
+     if (strcmp(folder, oldFolder))
+        return osUserRecMoved;
+     return osUserRecRenamed;
      }
   return osBack;
 }
@@ -334,6 +341,7 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
      *name = ' '; // name must not be empty!
      name[1] = 0;
      }
+  cString OldFolder = Recording->Folder();
   cString NewName = *folder ? cString::sprintf("%s%c%s", folder, FOLDERDELIMCHAR, name) : name;
   NewName.CompactChars(FOLDERDELIMCHAR);
   if (strcmp(NewName, Recording->Name())) {
@@ -345,10 +353,12 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
      Modified = true;
      }
   if (Modified) {
-     myMenuRecordings::SetRecording(Recording->FileName()); // makes sure the Recordings menu will reposition to the renamed recording
+     eOSState  state = osUserRecRenamed;
+     if (strcmp(Recording->Folder(), OldFolder))
+        state = osUserRecMoved;
      Recordings->TouchUpdate();
      StateKey.Remove(Modified);
-     return osUser1;
+     return state;
      }
   StateKey.Remove(Modified);
   return osBack;
@@ -743,6 +753,9 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
      }
   level = savedlevel;
   SetText(title);
+  int Usage = Recording->IsInUse();
+  if ((Usage & ruDst) != 0 && (Usage & (ruMove | ruCopy)) != 0)
+     SetSelectable(false);
 }
 
 myMenuRecordingItem::~myMenuRecordingItem()
@@ -1373,10 +1386,10 @@ eOSState myMenuRecordings::Delete(void)
            Display();
            if (!Count()) {
               dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-              return osBack;
+              return osUserRecEmpty;
               }
            dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-           return osUser2;
+           return osUserRecRemoved;
            }
         else
            Skins.Message(mtError, trVDR("Error while deleting recording!"));
@@ -1564,8 +1577,6 @@ eOSState myMenuRecordings::Yellow(void)
 
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
-  bool HadSubMenu = HasSubMenu();
-
   if (!hadcutterthread && MoveCutterThread.Working()) {
      dsyslog ("%s %s %d Cutterthread start\n", __FILE__, __func__,  __LINE__);
      hadcutterthread = true;
@@ -1633,49 +1644,51 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
        }
 //     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
      }
-  else if (state == osUser1) {
-     dsyslog ("%s %s %d osUser1\n", __FILE__, __func__,  __LINE__);
+  else if (state == osUserRecRenamed) {
+     dsyslog ("%s %s %d RecRenamed\n", __FILE__, __func__,  __LINE__);
      // a recording or path was renamed, so let's refresh the menu
-     CloseSubMenu(false);
-     if (base)
-        return state; // closes all recording menus except for the top one
-     Set(); // this is the top level menu, so we refresh it...
-     Open(true); // ...and open any necessary submenus to show the new name
-     if (!HasSubMenu()) {
-        LOCK_RECORDINGS_READ;
-        Display();
-        }
+     CloseSubMenu(false);  // this is the cMenuRecordingEdit/cMenuPathEdit
      path = NULL;
      fileName = NULL;
+     state = osContinue;
      }
-  if (state == osUser2) {
-     dsyslog ("%s %s %d osUser2\n", __FILE__, __func__,  __LINE__);
-     // a recording in a sub folder was deleted, so update the current item
-     cOsdMenu *m = HasSubMenu() ? SubMenu() : this;
-     if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
-        if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
-           ri->SetRecording(riSub->Recording());
-        }
-     {
-     LOCK_RECORDINGS_WRITE; // to trigger a state change
+  else if (state == osUserRecMoved) {
+     dsyslog ("%s %s %d RecMoved\n", __FILE__, __func__,  __LINE__);
+     // a recording was moved to a different folder, so let's delete the old item
+     CloseSubMenu(false); // this is the cMenuRecordingEdit/cMenuPathEdit
+     path = NULL;
+     fileName = NULL;
+     cOsdMenu::Del(Current());
+     Set(); // the recording might have been moved into a new subfolder of this folder
+     if (!Count())
+        return osUserRecEmpty;
+     Display();
+     state = osUserRecRemoved;
      }
-     Set(true);
-     if (Key != kNone)
-        SetHelpKeys();
-     }
-
-  if (!HasSubMenu()) {
-     if (HadSubMenu) {
-        dsyslog ("%s %s %d HadSubMenu\n", __FILE__, __func__,  __LINE__);
-        if (Key == kYellow || state == osUser3) {
-           dsyslog ("%s %s %d Clear SubMenu\n", __FILE__, __func__,  __LINE__);
-           // the last recording in a subdirectory was deleted, so let's go back up
-           cOsdMenu::Del(Current());
-           if (!Count())
-              return osBack;
+  else if (state == osUserRecRemoved) {
+     dsyslog ("%s %s %d RecRemoved\n", __FILE__, __func__,  __LINE__);
+     // a recording was removed from a sub folder, so update the current item
+     if (cOsdMenu *m = SubMenu()) {
+        if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
+           if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
+              ri->SetRecording(riSub->Recording());
            }
         }
-//     dsyslog ("%s %s %d !HasSubMenu\n", __FILE__, __func__,  __LINE__);
+     // no state change here, this report goes upstream!
+     }
+  else if (state == osUserRecEmpty) {
+     dsyslog ("%s %s %d RecEmpty\n", __FILE__, __func__,  __LINE__);
+     // a subfolder became empty, so let's go back up
+     CloseSubMenu(false); // this is the now empty submenu
+     cOsdMenu::Del(Current()); // the menu entry of the now empty subfolder
+     Set(); // in case a recording was moved into a new subfolder of this folder
+     if (base && !Count()) // base: don't go up beyond the top level Recordings menu
+        return state;
+     Display();
+     state = osContinue;
+     }
+  if (!HasSubMenu()) {
+     dsyslog ("%s %s %d !HasSubMenu\n", __FILE__, __func__,  __LINE__);
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
@@ -1885,7 +1898,8 @@ eOSState myMenuUndeleteRecordings::Undelete(void)
                     Skins.Message(mtError, tr("Error while removing recording!"));
                  Display();
                  if (!Count())
-                    return osBack;
+                    return osUserRecEmpty;
+                 return osUserRecRemoved;
                  }
               else
                  Skins.Message(mtError, tr("Error while restoring recording!"));
@@ -1918,7 +1932,8 @@ eOSState myMenuUndeleteRecordings::Remove(void)
                     Skins.Message(mtError, tr("Error while removing recording!"));
                  Display();
                  if (!Count())
-                    return osBack;
+                    return osUserRecEmpty;
+                 return osUserRecRemoved;
                  }
               else
                  Skins.Message(mtError, tr("Error while removing recording!"));
@@ -1931,8 +1946,6 @@ eOSState myMenuUndeleteRecordings::Remove(void)
 
 eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
 {
-  bool HadSubMenu = HasSubMenu();
-
   if (!hadcutterthread && MoveCutterThread.Working())
      hadcutterthread = true;
 
@@ -1959,15 +1972,26 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
        default: break;
        }
      }
-
-  if ((Key == kYellow || Key == kGreen) && HadSubMenu && !HasSubMenu()) {
-     // the last recording in a subdirectory was deleted, so let's go back up
-     cOsdMenu::Del(Current());
-     if (!Count())
-        return osBack;
-     Display();
+  else if (state == osUserRecRemoved) {
+     // a recording was removed from a sub folder, so update the current item
+     if (cOsdMenu *m = SubMenu()) {
+        if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
+           if (myMenuRecordingItem *riSub = (myMenuRecordingItem *)m->Get(m->Current()))
+              ri->SetRecording(riSub->Recording());
+           }
+        }
+     // no state change here, this report goes upstream!
      }
-
+  else if (state == osUserRecEmpty) {
+     // a subfolder became empty, so let's go back up
+     CloseSubMenu(false); // this is the now empty submenu
+     cOsdMenu::Del(Current()); // the menu entry of the now empty subfolder
+     Set(); // in case a recording was moved into a new subfolder of this folder
+     if (!Count())
+        return state;
+     Display();
+     state = osContinue;
+     }
   if (hadcutterthread) {
      if (!MoveCutterThread.Working())
         hadcutterthread = false;
@@ -1975,9 +1999,10 @@ eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
         dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
      Set(true);
      }
-
-  if (!HasSubMenu() && Key != kNone)
-     SetHelpKeys();
-
+  if (!HasSubMenu()) {
+     Set(true);
+     if (Key != kNone)
+        SetHelpKeys();
+     }
   return state;
 }

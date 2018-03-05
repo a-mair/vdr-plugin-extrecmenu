@@ -11,6 +11,11 @@
 #include "mymenurecordings.h"
 #include "tools.h"
 
+#define osUserRecRenamed osUser1
+#define osUserRecMoved   osUser2
+#define osUserRecRemoved osUser3
+#define osUserRecEmpty   osUser4
+
 using namespace std;
 
 // --- myMenuNewName ----------------------------------------------------------
@@ -113,8 +118,13 @@ myMenuMoveRecording::myMenuMoveRecording(const cRecording *Recording, const char
  recording = Recording;
  base = Base ? strdup(Base) : NULL;
  level = Level;
+ filter = NULL;
  Set();
  SetHelp(tr("Button$Cancel"), NULL, tr("Button$Create"), tr("Button$Move"));
+ dsyslog ("%s %s %d folder = %s\n", __FILE__, __func__,  __LINE__, dirbase);
+ dsyslog ("%s %s %d name = %s\n", __FILE__, __func__,  __LINE__, dirname);
+ dsyslog ("%s %s %d base = %s\n", __FILE__, __func__,  __LINE__, base);
+ dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
 }
 
 myMenuMoveRecording::~myMenuMoveRecording()
@@ -133,10 +143,9 @@ void myMenuMoveRecording::Set()
   Recordings->Sort();
   char *lastitemtext = NULL;
   myMenuMoveRecordingItem *lastitem = NULL;
-  for (const cRecording *_recording = Recordings->First(); _recording; _recording = Recordings->Next(_recording))
-  {
-     if (!base || (strstr(_recording->Name(), base) == _recording->Name() && _recording->Name() [strlen(base)] == '~')) {
-        myMenuMoveRecordingItem *item = new myMenuMoveRecordingItem(_recording, level);
+  for (const cRecording *Recording = Recordings->First(); Recording; Recording = Recordings->Next(Recording)) {
+     if ((!filter || filter->Filter(Recording)) && (!base || (strstr(Recording->Name(), base) == Recording->Name() && Recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
+        myMenuMoveRecordingItem *item = new myMenuMoveRecordingItem(Recording, level);
         if (*item->Text()) {
            if (lastitemtext && !strcmp(lastitemtext, item->Text())) { // same text
               if (lastitem && lastitem->Level() < item->Level()) // if level of the previous item is lower, set it to the new value
@@ -159,17 +168,15 @@ void myMenuMoveRecording::Set()
 
 eOSState myMenuMoveRecording::Open()
 {
-  myMenuMoveRecordingItem *item = (myMenuMoveRecordingItem*)Get(Current());
-  if (item) {
-     if (item->Level() > level) {
-        const char *t = item->Text();
-        char buffer[MaxFileName];
-        if (base) {
-           snprintf(buffer, sizeof(buffer), "%s~%s", base, t);
-           t = buffer;
-           }
-        return AddSubMenu(new myMenuMoveRecording(recording, dirbase, dirname, t, level+1));
+  myMenuMoveRecordingItem *ri = (myMenuMoveRecordingItem*)Get(Current());
+  if (ri && ri->Level() > level) {
+     const char *t = ri->Text();
+     cString buffer;
+     if (base) {
+        buffer = cString::sprintf("%s%c%s", base, FOLDERDELIMCHAR, t);
+        t = buffer;
         }
+     return AddSubMenu(new myMenuMoveRecording(recording, dirbase, dirname, t, level+1));
      }
   return osContinue;
 }
@@ -242,7 +249,7 @@ eOSState myMenuMoveRecording::MoveRec()
        if (stat1.st_dev == stat2.st_dev) {
           if (MoveRename(oldname, newname, dirname ? NULL : recording, true)) {
              clearall = true;
-             state = osUser1;
+             state = osUserRecMoved;
 //             state = osBack;
              }
           }

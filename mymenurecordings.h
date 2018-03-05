@@ -7,8 +7,6 @@ private:
   bool withButtons;
   bool deletedRecording;
   bool RefreshRecording(void);
-//  eOSState Play();
-//  eOSState Rewind();
 public:
   myMenuRecording(const cRecording *Recording, bool WithButtons = false, bool DeletedRecording = false);
   virtual void Display(void);
@@ -93,7 +91,7 @@ class myMenuRecordings : public cOsdMenu
   eOSState Info(void);
   eOSState Sort(void);
   eOSState Details(void);
-  eOSState Commands(eKeys Key=kNone);
+  eOSState Commands(eKeys Key = kNone);
   eOSState ChangeSorting(void);
   eOSState Yellow(void);
   eOSState Red(void);
@@ -146,6 +144,7 @@ public:
 // --- myMenuMoveRecording ----------------------------------------------------
 class myMenuMoveRecording : public cOsdMenu {
 private:
+  const cRecordingFilter *filter;
   int level;
   char *base;
   char *dirbase, *dirname;
@@ -167,6 +166,7 @@ public:
 class myMenuPathEdit : public cOsdMenu {
 private:
   cString path;
+  cString oldFolder;
   char folder[PATH_MAX];
   char name[NAME_MAX];
   cMenuEditStrItem *folderItem;
