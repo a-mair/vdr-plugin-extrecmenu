@@ -62,7 +62,7 @@ endif
 
 ### The object files (add further files here):
 
-OBJS = $(PLUGIN).o mymenurecordings.o mymenueditrecording.o myreplaycontrol.o mymenusetup.o tools.o
+OBJS = $(PLUGIN).o mymenurecordings.o myreplaycontrol.o mymenusetup.o tools.o
 
 ### The main target:
 

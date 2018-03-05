@@ -65,6 +65,336 @@ static bool UndeleteRecording(const cRecording *Recording)
   return result;
 }
 
+// --- myMenuFolderItem ------------------------------------------------------
+
+class myMenuFolderItem : public cOsdItem {
+private:
+  cNestedItem *folder;
+public:
+  virtual void Set(void);
+  myMenuFolderItem(cNestedItem *Folder);
+  cNestedItem *Folder(void) { return folder; }
+  };
+
+myMenuFolderItem::myMenuFolderItem(cNestedItem *Folder)
+:cOsdItem(Folder->Text())
+{
+  folder = Folder;
+  Set();
+}
+
+void myMenuFolderItem::Set(void)
+{
+  if (folder->SubItems() && folder->SubItems()->Count())
+     SetText(cString::sprintf("%s...", folder->Text()));
+  else
+     SetText(folder->Text());
+}
+
+// --- myMenuEditFolder ------------------------------------------------------
+
+class myMenuEditFolder : public cOsdMenu {
+private:
+  cList<cNestedItem> *list;
+  cNestedItem *folder;
+  char name[PATH_MAX];
+  eOSState Confirm(void);
+public:
+  myMenuEditFolder(const char *Dir, cList<cNestedItem> *List, cNestedItem *Folder = NULL);
+  cString GetFolder(void);
+  virtual eOSState ProcessKey(eKeys Key);
+  };
+
+myMenuEditFolder::myMenuEditFolder(const char *Dir, cList<cNestedItem> *List, cNestedItem *Folder)
+:cOsdMenu(Folder ? tr("Edit folder") : tr("New folder"), 12)
+{
+  SetMenuCategory(mcFolder);
+  list = List;
+  folder = Folder;
+  if (folder)
+     strn0cpy(name, folder->Text(), sizeof(name));
+  else {
+     *name = 0;
+     cRemote::Put(kRight, true); // go right into string editing mode
+     }
+  if (!isempty(Dir)) {
+     cOsdItem *DirItem = new cOsdItem(Dir);
+     DirItem->SetSelectable(false);
+     Add(DirItem);
+     }
+  Add(new cMenuEditStrItem( tr("Name"), name, sizeof(name)));
+}
+
+cString myMenuEditFolder::GetFolder(void)
+{
+  return folder ? folder->Text() : "";
+}
+
+eOSState myMenuEditFolder::Confirm(void)
+{
+  if (!folder || strcmp(folder->Text(), name) != 0) {
+     // each name may occur only once in a folder list
+     for (cNestedItem *Folder = list->First(); Folder; Folder = list->Next(Folder)) {
+         if (strcmp(Folder->Text(), name) == 0) {
+            Skins.Message(mtError, tr("Folder name already exists!"));
+            return osContinue;
+            }
+         }
+     char *p = strpbrk(name, "\\{}#~"); // FOLDERDELIMCHAR
+     if (p) {
+        Skins.Message(mtError, cString::sprintf(tr("Folder name must not contain '%c'!"), *p));
+        return osContinue;
+        }
+     }
+  if (folder)
+     folder->SetText(name);
+  else
+     list->Add(folder = new cNestedItem(name));
+  return osEnd;
+}
+
+eOSState myMenuEditFolder::ProcessKey(eKeys Key)
+{
+  eOSState state = cOsdMenu::ProcessKey(Key);
+
+  if (state == osUnknown) {
+     switch (Key) {
+       case kOk:     return Confirm();
+       case kRed:
+       case kGreen:
+       case kYellow:
+       case kBlue:   return osContinue;
+       default: break;
+       }
+     }
+  return state;
+}
+
+// --- myMenuFolder -----------------------------------------------------------
+
+myMenuFolder::myMenuFolder(const char *Title, cNestedItemList *NestedItemList, const char *Path, int WhatToDo)
+:cOsdMenu(Title)
+{
+  SetMenuCategory(mcFolder);
+  list = nestedItemList = NestedItemList;
+  firstFolder = NULL;
+  editing = false;
+  helpKeys = -1;
+  whatToDo = WhatToDo;
+  Set();
+  DescendPath(Path);
+  Display();
+  SetHelpKeys();
+}
+
+myMenuFolder::myMenuFolder(const char *Title, cList<cNestedItem> *List, cNestedItemList *NestedItemList, const char *Dir, const char *Path, int WhatToDo)
+:cOsdMenu(Title)
+{
+  SetMenuCategory(mcFolder);
+  list = List;
+  nestedItemList = NestedItemList;
+  dir = Dir;
+  firstFolder = NULL;
+  editing = false;
+  helpKeys = -1;
+  whatToDo = WhatToDo;
+  Set();
+  DescendPath(Path);
+  Display();
+  SetHelpKeys();
+}
+
+void myMenuFolder::SetHelpKeys(void)
+{
+  if (HasSubMenu())
+     return;
+  int NewHelpKeys = 0;
+  if (firstFolder)
+     NewHelpKeys = 1;
+  if (NewHelpKeys != helpKeys) {
+     helpKeys = NewHelpKeys;
+   if (whatToDo == 3)
+     SetHelp(tr("Button$Cancel"), tr("Button$New"), firstFolder ? tr("Button$Delete") : NULL, firstFolder ? tr("Button$Copy") : NULL);
+   else if (whatToDo == 2)
+     SetHelp(tr("Button$Cancel"), tr("Button$New"), firstFolder ? tr("Button$Delete") : NULL, firstFolder ? tr("Button$Move") : NULL);
+   else
+     SetHelp(NewHelpKeys > 0 ? tr("Button$Open") : NULL, tr("Button$New"), firstFolder ? tr("Button$Delete") : NULL, firstFolder ? tr("Button$Edit") : NULL);
+     }
+}
+
+#define FOLDERDELIMCHARSUBST 0x01
+static void AddRecordingFolders(const cRecordings *Recordings, cList<cNestedItem> *List, char *Path)
+{
+  if (Path) {
+     char *p = strchr(Path, FOLDERDELIMCHARSUBST);
+     if (p)
+        *p++ = 0;
+     cNestedItem *Folder;
+     for (Folder = List->First(); Folder; Folder = List->Next(Folder)) {
+         if (strcmp(Path, Folder->Text()) == 0)
+            break;
+         }
+     if (!Folder)
+        List->Add(Folder = new cNestedItem(Path));
+     if (p) {
+        Folder->SetSubItems(true);
+        AddRecordingFolders(Recordings, Folder->SubItems(), p);
+        }
+     }
+  else {
+     cStringList Dirs;
+     for (const cRecording *Recording = Recordings->First(); Recording; Recording = Recordings->Next(Recording)) {
+         cString Folder = Recording->Folder();
+         strreplace((char *)*Folder, FOLDERDELIMCHAR, FOLDERDELIMCHARSUBST); // makes sure parent folders come before subfolders
+         if (Dirs.Find(Folder) < 0)
+            Dirs.Append(strdup(Folder));
+         }
+     Dirs.Sort();
+     for (int i = 0; i < Dirs.Size(); i++) {
+         if (char *s = Dirs[i])
+            AddRecordingFolders(Recordings, &Folders, s);
+         }
+     }
+}
+
+void myMenuFolder::Set(const char *CurrentFolder)
+{
+  static cStateKey RecordingsStateKey;
+  if (list == &Folders) {
+     if (const cRecordings *Recordings = cRecordings::GetRecordingsRead(RecordingsStateKey)) {
+        AddRecordingFolders(Recordings, &Folders, NULL);
+        RecordingsStateKey.Remove();
+        }
+     }
+  firstFolder = NULL;
+  Clear();
+  if (!isempty(dir)) {
+     cOsdItem *DirItem = new cOsdItem(dir);
+     DirItem->SetSelectable(false);
+     Add(DirItem);
+     }
+  list->Sort();
+  for (cNestedItem *Folder = list->First(); Folder; Folder = list->Next(Folder)) {
+      cOsdItem *FolderItem = new myMenuFolderItem(Folder);
+      Add(FolderItem, CurrentFolder ? strcmp(Folder->Text(), CurrentFolder) == 0 : false);
+      if (!firstFolder)
+         firstFolder = FolderItem;
+      }
+}
+
+void myMenuFolder::DescendPath(const char *Path)
+{
+  if (Path) {
+     const char *p = strchr(Path, FOLDERDELIMCHAR);
+     if (p) {
+        for (myMenuFolderItem *Folder = (myMenuFolderItem *)firstFolder; Folder; Folder = (myMenuFolderItem *)Next(Folder)) {
+            if (strncmp(Folder->Folder()->Text(), Path, p - Path) == 0) {
+               SetCurrent(Folder);
+               if (Folder->Folder()->SubItems() && strchr(p + 1, FOLDERDELIMCHAR))
+                  AddSubMenu(new myMenuFolder(Title(), Folder->Folder()->SubItems(), nestedItemList, !isempty(dir) ? *cString::sprintf("%s%c%s", *dir, FOLDERDELIMCHAR, Folder->Folder()->Text()) : Folder->Folder()->Text(), p + 1, whatToDo));
+               break;
+               }
+            }
+        }
+    }
+}
+
+eOSState myMenuFolder::Select(bool Open)
+{
+  if (firstFolder) {
+     myMenuFolderItem *Folder = (myMenuFolderItem *)Get(Current());
+     if (Folder) {
+        if (Open) {
+           Folder->Folder()->SetSubItems(true);
+           return AddSubMenu(new myMenuFolder(Title(), Folder->Folder()->SubItems(), nestedItemList, !isempty(dir) ? *cString::sprintf("%s%c%s", *dir, FOLDERDELIMCHAR, Folder->Folder()->Text()) : Folder->Folder()->Text(), NULL, whatToDo));
+           }
+        else
+           return osEnd;
+        }
+     }
+  return osContinue;
+}
+
+eOSState myMenuFolder::New(void)
+{
+  editing = true;
+  return AddSubMenu(new myMenuEditFolder(dir, list));
+}
+
+eOSState myMenuFolder::Delete(void)
+{
+  if (!HasSubMenu() && firstFolder) {
+     myMenuFolderItem *Folder = (myMenuFolderItem *)Get(Current());
+     if (Folder && Interface->Confirm(Folder->Folder()->SubItems() ? tr("Delete folder and all sub folders?") : tr("Delete folder?"))) {
+        list->Del(Folder->Folder());
+        Del(Folder->Index());
+        firstFolder = Get(isempty(dir) ? 0 : 1);
+        Display();
+        SetHelpKeys();
+        nestedItemList->Save();
+        }
+     }
+  return osContinue;
+}
+
+eOSState myMenuFolder::Edit(void)
+{
+  if (!HasSubMenu() && firstFolder) {
+     myMenuFolderItem *Folder = (myMenuFolderItem *)Get(Current());
+     if (Folder) {
+        editing = true;
+        return AddSubMenu(new myMenuEditFolder(dir, list, Folder->Folder()));
+        }
+     }
+  return osContinue;
+}
+
+eOSState myMenuFolder::SetFolder(void)
+{
+  if (myMenuEditFolder *mef = dynamic_cast<myMenuEditFolder *>(SubMenu())) {
+     Set(mef->GetFolder());
+     SetHelpKeys();
+     Display();
+     nestedItemList->Save();
+     }
+  return CloseSubMenu();
+}
+
+cString myMenuFolder::GetFolder(void)
+{
+  if (firstFolder) {
+     myMenuFolderItem *Folder = (myMenuFolderItem *)Get(Current());
+     if (Folder) {
+        if (myMenuFolder *mf = dynamic_cast<myMenuFolder *>(SubMenu()))
+           return cString::sprintf("%s%c%s", Folder->Folder()->Text(), FOLDERDELIMCHAR, *mf->GetFolder());
+        return Folder->Folder()->Text();
+        }
+     }
+  return "";
+}
+
+eOSState myMenuFolder::ProcessKey(eKeys Key)
+{
+  if (!HasSubMenu())
+     editing = false;
+  eOSState state = cOsdMenu::ProcessKey(Key);
+
+  if (state == osUnknown) {
+     switch (Key) {
+       case kOk:     return Select(true);
+       case kRed:    return osUser6;
+       case kGreen:  return New();
+       case kYellow: return Delete();
+       case kBlue:   return Select(false);
+       default:      state = osContinue;
+       }
+     }
+  else if (state == osEnd && HasSubMenu() && editing)
+     state = SetFolder();
+  SetHelpKeys();
+  return state;
+}
+
 // --- myMenuPathEdit ---------------------------------------------------------
 
 myMenuPathEdit::myMenuPathEdit(const char *Path, int WhatTodoPath)
@@ -148,7 +478,7 @@ void myMenuPathEdit::SetHelpKeys(void)
 
 eOSState myMenuPathEdit::SetFolder(void)
 {
-  if (cMenuFolder *mf = dynamic_cast<cMenuFolder *>(SubMenu())) {
+  if (myMenuFolder *mf = dynamic_cast<myMenuFolder *>(SubMenu())) {
      strn0cpy(folder, mf->GetFolder(), sizeof(folder));
      SetCurrent(folderItem);
      Display();
@@ -158,7 +488,7 @@ eOSState myMenuPathEdit::SetFolder(void)
 
 eOSState myMenuPathEdit::Folder(void)
 {
-  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, path, whatTodoPath));
+  return AddSubMenu(new myMenuFolder(tr("Select folder"), &Folders, path, whatTodoPath));
 }
 
 eOSState myMenuPathEdit::ApplyChanges(void)
@@ -235,7 +565,7 @@ eOSState myMenuPathEdit::ProcessKey(eKeys Key)
      if (doMove || doCopy)
         return ApplyChanges();
      }
-  else if (Setup.ExtRecMenu && ((state == osUser6 && Key == kRed) || (!HasSubMenu() && Key == kBack))) {
+  else if ((state == osUser6 && Key == kRed) || (!HasSubMenu() && Key == kBack)) {
 //     dsyslog ("%s %s %d state = %i Key = %i\n", __FILE__, __func__,  __LINE__, state, Key);
      return osBack;
      }
@@ -365,7 +695,7 @@ bool myMenuRecordingEdit::RefreshRecording(void)
 
 eOSState myMenuRecordingEdit::SetFolder(void)
 {
-  if (cMenuFolder *mf = dynamic_cast<cMenuFolder *>(SubMenu())) {
+  if (myMenuFolder *mf = dynamic_cast<myMenuFolder *>(SubMenu())) {
      strn0cpy(folder, mf->GetFolder(), sizeof(folder));
      SetCurrent(folderItem);
      Display();
@@ -375,8 +705,7 @@ eOSState myMenuRecordingEdit::SetFolder(void)
 
 eOSState myMenuRecordingEdit::Folder(void)
 {
-//  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, recording->Name()));
-  return AddSubMenu(new cMenuFolder(tr("Select folder"), &Folders, recording->Name(), whatTodoRec));
+  return AddSubMenu(new myMenuFolder(tr("Select folder"), &Folders, recording->Name(), whatTodoRec));
 }
 
 eOSState myMenuRecordingEdit::Action(void)
@@ -1748,14 +2077,14 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   else if (state == osUserRecRenamed) {
 //     dsyslog ("%s %s %d RecRenamed\n", __FILE__, __func__,  __LINE__);
      // a recording or path was renamed, so let's refresh the menu
-     CloseSubMenu(false);  // this is the cMenuRecordingEdit/cMenuPathEdit
+     CloseSubMenu(false);  // this is the myMenuRecordingEdit/myMenuPathEdit
      path = NULL;
      fileName = NULL;
      state = osContinue;
      }
   else if (state == osUserRecCopied) {
      dsyslog ("%s %s %d osUserRecCopied\n", __FILE__, __func__,  __LINE__);
-     CloseSubMenu(false); // this is the cMenuRecordingEdit/cMenuPathEdit
+     CloseSubMenu(false); // this is the myMenuRecordingEdit/myMenuPathEdit
      path = NULL;
      fileName = NULL;
      Set(); // the recording might have been copied into a new subfolder of this folder
@@ -1765,7 +2094,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   else if (state == osUserRecMoved) {
 //     dsyslog ("%s %s %d RecMoved\n", __FILE__, __func__,  __LINE__);
      // a recording was moved to a different folder, so let's delete the old item
-     CloseSubMenu(false); // this is the cMenuRecordingEdit/cMenuPathEdit
+     CloseSubMenu(false); // this is the myMenuRecordingEdit/myMenuPathEdit
      path = NULL;
      fileName = NULL;
      cOsdMenu::Del(Current());

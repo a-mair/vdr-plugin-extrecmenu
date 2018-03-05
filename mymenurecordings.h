@@ -1,3 +1,29 @@
+// --- myMenuFolder -----------------------------------------------------------
+
+class myMenuFolder : public cOsdMenu {
+private:
+  cNestedItemList *nestedItemList;
+  cList<cNestedItem> *list;
+  cString dir;
+  cOsdItem *firstFolder;
+  bool editing;
+  int helpKeys;
+  int whatToDo;
+  void SetHelpKeys(void);
+  void Set(const char *CurrentFolder = NULL);
+  void DescendPath(const char *Path);
+  eOSState SetFolder(void);
+  eOSState Select(bool Open);
+  eOSState New(void);
+  eOSState Delete(void);
+  eOSState Edit(void);
+  myMenuFolder(const char *Title, cList<cNestedItem> *List, cNestedItemList *NestedItemList, const char *Dir, const char *Path = NULL, int WhatToDo = 0);
+public:
+  myMenuFolder(const char *Title, cNestedItemList *NestedItemList, const char *Path = NULL, int WhatToDo = 0);
+  cString GetFolder(void);
+  virtual eOSState ProcessKey(eKeys Key);
+  };
+
 // --- myMenuPathEdit ---------------------------------------------------------
 
 class myMenuPathEdit : public cOsdMenu {
