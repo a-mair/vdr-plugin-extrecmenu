@@ -19,17 +19,8 @@ msgstr ""
 msgid "Extended recordings menu"
 msgstr "Erweitertes Aufzeichnungs-Menü"
 
-msgid "New folder"
-msgstr "Neues Verzeichnis"
-
-msgid "Invalid filename!"
-msgstr "Ungültiger Dateiname!"
-
 msgid "Button$Cancel"
 msgstr "Abbrechen"
-
-msgid "Button$Create"
-msgstr "Anlegen"
 
 msgid "Button$Copy"
 msgstr "Kopieren"
@@ -49,48 +40,11 @@ msgstr "Verschieben in eigenes Unterverzeichnis nicht erlaubt!"
 msgid "Can't get filesystem information"
 msgstr "Kann Dateisysteminformationen nicht ermitteln"
 
-msgid "Edit path"
-msgstr "Pfad bearbeiten"
-
-msgid "Folder"
-msgstr "Ordner"
-
 msgid "Name"
 msgstr "Name"
 
-msgid "This folder is currently in use - no changes are possible!"
-msgstr "Diese Verzeichnis ist zur Zeit in Verwendung - es sind keine Änderungen möglich!"
-
 msgid "Button$Folder"
 msgstr "Ordner"
-
-msgid "Select folder"
-msgstr "Verzeichnis wählen"
-
-#, c-format
-msgid "Move entire folder containing %d recordings?"
-msgstr "Ganzes Verzeichnis mit %d Aufnahmen verschieben?"
-
-msgid "Copy entire folder containing %d recordings?"
-msgstr "Ganzes Verzeichnis mit %d Aufnahmen kopieren?"
-
-msgid "Error while moving folder!"
-msgstr "Fehler beim Verschieben des Verzeichnisses!"
-
-msgid "Error while copying folder!"
-msgstr "Fehler beim Kopieren des Verzeichnisses!"
-
-msgid "Edit recording"
-msgstr "Aufnahme bearbeiten"
-
-msgid "Priority"
-msgstr "Priorität"
-
-msgid "Lifetime"
-msgstr "Lebenszeit"
-
-msgid "This recording is currently in use - no changes are possible!"
-msgstr "Diese Aufnahme ist zur Zeit in Verwendung - es sind keine Änderungen möglich!"
 
 msgid "Button$Cancel cutting"
 msgstr "Schnitt abbrechen"
@@ -110,35 +64,11 @@ msgstr "Kopieren abbrechen"
 msgid "Button$Stop copying"
 msgstr "Kopieren beenden"
 
-msgid "Button$Cut"
-msgstr "Schneiden"
-
 msgid "Button$Delete marks"
 msgstr "Marken löschen"
 
 msgid "Recording vanished!"
 msgstr "Die Aufnahme ist verschwunden!"
-
-msgid "Edited version already exists - overwrite?"
-msgstr "Geschnittene Version existiert bereits - überschreiben?"
-
-msgid "Error while queueing recording for cutting!"
-msgstr "Fehler beim Hinzufügen der Aufnahme zur Schnittwarteschlange!"
-
-msgid "Rename recording to folder name?"
-msgstr "Aufnahme in Ordnername umbenennen?"
-
-msgid "Delete editing marks for this recording?"
-msgstr "Schnittmarken für diese Aufnahme löschen?"
-
-msgid "Error while deleting editing marks!"
-msgstr "Fehler beim Löschen der Schnittmarken!"
-
-msgid "Error while changing priority/lifetime!"
-msgstr "Fehler beim Ändern von Priorität/Lebenszeit!"
-
-msgid "Error while changing folder/name!"
-msgstr "Fehler beim Ändern von Verzeichnis/Name!"
 
 msgid "Button$Play"
 msgstr "Wiedergabe"
@@ -214,6 +144,15 @@ msgstr "Skript 'dvdarchive.sh' wurde nicht gefunden!"
 msgid "Recording is being edited - really delete?"
 msgstr "Aufnahme wird gerade bearbeitet - trotzdem löschen?"
 
+msgid "no"
+msgstr "Nein"
+
+msgid "original"
+msgstr "Original"
+
+msgid "per file system"
+msgstr "Pro Dateisystem"
+
 msgid "Cancel moving?"
 msgstr "Verschieben abbrechen?"
 
@@ -225,12 +164,6 @@ msgstr "Details"
 
 msgid "Button$Delete"
 msgstr "Löschen"
-
-msgid "ascending"
-msgstr "aufsteigend"
-
-msgid "descending"
-msgstr "absteigend"
 
 msgid "Show nr. of new recordings of a directory"
 msgstr "Anzahl der neuen Aufn. eines Ordners anzeigen"
@@ -247,11 +180,11 @@ msgstr "Alternative zu Neu-Marker anzeigen"
 msgid "Set menu category"
 msgstr "Menü-Kategorie setzen"
 
-msgid "Show free disk space for each file system"
-msgstr "Freien Speicherplatz für jede Partition anzeigen"
+msgid "Show free disk space"
+msgstr "Freien Speicherplatz anzeigen"
 
-msgid "Sorting"
-msgstr "Sortierung"
+msgid "Refreshrate of recordings list (s) (0 = off)"
+msgstr "Refreshrate der Aufnahmenliste (s) (0 = aus)"
 
 msgid "Hide main menu entry"
 msgstr "Hauptmenüeintrag ausblenden"
@@ -337,18 +270,6 @@ msgstr "Name der Aufzeichnung"
 msgid "(fixed to the last position)"
 msgstr "(fest auf letzter Position)"
 
-msgid "Editing process already active!"
-msgstr "Schnitt wird bereits durchgeführt!"
-
-msgid "No editing marks defined!"
-msgstr "Keine Schnittmarken vorhanden!"
-
-msgid "No editing sequences defined!"
-msgstr "Keine Schnittsequenz vorhanden!"
-
-msgid "Added recording to cutter queue"
-msgstr "Aufnahme der Schnitt-Warteschlange hinzugefügt"
-
 msgid "Deleted Recordings"
 msgstr "gelöschte Aufnahmen"
 
@@ -372,33 +293,3 @@ msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
 
 msgid "Delete recording?"
 msgstr "Aufnahme löschen?"
-
-msgid "Creating directories failed!"
-msgstr "Erstellen des Verzeichnisses fehlgeschlagen!"
-
-msgid "Rename/Move failed!"
-msgstr "Umbenennen/Verschieben fehlgeschlagen!"
-
-msgid "Cutter queue not empty"
-msgstr "Schnitt-Warteschlange nicht leer"
-
-msgid "Move recordings in progress"
-msgstr "Es werden Aufnahmen verschoben"
-
-msgid "Can't start editing process!"
-msgstr "Kann Schneidevorgang nicht starten!"
-
-#~ msgid "Recording already in cutter queue!"
-#~ msgstr "Aufzeichnung bereits in Schnitt-Warteschlange"
-
-#~ msgid "Sort by date"
-#~ msgstr "Sortieren nach Datum"
-
-#~ msgid "Sort by name"
-#~ msgstr "Sortieren nach Namen"
-
-#~ msgid "Error while accessing recording!"
-#~ msgstr "Fehler beim Zugriff auf die Aufnahme!"
-
-#~ msgid "Undelete recordings"
-#~ msgstr "gelöschte Aufnahmen wiederherstellen"

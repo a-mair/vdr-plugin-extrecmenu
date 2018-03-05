@@ -86,7 +86,7 @@ void cPluginExtrecmenu::Housekeeping(void)
 
 cString cPluginExtrecmenu::Active(void)
 {
-  return NULL; //MoveCutterThread.Working();
+  return NULL;
 }
 
 cOsdObject *cPluginExtrecmenu::MainMenuAction(void)

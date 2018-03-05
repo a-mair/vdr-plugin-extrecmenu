@@ -38,7 +38,6 @@ static const char * const RecsPerDir_texts[] = {
   trNOOP("0-99999"),
   NULL};
 
-
 typedef struct {
   int Type;
   char Name[64];
@@ -61,7 +60,7 @@ class mySetup
   int PatchNew;
   int ShowNewRecs;
   int RecsPerDir;
-  int DescendSorting;
+  int RecRefreshRate;
   int GoLastReplayed;
   int ReturnToPlugin;
   int ReturnToRec;
@@ -79,13 +78,14 @@ class myMenuSetup:public cMenuSetupPage
 {
  private:
   const char *sortingtypetexts[2];
+  const char *fileSystemFreeMB[3];
   RecListColumnType reclistcolumn[MAX_RECLIST_COLUMNS];
   int hidemainmenuentry;
   int replaceorgrecmenu;
   int patchnew;
   int shownewrecs;
   int recsperdir;
-  int descendsorting;
+  int recrefreshrate;
   int golastreplayed;
   int returntoplugin;
   int limitbandwidth;

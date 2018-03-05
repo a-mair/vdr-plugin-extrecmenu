@@ -51,7 +51,7 @@ mySetup::mySetup()
 
   mysetup.ShowNewRecs = 1;
   mysetup.RecsPerDir = 2;
-  mysetup.DescendSorting = 0;
+  mysetup.RecRefreshRate = 5;
   mysetup.GoLastReplayed = 0;
   mysetup.ReturnToPlugin = 1;
   mysetup.ReturnToRec = 0;
@@ -60,6 +60,7 @@ mySetup::mySetup()
   mysetup.PatchFont = 1;
   mysetup.FileSystemFreeMB = 1;
   mysetup.SetRecordingCat = 1;
+  mysetup.FileSystemFreeMB = 0;
   mysetup.UseCutterQueue = 1;
 }
 
@@ -162,20 +163,20 @@ bool mySetup::SetupParse(const char *Name, const char *Value)
            }
         }
      }
-  else if (!strcasecmp(Name, "HideMainMenuEntry"))  mysetup.HideMainMenuEntry = atoi(Value);
-  else if (!strcasecmp(Name, "ReplaceOrgRecMenu"))  mysetup.ReplaceOrgRecMenu = atoi(Value);
-  else if (!strcasecmp(Name, "PatchNew"))           mysetup.PatchNew = atoi(Value);
-  else if (!strcasecmp(Name, "ShowNewRecs"))        mysetup.ShowNewRecs = atoi(Value);
-  else if (!strcasecmp(Name, "RecsPerDir"))         mysetup.RecsPerDir = atoi(Value);
-  else if (!strcasecmp(Name, "DescendSorting"))     mysetup.DescendSorting = atoi(Value);
-  else if (!strcasecmp(Name, "GoLastReplayed"))     mysetup.GoLastReplayed = atoi(Value);
-  else if (!strcasecmp(Name, "ReturnToPlugin"))     mysetup.ReturnToPlugin = atoi(Value);
-  else if (!strcasecmp(Name, "LimitBandwidth"))     mysetup.LimitBandwidth = atoi(Value);
+  else if (!strcasecmp(Name, "HideMainMenuEntry"))  mysetup.HideMainMenuEntry  = atoi(Value);
+  else if (!strcasecmp(Name, "ReplaceOrgRecMenu"))  mysetup.ReplaceOrgRecMenu  = atoi(Value);
+  else if (!strcasecmp(Name, "PatchNew"))           mysetup.PatchNew           = atoi(Value);
+  else if (!strcasecmp(Name, "ShowNewRecs"))        mysetup.ShowNewRecs        = atoi(Value);
+  else if (!strcasecmp(Name, "RecsPerDir"))         mysetup.RecsPerDir         = atoi(Value);
+  else if (!strcasecmp(Name, "RecRefreshRate"))     mysetup.RecRefreshRate     = atoi(Value);
+  else if (!strcasecmp(Name, "GoLastReplayed"))     mysetup.GoLastReplayed     = atoi(Value);
+  else if (!strcasecmp(Name, "ReturnToPlugin"))     mysetup.ReturnToPlugin     = atoi(Value);
+  else if (!strcasecmp(Name, "LimitBandwidth"))     mysetup.LimitBandwidth     = atoi(Value);
   else if (!strcasecmp(Name, "UseVDRsRecInfoMenu")) mysetup.UseVDRsRecInfoMenu = atoi(Value);
-  else if (!strcasecmp(Name, "PatchFont"))          mysetup.PatchFont = atoi(Value);
-  else if (!strcasecmp(Name, "FileSystemFreeMB"))   mysetup.FileSystemFreeMB = atoi(Value);
-  else if (!strcasecmp(Name, "SetRecordingCat"))    mysetup.SetRecordingCat = atoi(Value);
-  else if (!strcasecmp(Name, "UseCutterQueue"))     mysetup.UseCutterQueue = atoi(Value);
+  else if (!strcasecmp(Name, "PatchFont"))          mysetup.PatchFont          = atoi(Value);
+  else if (!strcasecmp(Name, "FileSystemFreeMB"))   mysetup.FileSystemFreeMB   = atoi(Value);
+  else if (!strcasecmp(Name, "SetRecordingCat"))    mysetup.SetRecordingCat    = atoi(Value);
+  else if (!strcasecmp(Name, "UseCutterQueue"))     mysetup.UseCutterQueue     = atoi(Value);
   else rc = false;
   return rc;
 }
@@ -184,9 +185,9 @@ bool mySetup::SetupParse(const char *Name, const char *Value)
 myMenuSetup::myMenuSetup()
 {
   SetCols(45);
-  hidemainmenuentry = mysetup.HideMainMenuEntry;
-  patchnew = mysetup.PatchNew;
-  replaceorgrecmenu = mysetup.ReplaceOrgRecMenu;
+  hidemainmenuentry  = mysetup.HideMainMenuEntry;
+  patchnew           = mysetup.PatchNew;
+  replaceorgrecmenu  = mysetup.ReplaceOrgRecMenu;
   for (int i = 0; i < MAX_RECLIST_COLUMNS; i++) {
     reclistcolumn[i].Type         = mysetup.RecListColumn[i].Type;
     STRN0CPY(reclistcolumn[i].Name, mysetup.RecListColumn[i].Name);
@@ -195,19 +196,20 @@ myMenuSetup::myMenuSetup()
     STRN0CPY(reclistcolumn[i].Op1 , mysetup.RecListColumn[i].Op1);
     STRN0CPY(reclistcolumn[i].Op2 , mysetup.RecListColumn[i].Op2);
   }
-  shownewrecs = mysetup.ShowNewRecs;
-  recsperdir = mysetup.RecsPerDir;
-  descendsorting = mysetup.DescendSorting;
-  golastreplayed = mysetup.GoLastReplayed;
-  returntoplugin = mysetup.ReturnToPlugin;
-  limitbandwidth = mysetup.LimitBandwidth;
+  shownewrecs        = mysetup.ShowNewRecs;
+  recsperdir         = mysetup.RecsPerDir;
+  recrefreshrate     = mysetup.RecRefreshRate;
+  golastreplayed     = mysetup.GoLastReplayed;
+  returntoplugin     = mysetup.ReturnToPlugin;
+  limitbandwidth     = mysetup.LimitBandwidth;
   usevdrsrecinfomenu = mysetup.UseVDRsRecInfoMenu;
-  patchfont = mysetup.PatchFont;
-  filesystemfreemb = mysetup.FileSystemFreeMB;
-  setrecordingcat = mysetup.SetRecordingCat;
-  usecutterqueue = mysetup.UseCutterQueue;
-  sortingtypetexts[0] = tr("ascending");
-  sortingtypetexts[1] = tr("descending");
+  patchfont          = mysetup.PatchFont;
+  filesystemfreemb   = mysetup.FileSystemFreeMB;
+  setrecordingcat    = mysetup.SetRecordingCat;
+  usecutterqueue     = mysetup.UseCutterQueue;
+  fileSystemFreeMB[0] = tr("no");
+  fileSystemFreeMB[1] = tr("original");
+  fileSystemFreeMB[2] = tr("per file system");
   Set();
 }
 
@@ -215,23 +217,22 @@ void myMenuSetup::Set()
 {
   int currentItem = Current();
   Clear();
-  Add(new cMenuEditBoolItem(tr("Show nr. of new recordings of a directory"), &shownewrecs));
-  Add(new cMenuEditStraItem(tr("Maximum number of recordings per directory"), &recsperdir, 5, RecsPerDir_texts));
-  Add(SubMenuItem(tr("Items to show in recording list"), osUser1)); 
-  Add(new cMenuEditBoolItem(tr("Show alternative to new marker"), &patchnew));
-  Add(new cMenuEditBoolItem(tr("Set menu category"), &setrecordingcat));
-  if (setrecordingcat == 0)
-     Add(new cMenuEditBoolItem(tr("Show free disk space for each file system"), &filesystemfreemb));
-  Add(new cMenuEditStraItem(tr("Sorting"), &descendsorting, 2, sortingtypetexts));
-  Add(new cMenuEditBoolItem(tr("Hide main menu entry"), &hidemainmenuentry));
+  Add(new cMenuEditBoolItem(tr("Show nr. of new recordings of a directory"),   &shownewrecs));
+  Add(new cMenuEditStraItem(tr("Maximum number of recordings per directory"),  &recsperdir, 5, RecsPerDir_texts));
+  Add(SubMenuItem(tr("Items to show in recording list"),                       osUser1)); 
+  Add(new cMenuEditBoolItem(tr("Show alternative to new marker"),              &patchnew));
+  Add(new cMenuEditBoolItem(tr("Set menu category"),                           &setrecordingcat));
+  Add(new cMenuEditStraItem(tr("Show free disk space"),                        &filesystemfreemb, 3, fileSystemFreeMB));
+  Add(new cMenuEditIntItem(tr("Refreshrate of recordings list (s) (0 = off)"), &recrefreshrate, 0, 10));
+  Add(new cMenuEditBoolItem(tr("Hide main menu entry"),                        &hidemainmenuentry));
 #ifdef MAINMENUHOOKSVERSNUM
-  Add(new cMenuEditBoolItem(tr("Replace original recordings menu"), &replaceorgrecmenu));
+  Add(new cMenuEditBoolItem(tr("Replace original recordings menu"),            &replaceorgrecmenu));
 #endif
-  Add(new cMenuEditBoolItem(tr("Jump to last replayed recording"), &golastreplayed));
-  Add(new cMenuEditBoolItem(tr("Call plugin after playback"), &returntoplugin));
-  Add(new cMenuEditBoolItem(tr("Limit bandwidth for move recordings"), &limitbandwidth));
-  Add(new cMenuEditBoolItem(tr("Use VDR's recording info menu"), &usevdrsrecinfomenu));
-  Add(new cMenuEditBoolItem(tr("Use cutter queue"), &usecutterqueue));
+  Add(new cMenuEditBoolItem(tr("Jump to last replayed recording"),             &golastreplayed));
+  Add(new cMenuEditBoolItem(tr("Call plugin after playback"),                  &returntoplugin));
+  Add(new cMenuEditBoolItem(tr("Limit bandwidth for move recordings"),         &limitbandwidth));
+  Add(new cMenuEditBoolItem(tr("Use VDR's recording info menu"),               &usevdrsrecinfomenu));
+  Add(new cMenuEditBoolItem(tr("Use cutter queue"),                            &usecutterqueue));
 
   SetCurrent(Get(currentItem));
   Display();
@@ -240,9 +241,9 @@ void myMenuSetup::Set()
 
 void myMenuSetup::Store()
 {
-  SetupStore("HideMainMenuEntry", mysetup.HideMainMenuEntry = hidemainmenuentry);
-  SetupStore("PatchNew", mysetup.PatchNew = patchnew);
-  SetupStore("ReplaceOrgRecMenu", mysetup.ReplaceOrgRecMenu = replaceorgrecmenu);
+  SetupStore("HideMainMenuEntry",  mysetup.HideMainMenuEntry  = hidemainmenuentry);
+  SetupStore("PatchNew",           mysetup.PatchNew           = patchnew);
+  SetupStore("ReplaceOrgRecMenu",  mysetup.ReplaceOrgRecMenu  = replaceorgrecmenu);
   char varname[16];
   char* tmp = NULL;
   for (int i = 0; i < MAX_RECLIST_COLUMNS; i++) {
@@ -265,17 +266,17 @@ void myMenuSetup::Store()
         free(tmp);
         }
      }
-  SetupStore("ShowNewRecs",        mysetup.ShowNewRecs = shownewrecs);
-  SetupStore("RecsPerDir",         mysetup.RecsPerDir = recsperdir);
-  SetupStore("DescendSorting",     mysetup.DescendSorting = descendsorting);
-  SetupStore("GoLastReplayed",     mysetup.GoLastReplayed = golastreplayed);
-  SetupStore("ReturnToPlugin",     mysetup.ReturnToPlugin = returntoplugin);
-  SetupStore("LimitBandwidth",     mysetup.LimitBandwidth = limitbandwidth);
+  SetupStore("ShowNewRecs",        mysetup.ShowNewRecs        = shownewrecs);
+  SetupStore("RecsPerDir",         mysetup.RecsPerDir         = recsperdir);
+  SetupStore("RecRefreshRate",     mysetup.RecRefreshRate     = recrefreshrate);
+  SetupStore("GoLastReplayed",     mysetup.GoLastReplayed     = golastreplayed);
+  SetupStore("ReturnToPlugin",     mysetup.ReturnToPlugin     = returntoplugin);
+  SetupStore("LimitBandwidth",     mysetup.LimitBandwidth     = limitbandwidth);
   SetupStore("UseVDRsRecInfoMenu", mysetup.UseVDRsRecInfoMenu = usevdrsrecinfomenu);
-  SetupStore("PatchFont",          mysetup.PatchFont = patchfont);
-  SetupStore("FileSystemFreeMB",   mysetup.FileSystemFreeMB = filesystemfreemb);
-  SetupStore("SetRecordingCat",    mysetup.SetRecordingCat = setrecordingcat);
-  SetupStore("UseCutterQueue",     mysetup.UseCutterQueue = usecutterqueue);
+  SetupStore("PatchFont",          mysetup.PatchFont          = patchfont);
+  SetupStore("FileSystemFreeMB",   mysetup.FileSystemFreeMB   = filesystemfreemb);
+  SetupStore("SetRecordingCat",    mysetup.SetRecordingCat    = setrecordingcat);
+  SetupStore("UseCutterQueue",     mysetup.UseCutterQueue     = usecutterqueue);
 }
 
 eOSState myMenuSetup::ProcessKey(eKeys Key) {

@@ -161,6 +161,7 @@ class myMenuRecordings : public cOsdMenu
   int helpkeys;
   bool editMenu;
   bool EditMenu;
+  bool delRecMenu;
   bool deletedRec;
   bool hascutter;
   bool hasmovecopy;
@@ -177,6 +178,8 @@ class myMenuRecordings : public cOsdMenu
   cRecording *GetRecording(myMenuRecordingItem *Item);
   eOSState Play(void);
   eOSState Rewind(void);
+  eOSState Erase(void);
+  eOSState Undelete(void);
   eOSState Delete(void);
   eOSState MoveRename(int i = 0);
   eOSState Info(void);
@@ -189,7 +192,7 @@ class myMenuRecordings : public cOsdMenu
  protected:
   cString DirectoryName(void);
  public:
-  myMenuRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
+  myMenuRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL, bool DelRecMenu = false);
   ~myMenuRecordings();
   virtual eOSState ProcessKey(eKeys Key);
   static void SetPath(const char *Path);
@@ -199,34 +202,4 @@ class myMenuRecordings : public cOsdMenu
 #endif
   void ForceFreeMbUpdate() {lastDiskSpaceCheck = 0;};
   void mySetCols(void);
-};
-
-// --- myMenuUndeleteRecordings --------------------------------------------
-
-class myMenuUndeleteRecordings : public cOsdMenu {
-private:
-  char *base;
-  int level;
-  int helpKeys;
-  int counter;
-  int ebene;
-  static cString path;
-  static cString fileName;
-  const cRecordingFilter *filter;
-  bool hadcutterthread;
-  void Set(bool Refresh = false);
-  bool Open(bool OpenSubMenus = false);
-  void SetHelpKeys(void);
-  eOSState Remove(void);
-  eOSState Undelete(void);
-  eOSState Info(void);
-  eOSState Sort(void);
-  eOSState state;
-  cStateKey recordingsStateKey;
-protected:
-  cString DirectoryName(void);
-public:
-  myMenuUndeleteRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL);
-  ~myMenuUndeleteRecordings(void);
-  virtual eOSState ProcessKey(eKeys Key);
 };
