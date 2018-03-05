@@ -44,13 +44,9 @@ static bool UndeleteRecording(cRecording *Recording)
   return result;
 }
 
-// --- myMenuRecordingUndeleteItem --------------------------------------------------------
+// --- myMenuUndeleteRecordingItem --------------------------------------------------------
 
-#if VDRVERSNUM >= 20301
-myMenuRecordingUndeleteItem::myMenuRecordingUndeleteItem(cRecording *Recording, int Level)
-#else
-myMenuRecordingUndeleteItem::myMenuRecordingUndeleteItem(cRecording *Recording, int Level)
-#endif
+myMenuUndeleteRecordingItem::myMenuUndeleteRecordingItem(cRecording *Recording, int Level)
 {
   recording = Recording;
   level = Level;
@@ -68,7 +64,7 @@ myMenuRecordingUndeleteItem::myMenuRecordingUndeleteItem(cRecording *Recording, 
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
-myMenuRecordingUndeleteItem::~myMenuRecordingUndeleteItem()
+myMenuUndeleteRecordingItem::~myMenuUndeleteRecordingItem()
 {
   free(filename);
   free(name);
@@ -76,7 +72,7 @@ myMenuRecordingUndeleteItem::~myMenuRecordingUndeleteItem()
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
-void myMenuRecordingUndeleteItem::IncrementCounter(bool New)
+void myMenuUndeleteRecordingItem::IncrementCounter(bool New)
 { 
   totalEntries++;
   if (New)
@@ -85,12 +81,12 @@ void myMenuRecordingUndeleteItem::IncrementCounter(bool New)
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
-// --- myMenuRecordingsUndelete --------------------------------------------------------
+// --- myMenuUndeleteRecordings --------------------------------------------------------
 
-cString myMenuRecordingsUndelete::path;
-cString myMenuRecordingsUndelete::fileName;
+cString myMenuUndeleteRecordings::path;
+cString myMenuUndeleteRecordings::fileName;
 
-myMenuRecordingsUndelete::myMenuRecordingsUndelete(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter)
+myMenuUndeleteRecordings::myMenuUndeleteRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter)
 :cOsdMenu(Base ? Base : tr("Deleted Recordings"), 9, 6, 6)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
@@ -98,9 +94,6 @@ myMenuRecordingsUndelete::myMenuRecordingsUndelete(const char *Base, int Level, 
   base = Base ? strdup(Base) : NULL;
   level = Setup.RecordingDirs ? Level : -1;
   filter = Filter;
-#if VDRVERSNUM < 20300
-  Recordings.StateChanged(recordingsState); // just to get the current state
-#endif
   helpKeys = -1;
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
   Set();
@@ -116,7 +109,7 @@ myMenuRecordingsUndelete::myMenuRecordingsUndelete(const char *Base, int Level, 
   SetHelpKeys();
 }
 
-myMenuRecordingsUndelete::~myMenuRecordingsUndelete()
+myMenuUndeleteRecordings::~myMenuUndeleteRecordings()
 {
 #if VDRVERSNUM >= 20301
 //  LOCK_DELETEDRECORDINGS_WRITE;
@@ -132,10 +125,10 @@ myMenuRecordingsUndelete::~myMenuRecordingsUndelete()
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
-void myMenuRecordingsUndelete::SetHelpKeys(void)
+void myMenuUndeleteRecordings::SetHelpKeys(void)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-  myMenuRecordingUndeleteItem *ri = (myMenuRecordingUndeleteItem *)Get(Current());
+  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
   int NewHelpKeys = 0;
   if (ri) {
      if (ri->IsDirectory())
@@ -150,23 +143,23 @@ void myMenuRecordingsUndelete::SetHelpKeys(void)
   }
 }
 
-void myMenuRecordingsUndelete::Set(bool Refresh)
+void myMenuUndeleteRecordings::Set(bool Refresh)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (cRecordings::GetDeletedRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
      const char *CurrentRecording = *fileName;
      cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
-     myMenuRecordingUndeleteItem *LastItem = NULL;
+     myMenuUndeleteRecordingItem *LastItem = NULL;
      Clear();
      DeletedRecordings->Sort();
      for (cRecording *recording = DeletedRecordings->First(); recording; recording = DeletedRecordings->Next(recording)) { 
         if ((!filter || filter->Filter(recording)) && (!base || (strstr(recording->Name(), base) == recording->Name() && recording->Name()[strlen(base)] == FOLDERDELIMCHAR))) {
-           myMenuRecordingUndeleteItem *Item = new myMenuRecordingUndeleteItem(recording, level);
-           myMenuRecordingUndeleteItem *LastDir = NULL;
+           myMenuUndeleteRecordingItem *Item = new myMenuUndeleteRecordingItem(recording, level);
+           myMenuUndeleteRecordingItem *LastDir = NULL;
            if (Item->IsDirectory()) {
               // Sorting may ignore non-alphanumeric characters, so we need to explicitly handle directories in case they only differ in such characters:
-              for (myMenuRecordingUndeleteItem *p = LastItem; p; p = dynamic_cast<myMenuRecordingUndeleteItem *>(p->Prev())) {
+              for (myMenuUndeleteRecordingItem *p = LastItem; p; p = dynamic_cast<myMenuUndeleteRecordingItem *>(p->Prev())) {
                  if (p->Name() && strcmp(p->Name(), Item->Name()) == 0) {
                     LastDir = p;
                     break;
@@ -200,7 +193,7 @@ void myMenuRecordingsUndelete::Set(bool Refresh)
      }
 }
 
-cString myMenuRecordingsUndelete::DirectoryName(void)
+cString myMenuUndeleteRecordings::DirectoryName(void)
 {
   cString d(cVideoDirectory::Name());
   if (base) {
@@ -211,10 +204,10 @@ cString myMenuRecordingsUndelete::DirectoryName(void)
   return d;
 }
 
-bool myMenuRecordingsUndelete::Open(bool OpenSubMenus)
+bool myMenuUndeleteRecordings::Open(bool OpenSubMenus)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-  myMenuRecordingUndeleteItem *ri = (myMenuRecordingUndeleteItem *)Get(Current());
+  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
   if (ri && ri->IsDirectory() && (!*path || strcountchr(path, FOLDERDELIMCHAR) > 0)) {
      const char *t = ri->Name();
      cString buffer;
@@ -222,18 +215,18 @@ bool myMenuRecordingsUndelete::Open(bool OpenSubMenus)
         buffer = cString::sprintf("%s%c%s", base, FOLDERDELIMCHAR, t);
         t = buffer;
         }
-     AddSubMenu(new myMenuRecordingsUndelete(t, level + 1, OpenSubMenus, filter));
+     AddSubMenu(new myMenuUndeleteRecordings(t, level + 1, OpenSubMenus, filter));
      return true;
      }
   return false;
 }
 
-eOSState myMenuRecordingsUndelete::Info(void)
+eOSState myMenuUndeleteRecordings::Info(void)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-  if (myMenuRecordingUndeleteItem *ri = (myMenuRecordingUndeleteItem *)Get(Current())) {
+  if (myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current())) {
      if (ri->IsDirectory())
         return osContinue;
      else
@@ -242,10 +235,10 @@ eOSState myMenuRecordingsUndelete::Info(void)
   return osContinue;
 }
 
-eOSState myMenuRecordingsUndelete::Undelete(void)
+eOSState myMenuUndeleteRecordings::Undelete(void)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
-  myMenuRecordingUndeleteItem *ri = (myMenuRecordingUndeleteItem *)Get(Current());
+  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
   if (ri) {
      if (ri->IsDirectory()) {
         Open();
@@ -261,7 +254,6 @@ eOSState myMenuRecordingsUndelete::Undelete(void)
         if (recording) {
            if (UndeleteRecording(recording)) {
               cOsdMenu::Del(Current());
-#if VDRVERSNUM >= 20301
               if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
                  DeletedRecordings->Del(recording);
                  recordingsStateKey.Remove(true);
@@ -270,16 +262,6 @@ eOSState myMenuRecordingsUndelete::Undelete(void)
                  }
               else
                  Skins.Message(mtError, tr("Error while removing recording!"));
-#else
-        cRecording *recording = ri->Recording();
-        if (recording) {
-           if (UndeleteRecording(recording)) {
-              cOsdMenu::Del(Current());
-              DeletedRecordings.Del(recording);
-              Recordings.ChangeState();
-              Recordings.TouchUpdate();
-              Recordings.Update();
-#endif
               Display();
               if (!Count())
                  return osBack;
@@ -292,28 +274,24 @@ eOSState myMenuRecordingsUndelete::Undelete(void)
   return osContinue;
 }
 
-eOSState myMenuRecordingsUndelete::Remove(void)
+eOSState myMenuUndeleteRecordings::Remove(void)
 {
   dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-  myMenuRecordingUndeleteItem *ri = (myMenuRecordingUndeleteItem *)Get(Current());
+  myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
   if (ri && !ri->IsDirectory()) {
      if (Interface->Confirm(tr("Delete recording?"))) {
         cRecording *recording = ri->Recording();
         if (recording) {
            if (recording->Remove()) {
               cOsdMenu::Del(Current());
-#if VDRVERSNUM >= 20301
               if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
                  DeletedRecordings->Del(recording);
                  recordingsStateKey.Remove(true);
                  }
               else
                  Skins.Message(mtError, tr("Error while removing recording!"));
-#else
-              DeletedRecordings.Del(recording);
-#endif
               Display();
               if (!Count())
                  return osBack;
@@ -326,7 +304,7 @@ eOSState myMenuRecordingsUndelete::Remove(void)
   return osContinue;
 }
 
-eOSState myMenuRecordingsUndelete::ProcessKey(eKeys Key)
+eOSState myMenuUndeleteRecordings::ProcessKey(eKeys Key)
 {
   bool HadSubMenu = HasSubMenu();
   eOSState state = cOsdMenu::ProcessKey(Key);
@@ -334,7 +312,7 @@ eOSState myMenuRecordingsUndelete::ProcessKey(eKeys Key)
   if (state == osUnknown) {
      switch (Key) {
        case kOk:     {
-                       myMenuRecordingUndeleteItem *ri = (myMenuRecordingUndeleteItem *)Get(Current());
+                       myMenuUndeleteRecordingItem *ri = (myMenuUndeleteRecordingItem *)Get(Current());
 		       if(ri->IsDirectory()) {
 			 Open();
 			 return osContinue;

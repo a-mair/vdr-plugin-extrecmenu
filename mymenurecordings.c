@@ -163,14 +163,14 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
   filename = Recording->FileName();
   int savedlevel = level;
   // get the level of this recording
-  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
+//  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
   level = 0;
   const char *s = Recording->Name();
   while (*++s) {
      if (*s == '~')
         level++;
      }
-  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
+//  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
   // create the title of this item
   if (Level < level) { // directory entry
      s = Recording->Name();
@@ -1128,7 +1128,7 @@ eOSState myMenuRecordings::Red(void)
      return osContinue;
   myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
   if (deletedRec)
-     return AddSubMenu(new myMenuRecordingsUndelete());
+     return AddSubMenu(new myMenuUndeleteRecordings());
   else
      (helpkeys > 0 && ri && ((ri->IsDirectory() && RecordingDirCommands.Count()) || (!ri->IsDirectory() && RecordingCommands.Count()))) ? Commands() : Play();
   return osContinue;
