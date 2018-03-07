@@ -4,8 +4,8 @@
 
 #include <string>
 #include <vdr/plugin.h>
-#include "mymenusetup.h"
-#include "mymenurecordings.h"
+#include "mysetup.h"
+#include "mymenu.h"
 #include "tools.h"
 
 #if defined(VDRVERSNUM)

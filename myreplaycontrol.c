@@ -5,7 +5,7 @@
 #include <vdr/interface.h>
 #include <vdr/menu.h>
 #include "myreplaycontrol.h"
-#include "mymenusetup.h"
+#include "mysetup.h"
 
 using namespace std;
 

@@ -18,8 +18,8 @@
 #include <vdr/menuitems.h>
 #include <vdr/recording.h>
 #include "myreplaycontrol.h"
-#include "mymenurecordings.h"
-#include "mymenusetup.h"
+#include "mymenu.h"
+#include "mysetup.h"
 #include "tools.h"
 
 #define DISKSPACECHEK     5 // seconds between disk space checks

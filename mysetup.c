@@ -4,7 +4,7 @@
 
 #include <stdarg.h>
 #include <vdr/menu.h>
-#include "mymenusetup.h"
+#include "mysetup.h"
 
 typedef struct {
   int Width;
