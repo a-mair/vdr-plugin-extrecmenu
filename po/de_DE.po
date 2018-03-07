@@ -31,15 +31,6 @@ msgstr "Verschieben"
 msgid "[base dir]"
 msgstr "[Stammverzeichnis]"
 
-msgid "Target filesystem filled - try anyway?"
-msgstr "Zielpartition voll - trotzdem versuchen?"
-
-msgid "Moving into own sub-directory not allowed!"
-msgstr "Verschieben in eigenes Unterverzeichnis nicht erlaubt!"
-
-msgid "Can't get filesystem information"
-msgstr "Kann Dateisysteminformationen nicht ermitteln"
-
 msgid "Name"
 msgstr "Name"
 
@@ -153,14 +144,8 @@ msgstr "Original"
 msgid "per file system"
 msgstr "Pro Dateisystem"
 
-msgid "Cancel moving?"
-msgstr "Verschieben abbrechen?"
-
 msgid "Button$Rename"
 msgstr "Umbenennen"
-
-msgid "Details"
-msgstr "Details"
 
 msgid "Button$Delete"
 msgstr "Löschen"
@@ -269,9 +254,6 @@ msgstr "Name der Aufzeichnung"
 
 msgid "(fixed to the last position)"
 msgstr "(fest auf letzter Position)"
-
-msgid "Deleted Recordings"
-msgstr "gelöschte Aufnahmen"
 
 msgid "Button$RECORDINGS"
 msgstr "AUFNAHMEN"
