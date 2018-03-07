@@ -6,6 +6,10 @@ VDR Plugin 'extrecmenu' Revision History
 - [kamel5] Use always functionality of VDR-core (refactoring all functions)
 - [kamel5] Remove compatibility for VDR < 2.3.9 (use instead Version 1.2.5)
 
+2018-02-15: Version 1.2.6
+- [kamel5] Shows again cutted recording in recordmenu (vdr-2.3.9+)
+- [kamel5] Fixes for vdr-2.3.x to eliminate screen flickering
+
 2015-xx-xx: Version 1.2.5
 - [amair] Compile under VDR 2.3.1.
 
