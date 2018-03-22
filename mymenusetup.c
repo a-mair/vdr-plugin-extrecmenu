@@ -56,6 +56,9 @@ mySetup::mySetup()
   mysetup.ShowNewRecs=1;
   mysetup.RecsPerDir=2;
   mysetup.DescendSorting=0;
+#if VDRVERSNUM >= 20301
+  mysetup.RecRefreshRate=5;
+#endif
   mysetup.GoLastReplayed=0;
   mysetup.ReturnToPlugin=1;
   mysetup.ReturnToRec=0;
@@ -91,6 +94,9 @@ myMenuSetup::myMenuSetup()
   shownewrecs=mysetup.ShowNewRecs;
   recsperdir=mysetup.RecsPerDir;
   descendsorting=mysetup.DescendSorting;
+#if VDRVERSNUM >= 20301
+  recrefreshrate=mysetup.RecRefreshRate;
+#endif
   golastreplayed=mysetup.GoLastReplayed;
   returntoplugin=mysetup.ReturnToPlugin;
   limitbandwidth=mysetup.LimitBandwidth;
@@ -104,6 +110,9 @@ myMenuSetup::myMenuSetup()
 
   sortingtypetexts[0]=tr("ascending");
   sortingtypetexts[1]=tr("descending");
+  fileSystemFreeMB[0] = tr("no");
+  fileSystemFreeMB[1] = tr("original");
+  fileSystemFreeMB[2] = tr("per file system");
 
   Set();
 }
@@ -119,10 +128,14 @@ void myMenuSetup::Set()
   Add(new cMenuEditBoolItem(tr("Show alternative to new marker"),&patchnew));
 #if VDRVERSNUM >= 10728
   Add(new cMenuEditBoolItem(tr("Set menu category"),&setrecordingcat));
-  if (setrecordingcat == 0)
 #endif
-    Add(new cMenuEditBoolItem(tr("Show free disk space for each file system"),&filesystemfreemb));
+  Add(new cMenuEditStraItem(tr("Show free disk space"),                        &filesystemfreemb, 3, fileSystemFreeMB));
+#if VDRVERSNUM >= 20301
+  Add(new cMenuEditIntItem( tr("Refreshrate of recordings list (s) (0 = off)"), &recrefreshrate, 0, 10));
+#endif
+#if VDRVERSNUM < 20309
   Add(new cMenuEditStraItem(tr("Sorting"),&descendsorting,2,sortingtypetexts));
+#endif
   Add(new cMenuEditBoolItem(tr("Hide main menu entry"),&hidemainmenuentry));
 #ifdef MAINMENUHOOKSVERSNUM
   Add(new cMenuEditBoolItem(tr("Replace original recordings menu"),&replaceorgrecmenu));
@@ -169,6 +182,9 @@ void myMenuSetup::Store()
   SetupStore("ShowNewRecs",mysetup.ShowNewRecs=shownewrecs);
   SetupStore("RecsPerDir",mysetup.RecsPerDir=recsperdir);
   SetupStore("DescendSorting",mysetup.DescendSorting=descendsorting);
+#if VDRVERSNUM >= 20301
+  SetupStore("RecRefreshRate",mysetup.RecRefreshRate=recrefreshrate);
+#endif
   SetupStore("GoLastReplayed",mysetup.GoLastReplayed=golastreplayed);
   SetupStore("ReturnToPlugin",mysetup.ReturnToPlugin=returntoplugin);
   SetupStore("LimitBandwidth",mysetup.LimitBandwidth=limitbandwidth);

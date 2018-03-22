@@ -7,6 +7,7 @@
 #include <vdr/status.h>
 #include <vdr/menu.h>
 #include <vdr/cutter.h>
+#include <vdr/recording.h>
 #include "myreplaycontrol.h"
 #include "mymenusetup.h"
 #include "tools.h"
@@ -53,12 +54,12 @@ eOSState myReplayControl::ProcessKey(eKeys Key)
             {
               Hide(); // save marks
               cMarks _marks;
-              #if VDRVERSNUM > 10713
+#if VDRVERSNUM > 10713
               cRecording Recording(filename);
               _marks.Load(filename, Recording.FramesPerSecond(), Recording.IsPesRecording());
-              #else
+#else
                _marks.Load(filename);
-              #endif
+#endif
               if(!_marks.Count())
                 Skins.Message(mtError,tr("No editing marks defined!"));
               else

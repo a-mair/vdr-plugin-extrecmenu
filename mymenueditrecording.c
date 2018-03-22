@@ -256,7 +256,7 @@ void myMenuMoveRecording::Set()
     Add(new myMenuMoveRecordingItem(tr("[base dir]"),0));
 
 #if VDRVERSNUM >= 20301
-	LOCK_RECORDINGS_WRITE
+  LOCK_RECORDINGS_WRITE
   Recordings->Sort();
 #else
   cThreadLock RecordingsLock(&Recordings);
@@ -445,7 +445,7 @@ eOSState myMenuMoveRecording::MoveRec()
             else
             {
 #if VDRVERSNUM >= 20301
-							LOCK_RECORDINGS_READ
+              LOCK_RECORDINGS_READ
               for(const cRecording *rec=Recordings->First();rec;rec=Recordings->Next(rec))
 #else
               cThreadLock RecordingsLock(&Recordings);
@@ -626,7 +626,7 @@ bool myMenuRecordingDetails::ModifyInfo(cRecording *Recording, const char *Info)
 { //This has been taken from remotetimers-0.1.5, written by Frank Schmirler <vdrdev@schmirler.de>
 
 #if VDRVERSNUM > 10713
-  cString InfoFileName=cString::sprintf(Recording->IsPesRecording()?"%s/"INFOFILE_PES:"%s/"INFOFILE_TS,Recording->FileName());
+  cString InfoFileName = cString::sprintf("%s/%s", Recording->FileName(), Recording->IsPesRecording() ? INFOFILE_PES : INFOFILE_TS);
 	FILE *f = fopen(InfoFileName, "a");
 	if (f)
 	{

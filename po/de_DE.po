@@ -183,12 +183,26 @@ msgstr "Alternative zu Neu-Marker anzeigen"
 msgid "Set menu category"
 msgstr "Menü-Kategorie setzen"
 
-msgid "Show free disk space for each file system"
-msgstr "Freien Speicherplatz für jede Partition anzeigen"
+msgid "Show free disk space"
+msgstr "Freien Speicherplatz anzeigen"
+
+msgid "no"
+msgstr "Nein"
+
+msgid "original"
+msgstr "Original"
+
+msgid "per file system"
+msgstr "Pro Dateisystem"
 
 msgid "Sorting"
 msgstr "Sortierung"
 
+#if VDRVERSNUM >= 20301
+msgid "Refreshrate of recordings list (s) (0 = off)"
+msgstr "Refreshrate der Aufnahmenliste (s) (0 = aus)"
+
+#endif
 msgid "Hide main menu entry"
 msgstr "Hauptmenüeintrag ausblenden"
 

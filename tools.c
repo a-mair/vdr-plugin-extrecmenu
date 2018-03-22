@@ -301,7 +301,9 @@ WorkerThread::WorkerThread():cThread("extrecmenu worker thread")
   CutterQueue=new CutterList();
   MoveBetweenFileSystemsList=new MoveList();
 
+#if VDRVERSNUM < 20301
   Start();
+#endif
 }
 
 WorkerThread::~WorkerThread()
@@ -327,10 +329,13 @@ void WorkerThread::Action()
 {
   CutterListItem *cutteritem=NULL;
   MoveListItem *moveitem=NULL;
+#if VDRVERSNUM >= 20301
+  bool cutEnd = moveEnd = false;
+#endif
 
   SetPriority(19);
 #if VDRVERSNUM >= 10706
-	SetIOPriority(7);
+  SetIOPriority(7);
 #endif
 
   while(Running())
@@ -340,13 +345,31 @@ void WorkerThread::Action()
       cutteritem->SetCutInProgress();
 
 #ifdef USE_VDR_CUTTER
+#if VDRVERSNUM >= 20309
+      cString fileNameDst;
+      fileNameDst = cCutter::EditedFileName(cutteritem->FileName().c_str());
+      {
+      LOCK_RECORDINGS_WRITE;
+      Recordings->AddByName(fileNameDst);
+      dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+      }
+      if (!CutRecording(cutteritem->FileName().c_str())) {
+         {
+         LOCK_RECORDINGS_WRITE;
+         cVideoDirectory::RemoveVideoFile(fileNameDst);
+         Recordings->DelByName(fileNameDst);
+         }
+         Skins.QueueMessage(mtError,tr("Can't start editing process!"));
+         }
+#else
 #if VDRVERSNUM > 10713
       if(!CutRecording(cutteritem->FileName().c_str()))
 #else
       if (!cCutter::Start(cutteritem->FileName().c_str()))
 #endif
         Skins.QueueMessage(mtError,tr("Can't start editing process!"));
-#else
+#endif
+#else /* USE_VDR_CUTTER */
       // create filename for edited recording, check for recordings with this name, if exists -> delete recording
       // (based upon VDR's code (cutter.c))
       cRecording rec(cutteritem->FileName().c_str());
@@ -371,15 +394,17 @@ void WorkerThread::Action()
       }
       else
         Skins.QueueMessage(mtError,tr("Can't start editing process!"));
-#endif
+#endif /* USE_VDR_CUTTER */
       CutterQueue->Del(cutteritem);
 
 #if VDRVERSNUM >= 20301
-	//TODO???
+    }
+    else
+      cutEnd = true;
 #else
       Recordings.ChangeState();
-#endif
     }
+#endif
 
     if((moveitem=MoveBetweenFileSystemsList->First())!=NULL)
     {
@@ -391,11 +416,18 @@ void WorkerThread::Action()
         MoveBetweenFileSystemsList->Clear();
 
 #if VDRVERSNUM >= 20301
-	//TODO???
+    }
+    else
+      moveEnd = true;
+
+    if (cutEnd && moveEnd) {
+      LOCK_RECORDINGS_WRITE; // to trigger a state change
+      break;
+      }
 #else
       Recordings.ChangeState();
-#endif
     }
+#endif
 
     sleep(1);
   }
@@ -404,6 +436,9 @@ void WorkerThread::Action()
 void WorkerThread::AddToCutterQueue(std::string Path)
 {
   CutterQueue->Add(new CutterListItem(Path));
+#if VDRVERSNUM >= 20301
+  Start();
+#endif
 }
 
 bool WorkerThread::IsCutting(string Path)
@@ -426,7 +461,6 @@ void WorkerThread::CancelCut(string Path)
         cancelcut=true;
       else
         CutterQueue->Del(item);
-
       return;
     }
   }
@@ -683,7 +717,7 @@ void WorkerThread::AddToMoveList(string From,string To)
 {
   MoveBetweenFileSystemsList->Add(new MoveListItem(From,To));
 #if VDRVERSNUM >= 20301
-	//TODO???
+  Start();
 #else
   Recordings.ChangeState();
 #endif
@@ -790,7 +824,7 @@ bool WorkerThread::Move(string From,string To)
       closedir(dir);
 
 #if VDRVERSNUM >= 20301
-			LOCK_RECORDINGS_WRITE
+      LOCK_RECORDINGS_WRITE
       cRecording rec(From.c_str());
       rec.Delete();
       Recordings->DelByName(From.c_str());

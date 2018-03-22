@@ -4,7 +4,11 @@ class myMenuRecordingsItem:public cOsdItem
   private:
 #if VDRVERSNUM >= 10733
     cRecording *recording_copy;
+#if VDRVERSNUM >= 20301
+    const cRecording *recording;
+#else
     cRecording *recording;
+#endif
 #endif
     bool dirismoving;
     bool isdvd;
@@ -17,13 +21,20 @@ class myMenuRecordingsItem:public cOsdItem
     const char *filename;
     std::string uniqid; // this is the unique name that identifies a recording
   public:
+#if VDRVERSNUM >= 20301
+    myMenuRecordingsItem(const cRecording *Recording,int Level);
+#else
     myMenuRecordingsItem(cRecording *Recording,int Level);
+#endif
     ~myMenuRecordingsItem();
     const char *FileName(){return filename;}
     const char *Name(){return name;}
 #if VDRVERSNUM >= 10733
     inline void rec_copy(void);
 #endif
+//#if VDRVERSNUM >= 20301
+    const cRecording *Recording(void) { return recording; }
+//#endif
     bool IsDirectory(){return name!=NULL;}
     bool IsPesRecording(void) const { return isPesRecording; }
     void IncrementCounter(bool IsNew);
@@ -51,6 +62,11 @@ class myMenuRecordings:public cOsdMenu
   int level,helpkeys;
   int recordingsstate;
   char *base;
+#if VDRVERSNUM >= 20301
+  cStateKey recordingsStateKey;
+  int counter;
+  bool hadcutterthread;
+#endif
   bool Open();
   void SetHelpKeys();
   void Title();
@@ -63,8 +79,16 @@ class myMenuRecordings:public cOsdMenu
   eOSState Info();
   eOSState Details();
   eOSState Commands(eKeys Key=kNone);
+#if VDRVERSNUM >= 20309
+  eOSState Sort(void);
+#else
   eOSState ChangeSorting();
+#endif
   int FreeMB();
+#if VDRVERSNUM >= 20309
+ protected:
+  cString DirectoryName(void);
+#endif
  public:
   myMenuRecordings(const char *Base=NULL,int Level=0);
   ~myMenuRecordings();

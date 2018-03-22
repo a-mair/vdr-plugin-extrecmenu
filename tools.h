@@ -103,6 +103,9 @@ class WorkerThread:public cThread
 {
   private:
     bool cancelmove,cancelcut;
+#if VDRVERSNUM >= 20301
+    bool cutEnd, moveEnd;
+#endif
     MoveList *MoveBetweenFileSystemsList;
     CutterList *CutterQueue;
     void Cut(std::string From,std::string To);

@@ -97,7 +97,7 @@ void myMenuRecordingInfo::Display(void)
       text << tr("Name") << ": " << recname << "\n";
 
 #if VDRVERSNUM >= 20301
-		LOCK_CHANNELS_READ
+    LOCK_CHANNELS_READ
     const cChannel *channel=Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
 #else
     cChannel *channel=Channels.GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID());
@@ -167,7 +167,11 @@ myMenuRecordingInfo::~myMenuRecordingInfo(void) {
 }
 
 // --- myMenuRecordingsItem ---------------------------------------------------
+#if VDRVERSNUM >= 20301
+myMenuRecordingsItem::myMenuRecordingsItem(const cRecording *Recording, int Level)
+#else
 myMenuRecordingsItem::myMenuRecordingsItem(cRecording *Recording,int Level)
+#endif
 {
 #if VDRVERSNUM >= 10733
   recording=Recording;
@@ -568,12 +572,13 @@ myMenuRecordings::myMenuRecordings(const char *Base,int Level):cOsdMenu("")
   base=Base?strdup(Base):NULL;
 
 #if VDRVERSNUM >= 20301
-	//TODO???
+  hadcutterthread = false;
+  counter = 0;
 #else
   Recordings.StateChanged(recordingsstate);
 #endif
 
-  //Display();
+  Display();
 
   if(wasdvd&&!cControl::Control())
   {
@@ -634,7 +639,7 @@ int myMenuRecordings::FreeMB()
   if (lastFreeMB<=0||time(NULL)-lastDiskSpaceCheck>DISKSPACECHEK)
   {
     int freediskspace=0;
-    if(mysetup.FileSystemFreeMB)
+    if (mysetup.FileSystemFreeMB == 2)
     {
 #if APIVERSNUM > 20101
       string path=cVideoDirectory::Name();
@@ -659,7 +664,7 @@ int myMenuRecordings::FreeMB()
             freediskspace=int((double)fsstat.f_bavail/(double)(1024.0*1024.0/fsstat.f_bsize));
 
 #if VDRVERSNUM >= 20301
-						LOCK_DELETEDRECORDINGS_READ
+            LOCK_DELETEDRECORDINGS_READ
             for(const cRecording *rec=DeletedRecordings->First();rec;rec=DeletedRecordings->Next(rec))
 #else
             for(cRecording *rec=DeletedRecordings.First();rec;rec=DeletedRecordings.Next(rec))
@@ -729,16 +734,16 @@ void myMenuRecordings::Title()
     buffer << trVDR("Recordings");
 
 #if VDRVERSNUM >= 10728
-  if(mysetup.SetRecordingCat == 0){
+  if (mysetup.FileSystemFreeMB > 0) {
 #endif
     int freemb=FreeMB();
 #if VDRVERSNUM >= 10727
-# if VDRVERSNUM >= 20301
-		LOCK_RECORDINGS_READ
+#if VDRVERSNUM >= 20301
+    LOCK_RECORDINGS_READ
     double MBperMinute = Recordings->MBperMinute();
-# else
+#else
     double MBperMinute = Recordings.MBperMinute();
-# endif
+#endif
     int minutes=int(double(freemb)/(MBperMinute>0?MBperMinute:MB_PER_MINUTE));
 #else
     int minutes=int(double(freemb)/MB_PER_MINUTE);
@@ -814,7 +819,9 @@ void myMenuRecordings::Set(bool Refresh)
   const char *lastreplayed=myReplayControl::LastReplayed();
 
 #if VDRVERSNUM >= 20301
-	LOCK_RECORDINGS_READ
+  if (cRecordings::GetRecordingsRead(recordingsStateKey)) {
+     recordingsStateKey.Remove();
+     cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
 #else
   cThreadLock RecordingsLock(&Recordings);
 #endif
@@ -823,19 +830,12 @@ void myMenuRecordings::Set(bool Refresh)
     fsid=0;
     myMenuRecordingsItem *item=(myMenuRecordingsItem*)Get(Current());
     if(item)
-    {
-#if VDRVERSNUM >= 20301
-      const cRecording *recording=Recordings->GetByName(item->FileName());
-#else
-      cRecording *recording=Recordings.GetByName(item->FileName());
-#endif
-      if(recording)
-        lastreplayed=recording->FileName();
-    }
+      lastreplayed = item->Recording()->FileName();
   }
 
   Clear();
 
+#if VDRVERSNUM < 20309
   // create my own recordings list from VDR's
   myRecList *list=new myRecList();
 #if VDRVERSNUM >= 20301
@@ -854,6 +854,7 @@ void myMenuRecordings::Set(bool Refresh)
   if(base)
     path+=base;
   list->Sort(mySortList->Find(path));
+#endif
 
 #ifdef USE_PINPLUGIN
    bool hidepinprotectedrecs=false;
@@ -863,9 +864,16 @@ void myMenuRecordings::Set(bool Refresh)
 #endif
 
   myMenuRecordingsItem *lastitem=NULL;
+#if VDRVERSNUM >= 20309
+  GetRecordingsSortMode(DirectoryName());
+  Recordings->Sort();
+  for(const cRecording *recording=Recordings->First();recording;recording=Recordings->Next(recording))
+  {
+#else
   for(myRecListItem *listitem=list->First();listitem;listitem=list->Next(listitem))
   {
     cRecording *recording=listitem->recording;
+#endif
     if(!base||(strstr(recording->Name(),base)==recording->Name()&&recording->Name()[strlen(base)]=='~'))
     {
       myMenuRecordingsItem *recitem=new myMenuRecordingsItem(recording,level);
@@ -928,12 +936,21 @@ void myMenuRecordings::Set(bool Refresh)
       }
     }
   }
+#if VDRVERSNUM >= 20309
+  SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
+#else
   delete list;
+#endif
 
   ForceFreeMbUpdate();
   Title();
   if(Refresh)
     Display();
+#if VDRVERSNUM >= 20301
+  SetHelpKeys();
+  recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
+  }
+#endif
 }
 
 // returns the corresponding recording to an item
@@ -949,6 +966,19 @@ cRecording *myMenuRecordings::GetRecording(myMenuRecordingsItem *Item)
     Skins.Message(mtError,trVDR("Error while accessing recording!"));
   return recording;
 }
+
+#if VDRVERSNUM >= 20309
+cString myMenuRecordings::DirectoryName(void)
+{
+  cString d(cVideoDirectory::Name());
+  if (base) {
+     char *s = ExchangeChars(strdup(base), true);
+     d = AddDirectory(d, s);
+     free(s);
+     }
+  return d;
+}
+#endif
 
 // opens a subdirectory
 bool myMenuRecordings::Open()
@@ -1212,7 +1242,7 @@ eOSState myMenuRecordings::Delete()
           {
             timer->Skip();
 #if VDRVERSNUM >= 20301
-						LOCK_TIMERS_WRITE
+            LOCK_TIMERS_WRITE
             cRecordControls::Process(Timers,time(NULL));
 #else
             cRecordControls::Process(time(NULL));
@@ -1383,6 +1413,17 @@ eOSState myMenuRecordings::Commands(eKeys Key)
   return osContinue;
 }
 
+#if VDRVERSNUM >= 20309
+eOSState myMenuRecordings::Sort(void)
+{
+  if (HasSubMenu())
+     return osContinue;
+  IncRecordingsSortMode(DirectoryName());
+  recordingsStateKey.Reset();
+  Set(true);
+  return osContinue;
+}
+#else
 // change sorting
 eOSState myMenuRecordings::ChangeSorting()
 {
@@ -1401,6 +1442,11 @@ eOSState myMenuRecordings::ChangeSorting()
     {
       mySortList->Del(item);
       mySortList->WriteConfigFile();
+#if VDRVERSNUM >= 20301
+      {
+      LOCK_RECORDINGS_WRITE; // to trigger a state change
+      }
+#endif
       Set(true);
 
       Skins.Message(mtInfo,tr("Sort by date"),1);
@@ -1410,15 +1456,26 @@ eOSState myMenuRecordings::ChangeSorting()
   }
   mySortList->Add(new SortListItem(path));
   mySortList->WriteConfigFile();
+#if VDRVERSNUM >= 20301
+  {
+  LOCK_RECORDINGS_WRITE; // to trigger a state change
+  }
+#endif
   Set(true);
 
   Skins.Message(mtInfo,tr("Sort by name"),1);
 
   return osContinue;
 }
+#endif
 
 eOSState myMenuRecordings::ProcessKey(eKeys Key)
 {
+#if VDRVERSNUM >= 20301
+  if (!hadcutterthread && MoveCutterThread->Working())
+     hadcutterthread = true;
+#endif
+
   eOSState state;
 
   if(edit)
@@ -1478,7 +1535,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                                 if(Interface->Confirm(tr("Cancel moving?")))
                                 {
 #if VDRVERSNUM >= 20301
-																	LOCK_RECORDINGS_READ
+                                  LOCK_RECORDINGS_READ
                                   for(const cRecording *rec=Recordings->First();rec;rec=Recordings->Next(rec))
 #else
                                   for(cRecording *rec=Recordings.First();rec;rec=Recordings.Next(rec))
@@ -1535,26 +1592,46 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         case kInfo:
         case kBlue: return Info();
         case k1...k9: return Commands(Key);
+#if VDRVERSNUM >= 20309
+        case k0: return Sort();
+#else
         case k0: return ChangeSorting();
-        default: break;
+#endif
+	default: break;
       }
     }
+
 #if VDRVERSNUM >= 20301
-    //TODO???
-    Set(true);
+  }
+  if (!HasSubMenu()) {
+//     dsyslog ("%s %s %d !HasSubMenu\n", __FILE__, __func__,  __LINE__);
+     Set(true);
+     if (Key != kNone)
+        SetHelpKeys();
+     }
+  if (hadcutterthread) {
+       if (!MoveCutterThread->Working())
+          hadcutterthread = false;
+       if (!Count())
+          state = osBack;
+       if (mysetup.RecRefreshRate > 0 && counter == mysetup.RecRefreshRate) {
+          counter = 0;
+	  {LOCK_RECORDINGS_WRITE;} // to trigger a state change
+	  Set(true);
+          }
+       counter++;
+       }
 #else
     bool stateChanged = Recordings.StateChanged(recordingsstate);
     if(stateChanged || MoveCutterThread->IsCutterQueueEmpty())
       Set(true);
-#endif
 
     if(!Count() && level>0)
       state=osBack;
 
-#if VDRVERSNUM < 20301
     if((!HasSubMenu() && Key!=kNone) || stateChanged)
-#endif
       SetHelpKeys();
   }
+#endif
   return state;
 }

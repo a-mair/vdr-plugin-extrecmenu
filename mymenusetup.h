@@ -65,6 +65,9 @@ class mySetup
   int ShowNewRecs;
   int RecsPerDir;
   int DescendSorting;
+#if VDRVERSNUM >= 20301
+  int RecRefreshRate;
+#endif
   int GoLastReplayed;
   int ReturnToPlugin;
   int ReturnToRec;
@@ -84,6 +87,7 @@ class myMenuSetup:public cMenuSetupPage
 {
  private:
   const char *sortingtypetexts[2];
+  const char *fileSystemFreeMB[3];
   RecListColumnType reclistcolumn[MAX_RECLIST_COLUMNS];
   int hidemainmenuentry;
   int replaceorgrecmenu;
@@ -91,6 +95,9 @@ class myMenuSetup:public cMenuSetupPage
   int shownewrecs;
   int recsperdir;
   int descendsorting;
+#if VDRVERSNUM >= 20301
+  int recrefreshrate;
+#endif
   int golastreplayed;
   int returntoplugin;
   int limitbandwidth;

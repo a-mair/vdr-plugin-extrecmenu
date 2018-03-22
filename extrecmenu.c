@@ -228,6 +228,10 @@ bool cPluginExtrecmenu::SetupParse(const char *_Name,const char *Value)
     mysetup.RecsPerDir=atoi(Value);
   else if(!strcasecmp(_Name,"DescendSorting"))
     mysetup.DescendSorting=atoi(Value);
+#if VDRVERSNUM >= 20301
+  else if(!strcasecmp(_Name,"RecRefreshRate"))
+    mysetup.RecRefreshRate = atoi(Value);
+#endif
   else if(!strcasecmp(_Name,"GoLastReplayed"))
     mysetup.GoLastReplayed=atoi(Value);
   else if(!strcasecmp(_Name,"ReturnToPlugin"))
