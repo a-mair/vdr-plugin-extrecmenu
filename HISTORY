@@ -1,6 +1,11 @@
 VDR Plugin 'extrecmenu' Revision History
 ----------------------------------------
 
+2018-02-15: Version 1.2.6
+- [kamel5] Shows again Info for cutted recording in recordmenu (vdr-2.3.9+)
+- [kamel5] Fixes for VDR v2.3.x to eliminate screen flickering
+- [kamel5] New Makefile style
+
 2015-xx-xx: Version 1.2.5
 - [amair] Compile under VDR 2.3.1.
 
