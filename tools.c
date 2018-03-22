@@ -361,6 +361,11 @@ void WorkerThread::Action()
          }
          Skins.QueueMessage(mtError,tr("Can't start editing process!"));
          }
+      else {
+         LOCK_RECORDINGS_WRITE;
+         Recordings->UpdateByName(fileNameDst);
+         dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
+         }
 #else
 #if VDRVERSNUM > 10713
       if(!CutRecording(cutteritem->FileName().c_str()))
