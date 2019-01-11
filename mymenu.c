@@ -2018,7 +2018,7 @@ eOSState myMenuRecordings::Info(void)
         if (mysetup.UseVDRsRecInfoMenu && (!ri->Recording() || (ri->Recording() && !ri->Recording()->Info()->Title())))
            return osContinue;
         else
-           return AddSubMenu(new myMenuRecording(ri->Recording(), delRecMenu ? false : true, delRecMenu));
+           return AddSubMenu(new myMenuRecording(ri->Recording(), !delRecMenu, delRecMenu));
         }
      }
   return osContinue;
