@@ -1485,11 +1485,8 @@ void myMenuRecordings::SetHelpKeys(void)
           }
         }
       {
-      LOCK_DELETEDRECORDINGS_READ;
-      if (DeletedRecordings->Count())
-         deletedrec = true;
-      else
-         deletedrec = false;
+        LOCK_DELETEDRECORDINGS_READ;
+        deletedrec = DeletedRecordings->Count() ? true : false;
       }
       if (delRecMenu)
          switch (newhelpkeys) {
