@@ -2123,6 +2123,9 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      Display();
      state = osContinue;
      }
+  // a subfolder became empty, so let's go back up
+  if (base && !Count()) // base: don't go up beyond the top level Recordings menu
+     return osBack;
   if (!HasSubMenu()) {
      Set(true);
      if (Key != kNone)
