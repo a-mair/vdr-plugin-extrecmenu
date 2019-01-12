@@ -19,7 +19,7 @@ myReplayControl::~myReplayControl()
 {
   if (fCallPlugin) {
      mysetup.ReturnToRec = true;
-     cRemote::CallPlugin("extrecmenu");
+     cRemote::CallPlugin("extrecmenung");
   }
 }
 
