@@ -401,7 +401,6 @@ eOSState myMenuFolder::ProcessKey(eKeys Key)
 myMenuPathEdit::myMenuPathEdit(const char *Path, int WhatTodoPath)
 :cOsdMenu("", 12)
 {
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   SetMenuCategory(mcRecordingEdit);
   path = Path;
   *folder = 0;
@@ -427,7 +426,6 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, int WhatTodoPath)
     LOCK_RECORDINGS_READ;
     pathIsInUse = Recordings->PathIsInUse(path);
   }
-//  dsyslog ("%s %s %d whatTodoPath = %i\n", __FILE__, __func__,  __LINE__, whatTodoPath);
   oldFolder = folder;
   cOsdItem *p;
   if (doAll || doMove || doCopy) {
@@ -569,7 +567,6 @@ eOSState myMenuPathEdit::ProcessKey(eKeys Key)
         return ApplyChanges();
      }
   else if ((state == osUserBraked && Key == kRed) || (!HasSubMenu() && Key == kBack)) {
-//     dsyslog ("%s %s %d state = %i Key = %i\n", __FILE__, __func__,  __LINE__, state, Key);
      return osBack;
      }
   return state;
@@ -612,7 +609,6 @@ void myMenuRecordingEdit::Set(void)
 {
   int current = Current();
   Clear();
-  dsyslog ("%s %s %d whatTodoRec = %i\n", __FILE__, __func__,  __LINE__, whatTodoRec);
   recordingIsInUse = recording->IsInUse();
   cOsdItem *p;
   if (doAll || doMove || doCopy) {
@@ -635,7 +631,6 @@ void myMenuRecordingEdit::Set(void)
      }
   SetCurrent(Get(current));
   if (!recordingIsInUse && !doAll && (doMove || doCopy)) {
-     dsyslog ("%s %s %d (doMove || doCopy)\n", __FILE__, __func__,  __LINE__);
      Folder();
      }
   else {
@@ -670,7 +665,6 @@ void myMenuRecordingEdit::SetHelpKeys(void)
         buttonExtraAction = doCopy = trVDR("Button$Move");
      else 
         buttonExtraAction = doMove = trVDR("Button$Copy");
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit recording"), (doCopy || doMove) ? "(" : "", (actionCancel || recordingIsInUse || doName || doRest) ? "" : doCopy ? trVDR("Button$Copy") : trVDR("Button$Move"), (doCopy || doMove) ? ")" : ""));
   Display();
   SetHelp(buttonFolder, buttonAction, buttonDeleteMarks, (actionCancel || doName || doRest) ? NULL : buttonExtraAction);
@@ -986,14 +980,12 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
   filename = Recording->FileName();
   int savedlevel = level;
   // get the level of this recording
-//  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
   level = 0;
   const char *s = Recording->Name();
   while (*++s) {
      if (*s == '~')
         level++;
      }
-//  dsyslog ("%s %s %d level = %i\n", __FILE__, __func__,  __LINE__, level);
   // create the title of this item
   if (Level < level) { // directory entry
      s = Recording->Name();
@@ -1381,7 +1373,6 @@ int myMenuRecordings::FreeMB()
 {
   if (lastFreeMB <= 0 || (time(NULL) - lastDiskSpaceCheck) > DISKSPACECHEK) {
      int freediskspace = 0;
-//     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
      if (mysetup.FileSystemFreeMB == 2) {
         string path = cVideoDirectory::Name();
         path += "/";
@@ -1495,7 +1486,6 @@ void myMenuRecordings::SetHelpKeys(void)
             case 2: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"),  tr("Button$Info"));
          }
       else if (newhelpkeys != helpkeys  || EditMenu != editMenu || deletedrec != deletedRec) {
-         dsyslog ("%s %s %d %i\n", __FILE__, __func__,  __LINE__, newhelpkeys);
          switch (newhelpkeys) {
             case 1: // Directory
                     buttonRed = editMenu ? tr("Button$Rename") : deletedrec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
@@ -1541,7 +1531,7 @@ void myMenuRecordings::SetHelpKeys(void)
 // create the menu list
 void myMenuRecordings::Set(bool Refresh)
 {
-  if ((ebene == Ebene) && delRecMenu ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) { //(ebene == Ebene) &&
+  if ((ebene == Ebene) && delRecMenu ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
      const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
      cRecordings *Recordings = delRecMenu ? cRecordings::GetDeletedRecordingsWrite(recordingsStateKey) : cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
@@ -1615,13 +1605,11 @@ void myMenuRecordings::Set(bool Refresh)
         }
      if (Current() < 0)
         SetCurrent(Get(current)); // last resort, in case the recording was deleted
-//     dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
      SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
      recordingsStateKey.Remove(false); // sorting doesn't count as a real modification
      ForceFreeMbUpdate();
      Title();
      if (Refresh) {
-//        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
         SetHelpKeys();
         Display();
         }
@@ -1652,7 +1640,6 @@ cString myMenuRecordings::DirectoryName(void)
 // opens a subdirectory
 bool myMenuRecordings::Open(bool OpenSubMenus)
 {
-  dsyslog ("%s %s %d %i\n", __FILE__, __func__,  __LINE__, delRecMenu);
   myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
   if (ri && ri->IsDirectory() && (!*path || strcountchr(path, FOLDERDELIMCHAR) > 0)) {
      const char *t = ri->Name();
@@ -1679,7 +1666,6 @@ eOSState myMenuRecordings::Play(void)
       Open();
     else {
       if (ri->Recording()) {
-//        dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
         if (ri->IsHDD()) {
            if (!MountHDD(ri->Recording()->FileName()))
               return osContinue;
@@ -1687,7 +1673,6 @@ eOSState myMenuRecordings::Play(void)
 	else if (ri->IsDVD()) {
            int i = 0;
            i = (MountDVD(ri->Recording()->FileName()));
-//           dsyslog ("%s %s %d %i\n", __FILE__, __func__,  __LINE__, i);
            if (i == 0) return osContinue;
            else if (i == 2) return osEnd;
            }
@@ -1761,7 +1746,6 @@ int myMenuRecordings::MountDVD(const char *Name)
   cString buffer;
   FILE *f;
 
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   buffer = cString::sprintf("%s/dvd.vdr", Name);
   if ((f = fopen(buffer, "r")) != NULL) {
      // get the dvd id
@@ -1877,7 +1861,6 @@ eOSState myMenuRecordings::Undelete(void)
 // delete a deleted recording
 eOSState myMenuRecordings::Erase(void)
 {
-//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
@@ -1912,7 +1895,6 @@ eOSState myMenuRecordings::Erase(void)
 // delete a recording
 eOSState myMenuRecordings::Delete(void)
 {
-//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   editMenu = false;
   if (HasSubMenu() || Count()==0)
     return osContinue;
@@ -1961,10 +1943,8 @@ eOSState myMenuRecordings::Delete(void)
            recordingsStateKey.Remove();
            Display();
            if (!Count()) {
-//              dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
               return osUserRecEmpty;
               }
-//           dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
            return osUserRecRemoved;
            }
         else
@@ -1973,7 +1953,6 @@ eOSState myMenuRecordings::Delete(void)
         }
      }
   SetHelpKeys();
-//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   return osContinue;
 }
 
@@ -2008,7 +1987,6 @@ eOSState myMenuRecordings::Details(void)
 // opens an info screen to a recording
 eOSState myMenuRecordings::Info(void)
 {
-//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count()==0)
     return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
@@ -2069,18 +2047,11 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
   bool EditingActive = RecordingsHandler.Active();
 
   eOSState state = cOsdMenu::ProcessKey(Key);
-/*
-  if (!((state == osUnknown) || (state == osContinue)))
-     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
 
-  if (!(Key == kNone))
-     dsyslog ("%s %s %d Key = %i\n", __FILE__, __func__,  __LINE__, Key);
-*/
   if (state == osUnknown || state == osBack) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
      if (editMenu) {
-//        dsyslog ("%s %s %d Edit\n", __FILE__, __func__,  __LINE__);
         if (Key == kRed || Key == kGreen || Key == kYellow || (!ri->IsDVD() && !ri->IsHDD() && Key == kBlue) || Key == kBack)
            helpkeys = -1;
         }
@@ -2106,7 +2077,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
        }
      }
   else if (state == osUserRecRenamed) {
-//     dsyslog ("%s %s %d RecRenamed\n", __FILE__, __func__,  __LINE__);
      // a recording or path was renamed, so let's refresh the menu
      CloseSubMenu(false);  // this is the myMenuRecordingEdit/myMenuPathEdit
      path = NULL;
@@ -2114,7 +2084,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osContinue;
      }
   else if (state == osUserRecCopied) {
-//     dsyslog ("%s %s %d osUserRecCopied\n", __FILE__, __func__,  __LINE__);
      CloseSubMenu(false); // this is the myMenuRecordingEdit/myMenuPathEdit
      path = NULL;
      fileName = NULL;
@@ -2123,7 +2092,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osContinue;
      }
   else if (state == osUserRecMoved) {
-//     dsyslog ("%s %s %d RecMoved\n", __FILE__, __func__,  __LINE__);
      // a recording was moved to a different folder, so let's delete the old item
      CloseSubMenu(false); // this is the myMenuRecordingEdit/myMenuPathEdit
      path = NULL;
@@ -2136,7 +2104,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osUserRecRemoved;
      }
   else if (state == osUserRecRemoved) {
-//     dsyslog ("%s %s %d RecRemoved\n", __FILE__, __func__,  __LINE__);
      // a recording was removed from a sub folder, so update the current item
      if (cOsdMenu *m = SubMenu()) {
         if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
@@ -2147,7 +2114,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      // no state change here, this report goes upstream!
      }
   else if (state == osUserRecEmpty) {
-//     dsyslog ("%s %s %d RecEmpty\n", __FILE__, __func__,  __LINE__);
      // a subfolder became empty, so let's go back up
      CloseSubMenu(false); // this is the now empty submenu
      cOsdMenu::Del(Current()); // the menu entry of the now empty subfolder
@@ -2158,7 +2124,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
      state = osContinue;
      }
   if (!HasSubMenu()) {
-//     dsyslog ("%s %s %d !HasSubMenu\n", __FILE__, __func__,  __LINE__);
      Set(true);
      if (Key != kNone)
         SetHelpKeys();
@@ -2170,7 +2135,5 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         }
      counter++;
      }
-//  if (!((state == osUnknown) || (state == osContinue)))
-//     dsyslog ("%s %s %d state = %i\n", __FILE__, __func__,  __LINE__, state);
   return state;
 }
