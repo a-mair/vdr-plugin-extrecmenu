@@ -20,7 +20,7 @@
 #include "myreplaycontrol.h"
 #include "mymenu.h"
 #include "mysetup.h"
-#include "tools.h"
+#include "mytools.h"
 
 #define DISKSPACECHEK     5 // seconds between disk space checks
 #define RECEXT       ".rec"
@@ -663,7 +663,7 @@ void myMenuRecordingEdit::SetHelpKeys(void)
   if (doAll)
      if (extraAction)
         buttonExtraAction = doCopy = trVDR("Button$Move");
-     else 
+     else
         buttonExtraAction = doMove = trVDR("Button$Copy");
   SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit recording"), (doCopy || doMove) ? "(" : "", (actionCancel || recordingIsInUse || doName || doRest) ? "" : doCopy ? trVDR("Button$Copy") : trVDR("Button$Move"), (doCopy || doMove) ? ")" : ""));
   Display();

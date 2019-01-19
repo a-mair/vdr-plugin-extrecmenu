@@ -6,7 +6,7 @@
 #include <vdr/plugin.h>
 #include "mysetup.h"
 #include "mymenu.h"
-#include "tools.h"
+#include "mytools.h"
 
 #if defined(VDRVERSNUM)
 #  if VDRVERSNUM < 20309
@@ -130,4 +130,3 @@ cString cPluginExtrecmenung::SVDRPCommand(const char * /* Command */,const char 
 }
 
 VDRPLUGINCREATOR(cPluginExtrecmenung); // Don't touch this!
-
