@@ -185,9 +185,10 @@ bool mySetup::SetupParse(const char *Name, const char *Value)
 myMenuSetup::myMenuSetup()
 {
   SetCols(45);
-  hidemainmenuentry  = mysetup.HideMainMenuEntry;
-  patchnew           = mysetup.PatchNew;
-  replaceorgrecmenu  = mysetup.ReplaceOrgRecMenu;
+  hidemainmenuentry   = mysetup.HideMainMenuEntry;
+  patchnew            = mysetup.PatchNew;
+  replaceorgrecmenu   = mysetup.ReplaceOrgRecMenu;
+
   for (int i = 0; i < MAX_RECLIST_COLUMNS; i++) {
     reclistcolumn[i].Type         = mysetup.RecListColumn[i].Type;
     STRN0CPY(reclistcolumn[i].Name, mysetup.RecListColumn[i].Name);
@@ -196,17 +197,18 @@ myMenuSetup::myMenuSetup()
     STRN0CPY(reclistcolumn[i].Op1 , mysetup.RecListColumn[i].Op1);
     STRN0CPY(reclistcolumn[i].Op2 , mysetup.RecListColumn[i].Op2);
   }
-  shownewrecs        = mysetup.ShowNewRecs;
-  recsperdir         = mysetup.RecsPerDir;
-  recrefreshrate     = mysetup.RecRefreshRate;
-  golastreplayed     = mysetup.GoLastReplayed;
-  returntoplugin     = mysetup.ReturnToPlugin;
-  limitbandwidth     = mysetup.LimitBandwidth;
-  usevdrsrecinfomenu = mysetup.UseVDRsRecInfoMenu;
-  patchfont          = mysetup.PatchFont;
-  filesystemfreemb   = mysetup.FileSystemFreeMB;
-  setrecordingcat    = mysetup.SetRecordingCat;
-  usecutterqueue     = mysetup.UseCutterQueue;
+
+  shownewrecs         = mysetup.ShowNewRecs;
+  recsperdir          = mysetup.RecsPerDir;
+  recrefreshrate      = mysetup.RecRefreshRate;
+  golastreplayed      = mysetup.GoLastReplayed;
+  returntoplugin      = mysetup.ReturnToPlugin;
+  limitbandwidth      = mysetup.LimitBandwidth;
+  usevdrsrecinfomenu  = mysetup.UseVDRsRecInfoMenu;
+  patchfont           = mysetup.PatchFont;
+  filesystemfreemb    = mysetup.FileSystemFreeMB;
+  setrecordingcat     = mysetup.SetRecordingCat;
+  usecutterqueue      = mysetup.UseCutterQueue;
   fileSystemFreeMB[0] = tr("no");
   fileSystemFreeMB[1] = tr("original");
   fileSystemFreeMB[2] = tr("per file system");
@@ -299,6 +301,7 @@ eOSState myMenuSetup::ProcessKey(eKeys Key) {
 myMenuSetupColumns::myMenuSetupColumns(RecListColumnType *prlcs) : cOsdMenu(tr("Items to show in recording list"), 4) {
   preclistcolumns = prlcs;
   SetMenuCategory(mcPluginSetup);
+
   ColumnType_descriptions[0] = tr("--none--");
   ColumnType_descriptions[1] = tr("Blank");
   ColumnType_descriptions[2] = tr("Date of Recording");
@@ -308,9 +311,9 @@ myMenuSetupColumns::myMenuSetupColumns(RecListColumnType *prlcs) : cOsdMenu(tr("
   ColumnType_descriptions[6] = tr("Rating of Recording");
   ColumnType_descriptions[7] = tr("Content of File");
   ColumnType_descriptions[8] = tr("Content of File, then Result of a Command");
-  AlignmentType_names[0] = tr("left");
-  AlignmentType_names[1] = tr("center");
-  AlignmentType_names[2] = tr("right");
+  AlignmentType_names[0]     = tr("left");
+  AlignmentType_names[1]     = tr("center");
+  AlignmentType_names[2]     = tr("right");
   Set();
 }
 
