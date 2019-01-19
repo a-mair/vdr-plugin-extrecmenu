@@ -5,7 +5,7 @@
 #include <langinfo.h>
 #include <string>
 #include <vdr/tools.h>
-#include "tools.h"
+#include "mytools.h"
 
 using namespace std;
 
