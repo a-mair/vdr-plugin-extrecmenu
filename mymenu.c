@@ -1576,7 +1576,7 @@ void myMenuRecordings::Set(bool Refresh)
 #ifdef USE_PINPLUGIN
                  }
               else
-                 lastitem=NULL;
+                 LastItem = NULL;
 #endif
               }
            else
