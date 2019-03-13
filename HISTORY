@@ -1,5 +1,8 @@
 VDR Plugin 'extrecmenu' Revision History
 ----------------------------------------
+2019-03-13: Version 2.0.2
+- [kamel5] Deactivate Copy for recordings
+
 2019-03-13: Version 2.0.1
 - [kamel5] New GIT: https://gitlab.com/kamel5/extrecmenung
 - [kamel5] Some Cleanup

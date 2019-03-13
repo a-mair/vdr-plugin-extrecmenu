@@ -513,7 +513,7 @@ eOSState myMenuPathEdit::ApplyChanges(void)
         {
           LOCK_RECORDINGS_WRITE;
           Recordings->SetExplicitModify();
-          Error = !Recordings->CopyRecordings(path, NewPath);
+//          Error = !Recordings->CopyRecordings(path, NewPath);
           if (!Error)
              Recordings->SetModified();
         }
@@ -773,11 +773,11 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
   NewName.CompactChars(FOLDERDELIMCHAR);
   if (strcmp(NewName, Recording->Name())) {
      if (doCopy) {
-        if (!Recording->CopyName(NewName)) {
+/*        if (!Recording->CopyName(NewName)) {
            StateKey.Remove(Modified);
            Skins.Message(mtError, trVDR("Error while copying folder/name!"));
            return osContinue;
-           }
+           }*/
         }
      else {
         if (!Recording->ChangeName(NewName)) {
@@ -1013,7 +1013,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
         struct tm *t=localtime_r(&start,&tm_r);
         // display symbol
         buffer = filename;
-#ifdef USE_WAREAGLEICON
+#ifdef USE_WAREAGLEICON1
         isdvd = Recording->IsDVD();
         ishdd = Recording->IsHDD();
 #else
@@ -1491,13 +1491,15 @@ void myMenuRecordings::SetHelpKeys(void)
                     buttonRed = editMenu ? tr("Button$Rename") : deletedrec ? tr("Button$UNDELETE") : RecordingDirCommands.Count() ? tr("Button$Commands") : tr("Button$Open");
                     buttonGreen = editMenu ? tr("Button$Move") : NULL;
                     buttonYellow = editMenu ? NULL : tr("Button$Edit");
-                    buttonBlue = editMenu ? tr("Button$Copy") : NULL;
+                    buttonBlue = NULL;
+//                    buttonBlue = editMenu ? tr("Button$Copy") : NULL;
                     break;
             case 2: // File
                     buttonRed = editMenu ? tr("Button$Rename") : deletedrec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
                     buttonGreen = editMenu ? tr("Button$Move") : tr("Button$Rewind");
                     buttonYellow = editMenu ? tr("Button$Delete") : tr("Button$Edit");
-                    buttonBlue = editMenu ? tr("Button$Copy") : tr("Button$Info");
+                    buttonBlue = editMenu ? NULL : tr("Button$Info");
+//                    buttonBlue = editMenu ? tr("Button$Copy") : tr("Button$Info");
                     break;
 	    case 3: // File Cancel + Info
                     buttonRed = editMenu ? tr("Button$Rename") : deletedrec ? tr("Button$UNDELETE") : RecordingCommands.Count() ? tr("Button$Commands") : tr("Button$Play");
