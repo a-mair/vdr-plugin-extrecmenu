@@ -55,13 +55,11 @@ mySetup::mySetup()
   mysetup.GoLastReplayed = 0;
   mysetup.ReturnToPlugin = 1;
   mysetup.ReturnToRec = 0;
-  mysetup.LimitBandwidth = 0;
   mysetup.UseVDRsRecInfoMenu = 0;
   mysetup.PatchFont = 1;
   mysetup.FileSystemFreeMB = 1;
   mysetup.SetRecordingCat = 1;
   mysetup.FileSystemFreeMB = 0;
-  mysetup.UseCutterQueue = 1;
 }
 
 mySetup mysetup;
@@ -171,12 +169,10 @@ bool mySetup::SetupParse(const char *Name, const char *Value)
   else if (!strcasecmp(Name, "RecRefreshRate"))     mysetup.RecRefreshRate     = atoi(Value);
   else if (!strcasecmp(Name, "GoLastReplayed"))     mysetup.GoLastReplayed     = atoi(Value);
   else if (!strcasecmp(Name, "ReturnToPlugin"))     mysetup.ReturnToPlugin     = atoi(Value);
-  else if (!strcasecmp(Name, "LimitBandwidth"))     mysetup.LimitBandwidth     = atoi(Value);
   else if (!strcasecmp(Name, "UseVDRsRecInfoMenu")) mysetup.UseVDRsRecInfoMenu = atoi(Value);
   else if (!strcasecmp(Name, "PatchFont"))          mysetup.PatchFont          = atoi(Value);
   else if (!strcasecmp(Name, "FileSystemFreeMB"))   mysetup.FileSystemFreeMB   = atoi(Value);
   else if (!strcasecmp(Name, "SetRecordingCat"))    mysetup.SetRecordingCat    = atoi(Value);
-  else if (!strcasecmp(Name, "UseCutterQueue"))     mysetup.UseCutterQueue     = atoi(Value);
   else rc = false;
   return rc;
 }
@@ -203,12 +199,10 @@ myMenuSetup::myMenuSetup()
   recrefreshrate      = mysetup.RecRefreshRate;
   golastreplayed      = mysetup.GoLastReplayed;
   returntoplugin      = mysetup.ReturnToPlugin;
-  limitbandwidth      = mysetup.LimitBandwidth;
   usevdrsrecinfomenu  = mysetup.UseVDRsRecInfoMenu;
   patchfont           = mysetup.PatchFont;
   filesystemfreemb    = mysetup.FileSystemFreeMB;
   setrecordingcat     = mysetup.SetRecordingCat;
-  usecutterqueue      = mysetup.UseCutterQueue;
   fileSystemFreeMB[0] = tr("no");
   fileSystemFreeMB[1] = tr("original");
   fileSystemFreeMB[2] = tr("per file system");
@@ -232,9 +226,7 @@ void myMenuSetup::Set()
 #endif
   Add(new cMenuEditBoolItem(tr("Jump to last replayed recording"),             &golastreplayed));
   Add(new cMenuEditBoolItem(tr("Call plugin after playback"),                  &returntoplugin));
-  Add(new cMenuEditBoolItem(tr("Limit bandwidth for move recordings"),         &limitbandwidth));
   Add(new cMenuEditBoolItem(tr("Use VDR's recording info menu"),               &usevdrsrecinfomenu));
-  Add(new cMenuEditBoolItem(tr("Use cutter queue"),                            &usecutterqueue));
 
   SetCurrent(Get(currentItem));
   Display();
@@ -273,12 +265,10 @@ void myMenuSetup::Store()
   SetupStore("RecRefreshRate",     mysetup.RecRefreshRate     = recrefreshrate);
   SetupStore("GoLastReplayed",     mysetup.GoLastReplayed     = golastreplayed);
   SetupStore("ReturnToPlugin",     mysetup.ReturnToPlugin     = returntoplugin);
-  SetupStore("LimitBandwidth",     mysetup.LimitBandwidth     = limitbandwidth);
   SetupStore("UseVDRsRecInfoMenu", mysetup.UseVDRsRecInfoMenu = usevdrsrecinfomenu);
   SetupStore("PatchFont",          mysetup.PatchFont          = patchfont);
   SetupStore("FileSystemFreeMB",   mysetup.FileSystemFreeMB   = filesystemfreemb);
   SetupStore("SetRecordingCat",    mysetup.SetRecordingCat    = setrecordingcat);
-  SetupStore("UseCutterQueue",     mysetup.UseCutterQueue     = usecutterqueue);
 }
 
 eOSState myMenuSetup::ProcessKey(eKeys Key) {

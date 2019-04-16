@@ -64,12 +64,10 @@ class mySetup
   int GoLastReplayed;
   int ReturnToPlugin;
   int ReturnToRec;
-  int LimitBandwidth;
   int UseVDRsRecInfoMenu;
   int PatchFont;
   int FileSystemFreeMB;
   int SetRecordingCat;
-  int UseCutterQueue;
 };
 
 extern mySetup mysetup;
@@ -88,12 +86,10 @@ class myMenuSetup:public cMenuSetupPage
   int recrefreshrate;
   int golastreplayed;
   int returntoplugin;
-  int limitbandwidth;
   int usevdrsrecinfomenu;
   int patchfont;
   int filesystemfreemb;
   int setrecordingcat;
-  int usecutterqueue;
  protected:
   virtual void Store();
  public:
