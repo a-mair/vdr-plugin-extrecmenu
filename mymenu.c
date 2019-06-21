@@ -826,7 +826,6 @@ eOSState myMenuRecordingEdit::ProcessKey(eKeys Key)
         return !recordingIsInUse ? ApplyChanges() : osBack;
      }
   else if ((state == osUserBraked && Key == kRed) || (!HasSubMenu() && Key == kBack)) {
-//     dsyslog ("%s %s %d state = %i Key = %i\n", __FILE__, __func__,  __LINE__, state, Key);
      return osBack; // close the edit menu
      }
   return state;
@@ -1266,7 +1265,6 @@ cString myMenuRecordings::fileName;
 myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter, bool DelRecMenu)
 :cOsdMenu("")
 {
-  dsyslog ("%s %s %d %i %i\n", __FILE__, __func__,  __LINE__, Level, DelRecMenu);
   if (mysetup.SetRecordingCat)
      SetMenuCategory(mcRecording);
   int c[MAX_RECLIST_COLUMNS],i=0;
@@ -1366,7 +1364,6 @@ myMenuRecordings::~myMenuRecordings()
      } */
   free(base);
   Ebene--;
-  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
 }
 
 int myMenuRecordings::FreeMB()
@@ -1828,7 +1825,6 @@ eOSState myMenuRecordings::Rewind(void)
 // Undelete a recording
 eOSState myMenuRecordings::Undelete(void)
 {
-//  dsyslog ("%s %s %d\n", __FILE__, __func__,  __LINE__);
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
