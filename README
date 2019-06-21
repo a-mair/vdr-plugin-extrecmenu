@@ -3,8 +3,9 @@ This is a "plugin" for the Video Disk Recorder (VDR).
 ExtRecMenuNG on GitLab: https://gitlab.com/kamel5/extrecmenung
 
 Current maintainers: see project's homepage
-Project's homepage:  https://projects.vdr-developer.org/projects/plg-extrecmenu
 
+Based on Plugin extrecmenu:
+Original homepage:   https://projects.vdr-developer.org/projects/plg-extrecmenu
 Original author:     Martin Prochnow (nordlicht@martins-kabuff.de)
 Original homepage:   http://martins-kabuff.de/extrecmenu_en.html
 

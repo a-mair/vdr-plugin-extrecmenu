@@ -1,5 +1,11 @@
-VDR Plugin 'extrecmenu' Revision History
+VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2019-06-21: Version 2.0.3
+- [kamel5] Close empty submenu after move recording
+- [kamel5] Delete LimitBandwidth and UseCutterQueue from setup menu
+- [kamel5] Change copy for recordings
+- [kamel5] Delete debugging
+
 2019-03-13: Version 2.0.2
 - [kamel5] Deactivate Copy for recordings
 
