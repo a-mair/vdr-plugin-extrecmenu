@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# ---> CONFIGURATION AT LINE 83 <---
+# ---> CONFIGURATION AT LINE 48 <---
 #
 # MANUAL:
 # -------
@@ -49,18 +49,23 @@
 
 # Mountpoint, the same as in fstab
 MOUNTPOINT="/mnt/archive-hdd" # no trailing '/'
+
 # Log warnings/errors in syslog. 1 = yes, 0 = no.
 SYSLOG=1
 
 # Create a length.vdr after mounting the Archive-HDD for the played recording. 1 = yes, 0 = no.
 # Only for non-vfat and with index.vdr only on Archive-HDD.
 GETLENGTH=1
+
 # Put debug infos in file $DEBUGLOG. Only if $DEBUG=1.
 DEBUG=0
 DEBUGLOG="/tmp/hddarchive.sh-debug.log"
+
+# VDR settings file to get $VIDEO (path to /video)
 VDRSETTINGSFILE=/etc/conf.d/vdr
 
 #</Configuration>
+
 # No changes needed after this mark
 
 # read config file
@@ -244,12 +249,29 @@ mount)
 		fi
 		
 		# If wanted, create length.vdr
-		if [ $GETLENGTH -eq 1 -a ! -s "${REC}/length.vdr" -a -L "${REC}/index.vdr" ]; then
-			 echo $(( $(stat -L -c %s "${REC}/index.vdr")/12000 )) > "${REC}/length.vdr"
+		if [ $GETLENGTH -eq 1 -a ! -s "${REC}/length.vdr" ]; then
+			if [ -s "${REC}/info" ]; then
+				framerate=$(grep -e "^F " "${REC}/info" | head -n 1 | cut -d " " -f 2)
+			elif [ -s "${REC}/info.vdr" ]; then
+				framerate=$(grep -e "^F " "${REC}/info.vdr" | head -n 1 | cut -d " " -f 2)
+			else
+				framerate="25"
+			fi
+			
+			if [ -L "${REC}/index" ]; then
+				size=$(stat -L -c %s "${REC}/index")
+			elif [ -L "${REC}/index.vdr" ]; then
+				size=$(stat -L -c %s "${REC}/index.vdr")
+			else
+				size="0"
+			fi
+			
+			if [ $framerate -ne "0" ]; then
+				length=$(( (( $size / (8 * $framerate)) + 30 ) / 60))
+				echo $length > "${REC}/length.vdr"
+			fi
 		fi
-		if [ $GETLENGTH -eq 1 -a ! -s "${REC}/length.vdr" -a -L "${REC}/index" ]; then
-			 echo $(( $(stat -L -c %s "${REC}/index")/12000 )) > "${REC}/length.vdr"
-		fi
+		
 	else
 		if [ ! "$(sudo -l | egrep "\(root\) NOPASSWD: /bin/mount")" -o ! "$(sudo -l | egrep "\(root\) NOPASSWD: /bin/umount")" ]; then
 			log error "you must configure sudo and allow $(whoami) to use mount/umount!"
@@ -297,7 +319,7 @@ umount)
 	fi
 	;;
 *)
-# Output help
+	# Output help
 	log error "\nWrong action $ACTION."
 	call
 	;;

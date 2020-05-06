@@ -7,7 +7,7 @@
 # EMail:		vejoun at toppoint dot de
 # WWW:          	http://www.constabel.net/vdr/scripts.de.htm
 #
-# ---> CONFIGURATION AT LINE 83 <---
+# ---> CONFIGURATION AT LINE 98 <---
 #
 # MANUAL:
 # -------
@@ -119,15 +119,16 @@ DEBUGLOG="/tmp/dvdarchive.sh-debug.log"
 
 #</Configuration>
 
-# read config file
-. /etc/vdr/dvdarchive.conf
-
-#
 # No changes needed after this mark
+
+# read config file
+if [ -f /etc/vdr/dvdarchive.conf ]; then
+    . /etc/vdr/dvdarchive.conf
+fi
+
 
 # Remove trailing slash
 MOUNTPOINT="$(echo "${MOUNTPOINT}" | sed -e 's/\/$//')"
-
 if [ -L "$MOUNTPOINT" ]; then
 	MOUNTPOINTT="$(find "$MOUNTPOINT" -printf "%l")"
 else
@@ -144,7 +145,6 @@ fi
 ACTION="$1"
 REC="$2"
 NAME="$3"
-
 if [ "$ACTION" = "mount" -a -z "$NAME" ]; then
 	NAME="basename ${REC})"
 fi
@@ -161,34 +161,34 @@ call() {
 # function to log messages
 log() {
 	case "$1" in
-	      info)
-	   	echo -e "INFO: $2"
-	   	[ $SYSLOG -eq 1 ] && logger -t "$0" "INFO: $2"
-	   	;;
-	   warning)
-	   	echo -e "WARNING: $2"
-	   	[ $SYSLOG -eq 1 ] && logger -t "$0" "WARNING: $2"
-	   	;;
-	     error)
-	     	echo -e "ERROR: $2"
-	     	[ $SYSLOG -eq 1 ] && logger -t "$0" "ERROR: $2"
-	     	if [ $DEBUG -eq 1 ]; then
-	     		echo "-------" >> $DEBUGLOG
-	 	     	echo -e "Parameters: $ACTION $REC $NAME\n" >> $DEBUGLOG
-	 	     	echo -e "ERROR: $2\n\n" >> $DEBUGLOG
-	 	     	echo -e "Mountpoint: $MOUNTPOINT\nDevice: $DEVICE\n" >> $DEBUGLOG
-	 	     	echo -e "MountpointT: $MOUNTPOINTT\nDeviceT: $DEVICET\n" >> $DEBUGLOG
-	 	     	FSTAB="$(awk '( $1 !~ /^#/ ) && ( $2 == "'$MOUNTPOINT'" || $2 == "'$MOUNTPOINTT'" ) { printf("%s", $0); }' /etc/fstab)"
-	 	     	echo -e "fstab: ${FSTAB}\n" >>$DEBUGLOG
-	 	     	echo -e "Filesystem: $(stat -f -c %T "$REC")\n" >> $DEBUGLOG
-		     	mount >> $DEBUGLOG
-		     	echo >> $DEBUGLOG
-		     	cat /proc/mounts >> $DEBUGLOG
-		     	echo >> $DEBUGLOG
-		     	sudo -l >> $DEBUGLOG
-		fi
-	     	;;
-	esac		
+		info)
+			echo -e "INFO: $2"
+			[ $SYSLOG -eq 1 ] && logger -t "$0" "INFO: $2"
+			;;
+		warning)
+			echo -e "WARNING: $2"
+			[ $SYSLOG -eq 1 ] && logger -t "$0" "WARNING: $2"
+			;;
+		error)
+			echo -e "ERROR: $2"
+			[ $SYSLOG -eq 1 ] && logger -t "$0" "ERROR: $2"
+			if [ $DEBUG -eq 1 ]; then
+				echo "-------" >> $DEBUGLOG
+				echo -e "Parameters: $ACTION $REC $NAME\n" >> $DEBUGLOG
+				echo -e "ERROR: $2\n\n" >> $DEBUGLOG
+				echo -e "Mountpoint: $MOUNTPOINT\nDevice: $DEVICE\n" >> $DEBUGLOG
+				echo -e "MountpointT: $MOUNTPOINTT\nDeviceT: $DEVICET\n" >> $DEBUGLOG
+				FSTAB="$(awk '( $1 !~ /^#/ ) && ( $2 == "'$MOUNTPOINT'" || $2 == "'$MOUNTPOINTT'" ) { printf("%s", $0); }' /etc/fstab)"
+				echo -e "fstab: ${FSTAB}\n" >>$DEBUGLOG
+				echo -e "Filesystem: $(stat -f -c %T "$REC")\n" >> $DEBUGLOG
+				mount >> $DEBUGLOG
+				echo >> $DEBUGLOG
+				cat /proc/mounts >> $DEBUGLOG
+				echo >> $DEBUGLOG
+				sudo -l >> $DEBUGLOG
+			fi
+			;;
+	esac
 }
 
 # Some checks before doing something
@@ -215,16 +215,29 @@ mount)
 		if mount | egrep -q "^$DEVICET"; then
 			log warning "dvd in use (at: check if dvd is in use)"
 		fi
-		# if already mountet, try to umount
+
+		# if already mounted, try to umount
 		log warning "dvd already mounted, try to umount"
 		umount "$MOUNTPOINT" || { log error "dvd umount error (at: dvd already mounted, try to umount)"; exit 1; }
+
 		# unlink broken existing links
 		for LINK in "${REC}/"*.vdr; do
 			if [ -L "$LINK" -a ! -s "$LINK" ]; then
 				rm "$LINK"
 			fi
 		done
+		for LINK in "${REC}/"*.ts; do
+			if [ -L "$LINK" -a ! -s "$LINK" ]; then
+				rm "$LINK"
+			fi
+		done
+		for LINK in "${REC}/"index*; do
+			if [ -L "$LINK" -a ! -s "$LINK" ]; then
+				rm "$LINK"
+			fi
+		done
 	fi
+
 	# mount dvd
  	mount "$MOUNTPOINT" || { log error "dvd mount error (at: mount dvd)"; exit 1; }
  	# is mounted, find recording on dvd
@@ -237,17 +250,23 @@ mount)
 		[ $EJECTWRONG -eq 1 ] && { eject "$DEVICE"; }
 		exit 3
 	fi
+
 	# check if video partition is vfat
 	if [ "$(stat -f -c %T "$REC")" != "vfat" ]; then
+
 		# link index.vdr if not exist
-		if [ ! -e "${REC}/index.vdr" ]; then
-			ln -s "${DIR}/index.vdr" "${REC}/index.vdr" || { log error "could not link index.vdr (at: link index.vdr from dvd to disk)"; }
+		if [ -e "${DIR}/index.vdr"  -a ! -e "${REC}/index.vdr" ]; then
+			ln -s "${DIR}/index.vdr" "${REC}/index.vdr" || { log error "could not link index.vdr (at: link index.vdr from hdd to disk)"; }
 		fi
+		if [ -e "${DIR}/index"      -a ! -e "${REC}/index" ]; then
+			ln -s "${DIR}/index" "${REC}/index" || { log error "could not link index (at: link index from hdd to disk)"; }
+		fi
+
 		# link [0-9]*.vdr files
-		#cp -s "${DIR}"/[0-9]*.vdr "${REC}/"
-		#find "${DIR}"/ -name "[0-9]*.vdr" -exec ln -s "${REC}/$(basename "{}")"
 		for FILE in "${DIR}/"[0-9]*.vdr; do
-			ln -s "$FILE" "${REC}/$(basename "$FILE")"
+			if [ -e "${FILE}" ]; then
+				ln -s "$FILE" "${REC}/$(basename "$FILE")"
+			fi
 		done
 		# error while linking [0-9]*.vdr files?
 		if [ $? -ne 0 ]; then
@@ -262,10 +281,49 @@ mount)
 			done
 			exit 4
 		fi
-		# If wanted, create length.vdr
-		if [ $GETLENGTH -eq 1 -a ! -s "${REC}/length.vdr" -a -L "${REC}/index.vdr" ]; then
-			 echo $(( $(stat -L -c %s "${REC}/index.vdr")/12000 )) > "${REC}/length.vdr"
+		for FILE in "${DIR}/"[0-9]*.ts; do
+			if [ -e "${FILE}" ]; then
+				ln -s "$FILE" "${REC}/$(basename "$FILE")"
+			fi
+		done
+		# error while linking [0-9]*.ts files?
+		if [ $? -ne 0 ]; then
+			log error "error while linking [0-9]*.ts"
+			# umount hdd bevor unlinking
+			umount "$MOUNTPOINT" || { log error "hdd umount error (at: error while linking)"; exit 1; }
+			# unlink broken links
+			for LINK in "${REC}/"*.ts; do
+				if [ -L "$LINK" -a ! -s "$LINK" ]; then
+					rm "$LINK"
+				fi
+			done
+			exit 4
 		fi
+		
+		# If wanted, create length.vdr
+		if [ $GETLENGTH -eq 1 -a ! -s "${REC}/length.vdr" ]; then
+			if [ -s "${REC}/info" ]; then
+				framerate=$(grep -e "^F " "${REC}/info" | head -n 1 | cut -d " " -f 2)
+			elif [ -s "${REC}/info.vdr" ]; then
+				framerate=$(grep -e "^F " "${REC}/info.vdr" | head -n 1 | cut -d " " -f 2)
+			else
+				framerate="25"
+			fi
+			
+			if [ -L "${REC}/index" ]; then
+				size=$(stat -L -c %s "${REC}/index")
+			elif [ -L "${REC}/index.vdr" ]; then
+				size=$(stat -L -c %s "${REC}/index.vdr")
+			else
+				size="0"
+			fi
+			
+			if [ $framerate -ne "0" ]; then
+				length=$(( (( $size / (8 * $framerate)) + 30 ) / 60))
+				echo $length > "${REC}/length.vdr"
+			fi
+		fi
+		
 	else
 		if [ ! "$(sudo -l | egrep "\(root\) NOPASSWD: /bin/mount")" -o ! "$(sudo -l | egrep "\(root\) NOPASSWD: /bin/umount")" ]; then
 			log error "you must configure sudo and allow $(whoami) to use mount/umount!"
@@ -290,7 +348,17 @@ umount)
 		# is mounted, umount dvd bevor unlinking
 		umount "$MOUNTPOINT" || { log error "dvd umount error (at: is mounted, umount dvd bevor unlinking)"; exit 1; }
 		# unlink broken links
+		for LINK in "${REC}/"index*; do
+			if [ -L "$LINK" -a ! -s "$LINK" ]; then
+				rm "$LINK"
+			fi
+		done
 		for LINK in "${REC}/"*.vdr; do
+			if [ -L "$LINK" -a ! -s "$LINK" ]; then
+				rm "$LINK"
+			fi
+		done
+		for LINK in "${REC}/"*.ts; do
 			if [ -L "$LINK" -a ! -s "$LINK" ]; then
 				rm "$LINK"
 			fi
@@ -304,11 +372,11 @@ umount)
 	# If wanted, eject dvd
 	[ $EJECTUMOUNT -eq 1 ] && { eject "$DEVICE"; }
 	;;
-     *)
-     	# Output help
-        log error "\nWrong action $ACTION."
-        call
-        ;;
+*)
+	# Output help
+	log error "\nWrong action $ACTION."
+	call
+	;;
 esac
 
 exit 0
