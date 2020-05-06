@@ -1799,7 +1799,7 @@ bool myMenuRecordings::MountHDD(const char *Name)
         }
      fclose(f);
      }
-  if (Interface->Confirm(tr("Please attach Archive-HDD %s"), *hddnr)) {
+  if (Interface->Confirm(cString::sprintf(tr("Please attach Archive-HDD %s"), hddnr))) {
      // recording is an archive hdd
      strcpy(path, Name);
      name = strrchr(path, '/') + 1;
