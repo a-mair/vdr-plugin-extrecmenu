@@ -28,4 +28,7 @@ class Icons
     static const char* HDD()              {return IsUTF8 ? "\ue01c" : "\x9c";}
     static const char* StarFull()         {return IsUTF8 ? "\ue018" : "\x98";}
     static const char* StarHalf()         {return IsUTF8 ? "\ue019" : "\x99";}
+    static const char* EyeHalf()          {return IsUTF8 ? "\ue01d" : "\x9d";}
+    static const char* EyeFull()          {return IsUTF8 ? "\ue01e" : "\x9e";}
+    static const char* EyeClosed()        {return IsUTF8 ? "\ue01f" : "\x9f";}
 };

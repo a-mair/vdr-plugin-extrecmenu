@@ -1,0 +1,15 @@
+# $Id: reccmds.custom.conf 594 2008-04-20 19:41:35Z zzam $
+# here you can insert your own commands for the commands
+# sub menue of a recording in vdr.
+#
+#Syntax:
+#  title : command
+#
+#Example:
+# search ads : /usr/bin/noad nice
+#
+'Gesehen-Status' ändern {
+ komplett gesehen: /usr/share/vdr/bin/vdr-set-watch-state.sh 2
+ halb gesehen: /usr/share/vdr/bin/vdr-set-watch-state.sh 1
+ noch nicht gesehen: /usr/share/vdr/bin/vdr-set-watch-state.sh 0
+}

@@ -1140,7 +1140,28 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                        rated--;
                        }
                     }
+                 in.close();
+                 }
+              else {
+                 // get watch state from file 'watched.vdr'
+                 buffer = filename;
+                 buffer += "/watched.vdr";
+                 ifstream in(buffer.c_str());
+                 if(in) {
+                    if(!in.eof())
+                       getline(in,buffer);
+                    int watched = atoi(buffer.c_str());
+                    if (watched == 1) {
+                       sbuffer << Icons::EyeHalf();
+                       }
+                    else if (watched == 2) {
+                       sbuffer << Icons::EyeClosed();
+                       }
+                    else if (watched == 3) {
+                       sbuffer << Icons::EyeFull();
+                       }
                     in.close();
+                    }
                  }
               }
            if (mysetup.RecListColumn[i].Type == COLTYPE_FILE || mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {

@@ -1,0 +1,24 @@
+The watchstate feature of the extrecmenu plugin gives the possibility
+to see,
+(1) if a recording has not been watched completely,
+(2) has been watch completely up to the end of the recording or
+(3) if a recording has been watched longer than the regular end,
+    because You have been fall asleep.
+
+State (3) is assumed, if a recordings has been played up to the total end of an uncutted recording.
+In case recording is already cutted, the differentiation between (2) and (3) is done by the time,
+the replay of the recording is stopped:
+If a replay is stopped some seconfs before the end of the recording, (2) is assumed,
+if the replay runs up to the end, (3) is assumed
+
+This feature requires a patch for vdr
+
+
+Installation
+============
+
+1. apply vdr-2.3.8_50_watchstate.patch to vdr
+2. Copy ./vdr-set-watch-state.sh to Your local file system
+3. Edit your reccmds.conf file: add entries to rate a recording.
+   You may want to use ./reccmds/reccmds.watchstate.conf as a starting point.
+   Modify the path to vdr-set-watch-state.sh (if neccessary)

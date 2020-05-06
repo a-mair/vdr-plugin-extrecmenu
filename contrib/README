@@ -25,6 +25,10 @@ reclist
 -------------------------------------------------------------------------------
 see reclist/README
 
+watchstate
+-------------------------------------------------------------------------------
+see watchstate/README
+
 vdr-getcountryfrominfo.sh + vdr-getyearfrominfo.sh
 -------------------------------------------------------------------------------
 sample scripts to get the country/year out of the info file

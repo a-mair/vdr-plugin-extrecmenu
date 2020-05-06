@@ -1,0 +1,86 @@
+diff -Nurb vdr-2.3.8-org/dvbplayer.c vdr-2.3.8/dvbplayer.c
+--- vdr-2.3.8-org/dvbplayer.c	2017-08-12 13:10:45.000000000 +0200
++++ vdr-2.3.8/dvbplayer.c	2017-08-12 13:25:03.920715359 +0200
+@@ -14,6 +14,7 @@
+ #include "ringbuffer.h"
+ #include "thread.h"
+ #include "tools.h"
++#include <libgen.h>
+ 
+ // --- cPtsIndex -------------------------------------------------------------
+ 
+@@ -273,6 +274,7 @@
+   bool NextFile(uint16_t FileNumber = 0, off_t FileOffset = -1);
+   int Resume(void);
+   bool Save(void);
++  char *watchedfilename;
+ protected:
+   virtual void Activate(bool On);
+   virtual void Action(void);
+@@ -370,6 +372,8 @@
+   else if (PauseLive)
+      framesPerSecond = cRecording(FileName).FramesPerSecond(); // the fps rate might have changed from the default
+ #endif /* PERMASHIFT_V1 */
++  watchedfilename = MALLOC (char, strlen(FileName) + 13);
++  sprintf (watchedfilename, "%s/watched.vdr", FileName);
+ }
+ 
+ cDvbPlayer::~cDvbPlayer()
+@@ -380,6 +384,7 @@
+   delete index;
+   delete fileName;
+   delete ringBuffer;
++  delete watchedfilename;
+   // don't delete marks here, we don't own them!
+ }
+ 
+@@ -453,9 +458,48 @@
+ {
+   if (index) {
+      int Index = ptsIndex.FindIndex(DeviceGetSTC());
++     // dsyslog("WATCHSTATE. Index :%d, index->Last: %d, fps: %d", Index, index->Last(), int(round(framesPerSecond)));
+      if (Index >= 0) {
+-#ifdef USE_RESUMERESET
+         int backup = int(round(RESUMEBACKUP * framesPerSecond));
++        if (Index >= backup) {
++          // recording shall be considered as 'partly viewed', 'viewed' or 'fall in sleep'
++          int watchstate = 1; // 'partly viewed'
++          if (Index >= index->Last() - int(round(1 * framesPerSecond))) {
++            watchstate = 2; // 'fall in sleep'
++          } else if (Index >= index->Last() - int(round(60 * framesPerSecond))) {
++            watchstate = 3; // 'viewed'
++          }
++          // dsyslog("WATCHSTATE: %d, fileName: %s, ", watchstate, watchedfilename);
++
++          FILE* f = fopen(watchedfilename, "r");
++          if (f) {
++            char line [3];
++            int oldwatchstate = 0;
++            if (fgets(line, 3, f) != NULL)
++              oldwatchstate = atoi(line);
++            fclose(f);
++            if (oldwatchstate<watchstate) {
++              dsyslog("WATCHSTATE increased from %d to %d.", oldwatchstate, watchstate);
++              f = fopen(watchedfilename, "w");
++              if (f) {
++                fprintf(f, "%d\n", watchstate);
++                fclose(f);
++              }
++            } else {
++              dsyslog("WATCHSTATE not changed. oldwatchstate: %d, watchstate: %d", oldwatchstate, watchstate);
++            }
++          } else {
++            f = fopen(watchedfilename, "w");
++            if (f) {
++              fprintf(f, "%d\n", watchstate);
++              fclose(f);
++              dsyslog("WATCHSTATE created. watchstate: %d", watchstate);
++            }
++          }
++        // } else {
++        //   dsyslog("WATCHSTATE: NONE, fileName: %s, ", watchedfilename);
++        }
++#ifdef USE_RESUMERESET
+         if (Index >= index->Last() - backup)
+            Index = index->GetNextIFrame(0, true);
+         else {
