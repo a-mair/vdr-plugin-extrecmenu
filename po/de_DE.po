@@ -16,6 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=ISO-8859-15\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+
 msgid "Extended recordings menu"
 msgstr "Erweitertes Aufzeichnungs-Menü"
 
@@ -28,53 +29,24 @@ msgstr "Kopieren"
 msgid "Button$Move"
 msgstr "Verschieben"
 
-msgid "[base dir]"
-msgstr "[Stammverzeichnis]"
+#, c-format
+msgid "Copy entire folder containing %d recordings?"
+msgstr "Ganzen Ordner mit %d Aufnahmen kopieren?"
 
-msgid "Name"
-msgstr "Name"
+msgid "Error while copying folder!"
+msgstr "Fehler beim Kopieren des Ordners!"
 
-msgid "Button$Folder"
-msgstr "Ordner"
+msgid "Error while copying folder/name!"
+msgstr "Fehler beim Kopieren des Ordners bzw. Namens!"
 
-msgid "Button$Cancel cutting"
-msgstr "Schnitt abbrechen"
-
-msgid "Button$Stop cutting"
-msgstr "Schnitt beenden"
-
-msgid "Button$Cancel moving"
-msgstr "Verschieben abbrechen"
-
-msgid "Button$Stop moving"
-msgstr "Verschieben beenden"
-
-msgid "Button$Cancel copying"
-msgstr "Kopieren abbrechen"
-
-msgid "Button$Stop copying"
-msgstr "Kopieren beenden"
-
-msgid "Button$Delete marks"
-msgstr "Marken löschen"
-
-msgid "Recording vanished!"
-msgstr "Die Aufnahme ist verschwunden!"
-
-msgid "Button$Play"
-msgstr "Wiedergabe"
-
-msgid "Button$Rewind"
-msgstr "Anfang"
+msgid "Button$Details"
+msgstr "Details"
 
 msgid "Button$Back"
 msgstr "Zurück"
 
 msgid "Path"
 msgstr "Pfad"
-
-msgid "Channel"
-msgstr "Kanal"
 
 msgid "Size"
 msgstr "Größe"
@@ -85,20 +57,26 @@ msgstr "Fehler beim Einhängen der DVD!"
 msgid "Error while mounting Archive-HDD!"
 msgstr "Fehler beim Einhängen der Archiv-HDD!"
 
+msgid "Deleted Recordings"
+msgstr "Gelöschte Aufnahmen"
+
+msgid "Button$RECORDINGS"
+msgstr "AUFNAHMEN"
+
+msgid "Button$Undelete"
+msgstr "Wiederherstellen"
+
+msgid "Button$Destroy"
+msgstr "Löschen"
+
+msgid "Button$Rename"
+msgstr "Umbenennen"
+
 msgid "Button$UNDELETE"
 msgstr ""
 
 msgid "Button$Commands"
 msgstr "Befehle"
-
-msgid "Button$Open"
-msgstr "Öffnen"
-
-msgid "Button$Edit"
-msgstr "Editieren"
-
-msgid "Button$Info"
-msgstr "Info"
 
 #, c-format
 msgid "Please attach Archive-HDD %s"
@@ -132,8 +110,14 @@ msgstr "Aufnahme auf DVD nicht gefunden!"
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr "Skript 'dvdarchive.sh' wurde nicht gefunden!"
 
-msgid "Recording is being edited - really delete?"
-msgstr "Aufnahme wird gerade bearbeitet - trotzdem löschen?"
+msgid "Restore recording?"
+msgstr "Aufnahme wiederherstellen?"
+
+msgid "Error while removing recording!"
+msgstr "Fehler beim Löschen der Aufnahme!"
+
+msgid "Error while restoring recording!"
+msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
 
 msgid "no"
 msgstr "Nein"
@@ -143,12 +127,6 @@ msgstr "Original"
 
 msgid "per file system"
 msgstr "Pro Dateisystem"
-
-msgid "Button$Rename"
-msgstr "Umbenennen"
-
-msgid "Button$Delete"
-msgstr "Löschen"
 
 msgid "Show nr. of new recordings of a directory"
 msgstr "Anzahl der neuen Aufn. eines Ordners anzeigen"
@@ -183,14 +161,8 @@ msgstr "Springe zur zuletzt abgespielten Aufnahme"
 msgid "Call plugin after playback"
 msgstr "Nach Wiedergabe Plugin aufrufen"
 
-msgid "Limit bandwidth for move recordings"
-msgstr "Bandbreite beim Verschieben begrenzen"
-
 msgid "Use VDR's recording info menu"
 msgstr "VDRs Aufzeichnungs-Info-Menü benutzen"
-
-msgid "Use cutter queue"
-msgstr "Schnittwarteschlange benutzen"
 
 msgid "--none--"
 msgstr "--leer--"
@@ -243,6 +215,9 @@ msgstr "Breite"
 msgid "Alignment"
 msgstr "Ausrichtung"
 
+msgid "Name"
+msgstr "Name"
+
 msgid "Filename"
 msgstr "Dateiname"
 
@@ -254,24 +229,3 @@ msgstr "Name der Aufzeichnung"
 
 msgid "(fixed to the last position)"
 msgstr "(fest auf letzter Position)"
-
-msgid "Button$RECORDINGS"
-msgstr "AUFNAHMEN"
-
-msgid "Button$Undelete"
-msgstr "Wiederherstellen"
-
-msgid "Button$Destroy"
-msgstr "Löschen"
-
-msgid "Restore recording?"
-msgstr "Aufnahme wiederherstellen?"
-
-msgid "Error while removing recording!"
-msgstr "Fehler beim Löschen der Aufnahme!"
-
-msgid "Error while restoring recording!"
-msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
-
-msgid "Delete recording?"
-msgstr "Aufnahme löschen?"

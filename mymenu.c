@@ -215,18 +215,18 @@ void myMenuFolder::SetHelpKeys(void)
   if (NewHelpKeys != helpKeys) {
      helpKeys = NewHelpKeys;
      if (whatToDo == 3)
-        SetHelp(trVDR("Button$Cancel"),
+        SetHelp(tr("Button$Cancel"),
                 trVDR("Button$New"),
                 firstFolder ? trVDR("Button$Delete")
                             : NULL,
                 firstFolder ? tr("Button$Copy")
                             : NULL);
      else if (whatToDo == 2)
-        SetHelp(trVDR("Button$Cancel"),
+        SetHelp(tr("Button$Cancel"),
                 trVDR("Button$New"),
                 firstFolder ? trVDR("Button$Delete")
                             : NULL,
-                firstFolder ? trVDR("Button$Move")
+                firstFolder ? tr("Button$Move")
                             : NULL);
      else
         SetHelp(NewHelpKeys > 0 ? trVDR("Button$Open")
@@ -485,11 +485,11 @@ void myMenuPathEdit::SetHelpKeys(void)
 //     buttonAction = actionCancel = ((pathIsInUse & ruPending) != 0) ? tr("Button$Cancel copying") : tr("Button$Stop copying");
   if (doAll)
      if (extraAction)
-        buttonAction = doCopy = trVDR("Button$Move");
+        buttonAction = doCopy = tr("Button$Move");
      else
-        buttonAction = doMove = trVDR("Button$Copy");
-  SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit path"), (doCopy || doMove) ? "(" : "", (pathIsInUse || actionCancel) ? "" : doCopy ? trVDR("Button$Copy") : trVDR("Button$Move"), (doCopy || doMove) ? ")" : ""));
-//  SetTitle((pathIsInUse || doAll) ? tr("Edit path") : doCopy ? tr("Edit path (Copy)") : tr("Edit path (Move)"));
+        buttonAction = doMove = tr("Button$Copy");
+  SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit path"), (doCopy || doMove) ? "(" : "", (pathIsInUse || actionCancel) ? "" : doCopy ? tr("Button$Copy") : tr("Button$Move"), (doCopy || doMove) ? ")" : ""));
+//  SetTitle((pathIsInUse || doAll) ? trVDR("Edit path") : doCopy ? tr("Edit path (Copy)") : tr("Edit path (Move)"));
   Display();
   SetHelp(buttonFolder,
           NULL,
@@ -527,7 +527,7 @@ eOSState myMenuPathEdit::ApplyChanges(void)
      LOCK_RECORDINGS_READ;
      NumRecordings = Recordings->GetNumRecordingsInPath(path);
      }
-     if (NumRecordings > 1 && !Interface->Confirm(doCopy ? cString::sprintf(trVDR("Copy entire folder containing %d recordings?"), NumRecordings)
+     if (NumRecordings > 1 && !Interface->Confirm(doCopy ? cString::sprintf(tr("Copy entire folder containing %d recordings?"), NumRecordings)
                                                          : cString::sprintf(trVDR("Move entire folder containing %d recordings?"), NumRecordings)))
         return osContinue;
      bool Error = false;
@@ -542,7 +542,7 @@ eOSState myMenuPathEdit::ApplyChanges(void)
         }
 #endif
         if (Error) {
-           Skins.Message(mtError, trVDR("Error while copying folder!"));
+           Skins.Message(mtError, tr("Error while copying folder!"));
            return osContinue;
            }
         }
@@ -666,7 +666,7 @@ void myMenuRecordingEdit::Set(void)
 void myMenuRecordingEdit::SetHelpKeys(void)
 {
   if (doAll)
-     buttonFolder = !recordingIsInUse ? tr("Button$Folder") : NULL;
+     buttonFolder = !recordingIsInUse ? trVDR("Button$Folder") : NULL;
   buttonAction = NULL;
   buttonExtraAction = NULL;
   buttonDeleteMarks = NULL;
@@ -675,21 +675,21 @@ void myMenuRecordingEdit::SetHelpKeys(void)
   doCopy = NULL;
   doMove = NULL;
   if ((recordingIsInUse & ruCut) != 0)
-     buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? tr("Button$Cancel cutting") : tr("Button$Stop cutting");
+     buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? trVDR("Button$Cancel cutting") : trVDR("Button$Stop cutting");
   else if ((recordingIsInUse & ruMove) != 0)
-     buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? tr("Button$Cancel moving") : tr("Button$Stop moving");
+     buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? trVDR("Button$Cancel moving") : trVDR("Button$Stop moving");
   else if ((recordingIsInUse & ruCopy) != 0)
-     buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? tr("Button$Cancel copying") : tr("Button$Stop copying");
+     buttonAction = actionCancel = ((recordingIsInUse & ruPending) != 0) ? trVDR("Button$Cancel copying") : trVDR("Button$Stop copying");
   else if (recording->HasMarks()) {
      buttonAction = doCut = trVDR("Button$Cut");
-     buttonDeleteMarks = tr("Button$Delete marks");
+     buttonDeleteMarks = trVDR("Button$Delete marks");
      }
   if (doAll)
      if (extraAction)
-        buttonExtraAction = doCopy = trVDR("Button$Move");
+        buttonExtraAction = doCopy = tr("Button$Move");
      else
-        buttonExtraAction = doMove = trVDR("Button$Copy");
-  SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit recording"), (doCopy || doMove) ? "(" : "", (actionCancel || recordingIsInUse || doName || doRest) ? "" : doCopy ? trVDR("Button$Copy") : trVDR("Button$Move"), (doCopy || doMove) ? ")" : ""));
+        buttonExtraAction = doMove = tr("Button$Copy");
+  SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit recording"), (doCopy || doMove) ? "(" : "", (actionCancel || recordingIsInUse || doName || doRest) ? "" : doCopy ? tr("Button$Copy") : tr("Button$Move"), (doCopy || doMove) ? ")" : ""));
   Display();
   SetHelp(buttonFolder,
           buttonAction,
@@ -804,7 +804,7 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
 #ifdef COPYRECORDING
         if (!Recording->CopyName(NewName)) {
            StateKey.Remove(Modified);
-           Skins.Message(mtError, trVDR("Error while copying folder/name!"));
+           Skins.Message(mtError, tr("Error while copying folder/name!"));
            return osContinue;
            }
 #endif
@@ -871,7 +871,7 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
   withButtons = WithButtons;
   deletedRecording = DeletedRecording;
   if(withButtons)
-    SetHelp(tr("Button$Play"), tr("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
+    SetHelp(trVDR("Button$Play"), trVDR("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
 }
 
 bool myMenuRecording::RefreshRecording(void)
@@ -885,7 +885,7 @@ bool myMenuRecording::RefreshRecording(void)
         }
      else {
         recordingsStateKey.Remove();
-        Skins.Message(mtWarning, tr("Recording vanished!"));
+        Skins.Message(mtWarning, trVDR("Recording vanished!"));
         return false;
         }
      if (mysetup.UseVDRsRecInfoMenu)
@@ -925,15 +925,15 @@ void myMenuRecording::Display(void)
     string recname = recording->Name();
     string::size_type i = recname.rfind('~');
     if (i != string::npos)
-       text << tr("Name") << ": " << recname.substr(i+1,recname.length()) << "\n"
+       text << trVDR("Name") << ": " << recname.substr(i+1,recname.length()) << "\n"
             << tr("Path") << ": " << recname.substr(0,i) << "\n";
     else
-       text << tr("Name") << ": " << recname << "\n";
+       text << trVDR("Name") << ": " << recname << "\n";
 
     {
     LOCK_CHANNELS_READ;
     if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID()))
-       text << tr("Channel") << ": " << *ChannelString(channel,0) << "\n";
+       text << trVDR("Channel") << ": " << *ChannelString(channel,0) << "\n";
     }
 
     int recmb = DirSizeMB(recording->FileName());
@@ -1488,7 +1488,7 @@ void myMenuRecordings::Title()
                                            : hascutter ? Icons::Scissor()
                                                        : "",
                                base ? base
-                                    : delRecMenu ? trVDR("Deleted Recordings")
+                                    : delRecMenu ? tr("Deleted Recordings")
                                                  : trVDR("Recordings"),
                                minutes/60, minutes%60, trVDR("free")));
      }
@@ -1498,7 +1498,7 @@ void myMenuRecordings::Title()
                                            : hascutter ? Icons::Scissor()
                                                        : "",
                                base ? base
-                                    : delRecMenu ? trVDR("Deleted Recordings")
+                                    : delRecMenu ? tr("Deleted Recordings")
                                                  : trVDR("Recordings")));
 }
 
@@ -1545,7 +1545,7 @@ void myMenuRecordings::SetHelpKeys(void)
            switch (newhelpkeys) {
               case 0: SetHelp(NULL); break;
               case 1: SetHelp(tr("Button$RECORDINGS")); break;
-              case 2: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"), tr("Button$Info"));
+              case 2: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"), trVDR("Button$Info"));
               }
         else if (newhelpkeys != helpkeys  || EditMenu != editMenu || deletedrec != deletedRec) {
            switch (newhelpkeys) {
@@ -1553,11 +1553,11 @@ void myMenuRecordings::SetHelpKeys(void)
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingDirCommands.Count() ? tr("Button$Commands")
-                                                                                          : tr("Button$Open");
+                                                                                          : trVDR("Button$Open");
                       buttonGreen  = editMenu ? tr("Button$Move")
                                               : NULL;
                       buttonYellow = editMenu ? NULL
-                                              : tr("Button$Edit");
+                                              : trVDR("Button$Edit");
 #ifdef COPYRECORDING
                       buttonBlue   = editMenu ? tr("Button$Copy")
                                               : NULL;
@@ -1567,48 +1567,48 @@ void myMenuRecordings::SetHelpKeys(void)
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
-                                                                                       : tr("Button$Play");
+                                                                                       : trVDR("Button$Play");
                       buttonGreen  = editMenu ? tr("Button$Move")
-                                              : tr("Button$Rewind");
-                      buttonYellow = editMenu ? tr("Button$Delete")
-                                              : tr("Button$Edit");
+                                              : trVDR("Button$Rewind");
+                      buttonYellow = editMenu ? trVDR("Button$Delete")
+                                              : trVDR("Button$Edit");
 #ifdef COPYRECORDING
                       buttonBlue   = editMenu ? tr("Button$Copy")
-                                              : tr("Button$Info");
+                                              : trVDR("Button$Info");
 #else
                       buttonBlue   = editMenu ? NULL
-                                              : tr("Button$Info");
+                                              : trVDR("Button$Info");
 #endif
                       break;
               case 3: // File Cancel + Info
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
-                                                                                       : tr("Button$Play");
-                      buttonGreen  = tr("Button$Rewind");
+                                                                                       : trVDR("Button$Play");
+                      buttonGreen  = trVDR("Button$Rewind");
                       buttonYellow = tr("Button$Cancel");
-                      buttonBlue   = tr("Button$Info");
+                      buttonBlue   = trVDR("Button$Info");
                       break;
               case 4: // File + Original Info
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
-                                                                                       : tr("Button$Play");
-                      buttonGreen  = tr("Button$Rewind");
-                      buttonYellow = editMenu ? tr("Button$Delete")
-                                              : tr("Button$Edit");
+                                                                                       : trVDR("Button$Play");
+                      buttonGreen  = trVDR("Button$Rewind");
+                      buttonYellow = editMenu ? trVDR("Button$Delete")
+                                              : trVDR("Button$Edit");
                       break;
               case 5: // File + Cancel + Original Info
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
-                                                                                       : tr("Button$Play");
-                      buttonGreen  = tr("Button$Rewind");
+                                                                                       : trVDR("Button$Play");
+                      buttonGreen  = trVDR("Button$Rewind");
                       buttonYellow = tr("Button$Cancel");
                       break;
               case 6: // Directory Cancel
                       buttonRed    = deletedrec ? tr("Button$UNDELETE")
-                                                : tr("Button$Open");
+                                                : trVDR("Button$Open");
                       buttonYellow = tr("Button$Cancel");
               }
            SetHelp(buttonRed, buttonGreen, buttonYellow, buttonBlue);
@@ -1959,7 +1959,7 @@ eOSState myMenuRecordings::Erase(void)
      if (ri->IsDirectory())
         return osContinue;
      else {
-        if (Interface->Confirm(tr("Delete recording?"))) {
+        if (Interface->Confirm(trVDR("Delete recording?"))) {
            cRecording *recording = ((cRecording *)ri->Recording());
            if (recording) {
               if (recording->Remove()) {
@@ -2014,7 +2014,7 @@ eOSState myMenuRecordings::Delete(void)
         if (const cRecording *Recording = Recordings->GetByName(ri->Recording()->FileName())) {
            FileName = Recording->FileName();
            if (RecordingsHandler.GetUsage(FileName)) {
-              if (!Interface->Confirm(tr("Recording is being edited - really delete?")))
+              if (!Interface->Confirm(trVDR("Recording is being edited - really delete?")))
                  return osContinue;
               }
            }
@@ -2239,7 +2239,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
            return osBack;
      }
      if (Key != kNone)
-        SetHelpKeys();
+        	SetHelpKeys();
      }
   if (EditingActive) {
      if (mysetup.RecRefreshRate > 0 && counter == mysetup.RecRefreshRate) {
