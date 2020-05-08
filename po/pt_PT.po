@@ -3,6 +3,8 @@
 # This file is distributed under the same license as the ExtRecMenu package.
 # Paulo Lopes <pmml@netvita.pt>, 2001
 #
+
+
 msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
@@ -19,79 +21,35 @@ msgstr ""
 msgid "Extended recordings menu"
 msgstr ""
 
-msgid "Rename"
-msgstr ""
-
-msgid "Invalid filename!"
-msgstr ""
-
-msgid "Creating directories failed!"
-msgstr ""
-
-msgid "New folder"
-msgstr ""
-
 msgid "Button$Cancel"
 msgstr ""
 
-msgid "Button$Create"
+msgid "Button$Copy"
 msgstr ""
 
 msgid "Button$Move"
 msgstr ""
 
-msgid "[base dir]"
+#, c-format
+msgid "Copy entire folder containing %d recordings?"
 msgstr ""
 
-msgid "Target filesystem filled - try anyway?"
+msgid "Error while copying folder!"
 msgstr ""
 
-msgid "Moving into own sub-directory not allowed!"
+msgid "Error while copying folder/name!"
 msgstr ""
 
-msgid "Can't get filesystem information"
-msgstr ""
-
-msgid "Details"
-msgstr ""
-
-msgid "Rename/Move failed!"
-msgstr ""
-
-msgid "Cutter queue not empty"
-msgstr ""
-
-msgid "Move recordings in progress"
-msgstr ""
-
-msgid "Can't start editing process!"
-msgstr ""
-
-msgid "Recording already in cutter queue!"
-msgstr ""
-
-msgid "No editing marks defined!"
-msgstr ""
-
-msgid "Added recording to cutter queue"
-msgstr ""
-
-msgid "Button$Play"
-msgstr ""
-
-msgid "Button$Rewind"
+msgid "Button$Details"
 msgstr ""
 
 msgid "Button$Back"
 msgstr ""
 
-msgid "Name"
+msgid "Button$RECORDINGS"
 msgstr ""
 
 msgid "Path"
-msgstr ""
-
-msgid "Channel"
 msgstr ""
 
 msgid "Size"
@@ -103,16 +61,22 @@ msgstr ""
 msgid "Error while mounting Archive-HDD!"
 msgstr ""
 
+msgid "Deleted Recordings"
+msgstr ""
+
+msgid "Button$Undelete"
+msgstr ""
+
+msgid "Button$Destroy"
+msgstr ""
+
+msgid "Button$Rename"
+msgstr ""
+
+msgid "Button$UNDELETE"
+msgstr ""
+
 msgid "Button$Commands"
-msgstr ""
-
-msgid "Button$Open"
-msgstr ""
-
-msgid "Button$Edit"
-msgstr ""
-
-msgid "Button$Info"
 msgstr ""
 
 #, c-format
@@ -147,25 +111,25 @@ msgstr ""
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr ""
 
-msgid "Sort by date"
+msgid "Restore recording?"
 msgstr ""
 
-msgid "Sort by name"
+msgid "Error while removing recording!"
 msgstr ""
 
-msgid "Cancel moving?"
+msgid "Error while restoring recording!"
 msgstr ""
 
-msgid "Button$Rename"
+msgid "Really cancel?"
 msgstr ""
 
-msgid "Button$Delete"
+msgid "no"
 msgstr ""
 
-msgid "ascending"
+msgid "original"
 msgstr ""
 
-msgid "descending"
+msgid "per file system"
 msgstr ""
 
 msgid "Show nr. of new recordings of a directory"
@@ -183,10 +147,10 @@ msgstr ""
 msgid "Set menu category"
 msgstr ""
 
-msgid "Show free disk space for each file system"
+msgid "Show free disk space"
 msgstr ""
 
-msgid "Sorting"
+msgid "Refreshrate of recordings list (s) (0 = off)"
 msgstr ""
 
 msgid "Hide main menu entry"
@@ -201,13 +165,7 @@ msgstr ""
 msgid "Call plugin after playback"
 msgstr ""
 
-msgid "Limit bandwidth for move recordings"
-msgstr ""
-
 msgid "Use VDR's recording info menu"
-msgstr ""
-
-msgid "Use cutter queue"
 msgstr ""
 
 msgid "--none--"
@@ -259,6 +217,9 @@ msgid "Width"
 msgstr ""
 
 msgid "Alignment"
+msgstr ""
+
+msgid "Name"
 msgstr ""
 
 msgid "Filename"

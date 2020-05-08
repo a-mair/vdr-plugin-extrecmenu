@@ -22,80 +22,36 @@ msgstr ""
 msgid "Extended recordings menu"
 msgstr "Laajennettu tallennevalikko"
 
-msgid "Rename"
-msgstr "Nimeä"
-
-msgid "Invalid filename!"
-msgstr "Virheellinen tiedoston nimi!"
-
-msgid "Creating directories failed!"
-msgstr ""
-
-msgid "New folder"
-msgstr "Uusi kansio"
-
 msgid "Button$Cancel"
 msgstr "Peruuta"
 
-msgid "Button$Create"
-msgstr "Luo"
+msgid "Button$Copy"
+msgstr ""
 
 msgid "Button$Move"
 msgstr "Siirrä"
 
-msgid "[base dir]"
-msgstr "[juurihakemisto]"
+#, c-format
+msgid "Copy entire folder containing %d recordings?"
+msgstr ""
 
-msgid "Target filesystem filled - try anyway?"
-msgstr "Kohdepartitio täynnä - yritetäänkö silti?"
+msgid "Error while copying folder!"
+msgstr ""
 
-msgid "Moving into own sub-directory not allowed!"
-msgstr "Siirto omaan alihakemistoon ei ole sallittu!"
+msgid "Error while copying folder/name!"
+msgstr ""
 
-msgid "Can't get filesystem information"
-msgstr "Tiedostojärjestelmän tietojen lukeminen epäonnistui"
-
-msgid "Details"
+msgid "Button$Details"
 msgstr "Lisätiedot"
-
-msgid "Rename/Move failed!"
-msgstr "Nimeäminen/siirto epäonnistui!"
-
-msgid "Cutter queue not empty"
-msgstr "Leikkausjono ei ole tyhjä"
-
-msgid "Move recordings in progress"
-msgstr "Tallenteiden siirto käynnissä"
-
-msgid "Can't start editing process!"
-msgstr ""
-
-msgid "Recording already in cutter queue!"
-msgstr "Tallenne on jo leikkausjonossa!"
-
-msgid "No editing marks defined!"
-msgstr ""
-
-msgid "Added recording to cutter queue"
-msgstr "Tallenne on lisätty leikkausjonoon"
-
-msgid "Button$Play"
-msgstr "Toista"
-
-msgid "Button$Rewind"
-msgstr "Alkuun"
 
 msgid "Button$Back"
 msgstr "Takaisin"
 
-msgid "Name"
+msgid "Button$RECORDINGS"
 msgstr ""
 
 msgid "Path"
 msgstr "Polku"
-
-msgid "Channel"
-msgstr ""
 
 msgid "Size"
 msgstr "Koko"
@@ -104,26 +60,32 @@ msgid "Error while mounting DVD!"
 msgstr "DVD:n avaaminen epäonnistui!"
 
 msgid "Error while mounting Archive-HDD!"
+msgstr "HDD:n avaaminen epäonnistui!"
+
+msgid "Deleted Recordings"
+msgstr ""
+
+msgid "Button$Undelete"
+msgstr ""
+
+msgid "Button$Destroy"
+msgstr ""
+
+msgid "Button$Rename"
+msgstr "Nimeä"
+
+msgid "Button$UNDELETE"
 msgstr ""
 
 msgid "Button$Commands"
 msgstr "Komennot"
 
-msgid "Button$Open"
-msgstr "Avaa"
-
-msgid "Button$Edit"
-msgstr "Muokkaa"
-
-msgid "Button$Info"
-msgstr "Tiedot"
-
 #, c-format
 msgid "Please attach Archive-HDD %s"
-msgstr ""
+msgstr "Laita HDD %s asemaan"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr ""
+msgstr "Tallennetta ei löydy HDD:ltä!"
 
 msgid "Error while linking [0-9]*.vdr!"
 msgstr "Tiedostojen [0-9]*.vdr linkittäminen epäonnistui!"
@@ -132,7 +94,7 @@ msgid "sudo or mount --bind / umount error (vfat system)"
 msgstr "Sudo tai mount --bind / umount -komento epäonnistui (VFAT)!"
 
 msgid "Script 'hddarchive.sh' not found!"
-msgstr ""
+msgstr "'hddarchive.sh'-skriptiä ei löydetä!"
 
 #, c-format
 msgid "Please insert DVD %s"
@@ -150,26 +112,26 @@ msgstr "Tallennetta ei löydy DVD:ltä!"
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr "'dvdarchive.sh'-skriptiä ei löydetä!"
 
-msgid "Sort by date"
-msgstr "Tallenteet järjestetään päivämäärän mukaan"
+msgid "Restore recording?"
+msgstr ""
 
-msgid "Sort by name"
-msgstr "Tallenteet järjestetään nimen mukaan"
+msgid "Error while removing recording!"
+msgstr ""
 
-msgid "Cancel moving?"
-msgstr "Peruutetaanko siirto?"
+msgid "Error while restoring recording!"
+msgstr ""
 
-msgid "Button$Rename"
-msgstr "Nimeä"
+msgid "Really cancel?"
+msgstr ""
 
-msgid "Button$Delete"
-msgstr "Poista"
+msgid "no"
+msgstr ""
 
-msgid "ascending"
-msgstr "nouseva"
+msgid "original"
+msgstr ""
 
-msgid "descending"
-msgstr "laskeva"
+msgid "per file system"
+msgstr ""
 
 msgid "Show nr. of new recordings of a directory"
 msgstr "Näytä uusien tallenteiden lukumäärä"
@@ -186,11 +148,11 @@ msgstr "Merkitse uudet tallenteet symbolilla"
 msgid "Set menu category"
 msgstr ""
 
-msgid "Show free disk space for each file system"
-msgstr "Näytä vapaa levytila jokaisella tiedostojärjestelmällä"
+msgid "Show free disk space"
+msgstr ""
 
-msgid "Sorting"
-msgstr "Järjestys"
+msgid "Refreshrate of recordings list (s) (0 = off)"
+msgstr ""
 
 msgid "Hide main menu entry"
 msgstr "Piilota valinta päävalikosta"
@@ -204,14 +166,8 @@ msgstr "Siirry viimeksi toistettuun tallenteeseen"
 msgid "Call plugin after playback"
 msgstr "Avaa laajennos toiston loputtua"
 
-msgid "Limit bandwidth for move recordings"
-msgstr "Rajoita tallenteiden siirtokaistaa"
-
 msgid "Use VDR's recording info menu"
 msgstr "Käytä alkuperäistä tallenteen tiedot -valikkoa"
-
-msgid "Use cutter queue"
-msgstr ""
 
 msgid "--none--"
 msgstr ""
@@ -264,6 +220,9 @@ msgstr ""
 msgid "Alignment"
 msgstr ""
 
+msgid "Name"
+msgstr ""
+
 msgid "Filename"
 msgstr ""
 
@@ -275,15 +234,3 @@ msgstr ""
 
 msgid "(fixed to the last position)"
 msgstr ""
-
-#~ msgid "Show recording date"
-#~ msgstr "Näytä tallenteen päiväys"
-
-#~ msgid "Show recording time"
-#~ msgstr "Näytä tallenteen ajankohta"
-
-#~ msgid "Show recording length"
-#~ msgstr "Näytä tallenteen kesto"
-
-#~ msgid "Patch font"
-#~ msgstr "Käytä paikattua kirjasinta"

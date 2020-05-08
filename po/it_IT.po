@@ -24,80 +24,36 @@ msgstr ""
 msgid "Extended recordings menu"
 msgstr "Menu registrazioni avanzato"
 
-msgid "Rename"
-msgstr "Rinomina"
-
-msgid "Invalid filename!"
-msgstr "Nome file non valido!"
-
-msgid "Creating directories failed!"
-msgstr "Creazione directory fallita!"
-
-msgid "New folder"
-msgstr "Nuova directory"
-
 msgid "Button$Cancel"
 msgstr "Annulla"
 
-msgid "Button$Create"
-msgstr "Crea"
+msgid "Button$Copy"
+msgstr ""
 
 msgid "Button$Move"
 msgstr "Sposta"
 
-msgid "[base dir]"
-msgstr "[dir. base]"
+#, c-format
+msgid "Copy entire folder containing %d recordings?"
+msgstr ""
 
-msgid "Target filesystem filled - try anyway?"
-msgstr "Destinazione senza spazio - provare comunque?"
+msgid "Error while copying folder!"
+msgstr ""
 
-msgid "Moving into own sub-directory not allowed!"
-msgstr "Spostamento nella sotto directory non permesso!"
+msgid "Error while copying folder/name!"
+msgstr ""
 
-msgid "Can't get filesystem information"
-msgstr "Impossibile ottenere info sulla partizione"
-
-msgid "Details"
+msgid "Button$Details"
 msgstr "Dettagli"
-
-msgid "Rename/Move failed!"
-msgstr "Ridenominazione/Spostamento fallito!"
-
-msgid "Cutter queue not empty"
-msgstr "Coda tagli non vuota"
-
-msgid "Move recordings in progress"
-msgstr "Spostamento registrazioni in corso"
-
-msgid "Can't start editing process!"
-msgstr "Impossibile avviare il processo di modifica!"
-
-msgid "Recording already in cutter queue!"
-msgstr "Registrazione già presente nella coda tagli!"
-
-msgid "No editing marks defined!"
-msgstr "Nessun marcatore di modifica definito!"
-
-msgid "Added recording to cutter queue"
-msgstr "Aggiunta registrazione alla coda tagli"
-
-msgid "Button$Play"
-msgstr "Riproduci"
-
-msgid "Button$Rewind"
-msgstr "Riavvolgi"
 
 msgid "Button$Back"
 msgstr "Indietro"
 
-msgid "Name"
-msgstr "Nome"
+msgid "Button$RECORDINGS"
+msgstr ""
 
 msgid "Path"
 msgstr "Percorso"
-
-msgid "Channel"
-msgstr "Canale"
 
 msgid "Size"
 msgstr "Dimensione"
@@ -108,17 +64,23 @@ msgstr "Errore durante montaggio DVD!"
 msgid "Error while mounting Archive-HDD!"
 msgstr "Errore durante montaggio archivio DVD!"
 
+msgid "Deleted Recordings"
+msgstr ""
+
+msgid "Button$Undelete"
+msgstr ""
+
+msgid "Button$Destroy"
+msgstr ""
+
+msgid "Button$Rename"
+msgstr "Rinomina"
+
+msgid "Button$UNDELETE"
+msgstr ""
+
 msgid "Button$Commands"
 msgstr "Comandi"
-
-msgid "Button$Open"
-msgstr "Apri"
-
-msgid "Button$Edit"
-msgstr "Modifica"
-
-msgid "Button$Info"
-msgstr "Info"
 
 #, c-format
 msgid "Please attach Archive-HDD %s"
@@ -152,26 +114,26 @@ msgstr "Registrazione non trovata nel DVD!"
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr "Script 'dvdarchive.sh non trovato!"
 
-msgid "Sort by date"
-msgstr "Ordina per data"
+msgid "Restore recording?"
+msgstr ""
 
-msgid "Sort by name"
-msgstr "Ordina per nome"
+msgid "Error while removing recording!"
+msgstr ""
 
-msgid "Cancel moving?"
-msgstr "Annullare spostamento?"
+msgid "Error while restoring recording!"
+msgstr ""
 
-msgid "Button$Rename"
-msgstr "Rinomina"
+msgid "Really cancel?"
+msgstr ""
 
-msgid "Button$Delete"
-msgstr "Elimina"
+msgid "no"
+msgstr ""
 
-msgid "ascending"
-msgstr "crescente"
+msgid "original"
+msgstr ""
 
-msgid "descending"
-msgstr "decrescente"
+msgid "per file system"
+msgstr ""
 
 msgid "Show nr. of new recordings of a directory"
 msgstr "Mostra num. nuove reg. directory"
@@ -188,11 +150,11 @@ msgstr "Mostra opzioni nuovo marcatore"
 msgid "Set menu category"
 msgstr ""
 
-msgid "Show free disk space for each file system"
-msgstr "Mostra spazio disponibile partizioni"
+msgid "Show free disk space"
+msgstr "Mostra spazio disponibile"
 
-msgid "Sorting"
-msgstr "Ordinamento"
+msgid "Refreshrate of recordings list (s) (0 = off)"
+msgstr ""
 
 msgid "Hide main menu entry"
 msgstr "Nascondi voce menu principale"
@@ -206,14 +168,8 @@ msgstr "Vai all'ultima reg. riprodotta"
 msgid "Call plugin after playback"
 msgstr "Chiama plugin dopo esecuzione"
 
-msgid "Limit bandwidth for move recordings"
-msgstr "Limita banda spostamento reg."
-
 msgid "Use VDR's recording info menu"
 msgstr "Utilizza menu info reg. di VDR"
-
-msgid "Use cutter queue"
-msgstr "Utilizza coda tagli"
 
 msgid "--none--"
 msgstr "--nessuna--"
@@ -266,6 +222,9 @@ msgstr "Larghezza"
 msgid "Alignment"
 msgstr "Allineamento"
 
+msgid "Name"
+msgstr "Nome"
+
 msgid "Filename"
 msgstr "Nome file"
 
@@ -277,15 +236,3 @@ msgstr "Nome registrazione"
 
 msgid "(fixed to the last position)"
 msgstr "(sistemato nell'ultima posizione)"
-
-#~ msgid "Show recording date"
-#~ msgstr "Mostra data registrazione"
-
-#~ msgid "Show recording time"
-#~ msgstr "Mostra ora registrazione"
-
-#~ msgid "Show recording length"
-#~ msgstr "Mostra durata registrazione"
-
-#~ msgid "Show recording rating"
-#~ msgstr "Mostra valutazione registrazione"

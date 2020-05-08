@@ -3,6 +3,8 @@
 # This file is distributed under the same license as the ExtRecMenu package.
 # Vladimír Bárta <vladimir.barta@k2atmitec.cz>, 2006
 #
+
+
 msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
@@ -19,80 +21,36 @@ msgstr ""
 msgid "Extended recordings menu"
 msgstr "Roz¹íøené menu nahrávek"
 
-msgid "Rename"
-msgstr "Pøejmenovat"
-
-msgid "Invalid filename!"
-msgstr "Chybné jméno souboru!"
-
-msgid "Creating directories failed!"
-msgstr ""
-
-msgid "New folder"
-msgstr "Nový adresáø"
-
 msgid "Button$Cancel"
 msgstr "Zru¹it"
 
-msgid "Button$Create"
-msgstr "Vytvoøit"
+msgid "Button$Copy"
+msgstr ""
 
 msgid "Button$Move"
 msgstr "Pøesunout"
 
-msgid "[base dir]"
-msgstr "[základní adresáø]"
+#, c-format
+msgid "Copy entire folder containing %d recordings?"
+msgstr ""
 
-msgid "Target filesystem filled - try anyway?"
-msgstr "Cílový oddíl je plný - zkusit znovu?"
+msgid "Error while copying folder!"
+msgstr ""
 
-msgid "Moving into own sub-directory not allowed!"
-msgstr "Pøesun do vlastního podadresáøe není povolen!"
+msgid "Error while copying folder/name!"
+msgstr ""
 
-msgid "Can't get filesystem information"
-msgstr "Nelze získat informace o souborovém systémy"
-
-msgid "Details"
+msgid "Button$Details"
 msgstr "Detaily"
-
-msgid "Rename/Move failed!"
-msgstr "Pøejmenování/pøesun selhal!"
-
-msgid "Cutter queue not empty"
-msgstr "Støihová fronta není prázdná"
-
-msgid "Move recordings in progress"
-msgstr "Probíhá pøesouvání nahrávek"
-
-msgid "Can't start editing process!"
-msgstr ""
-
-msgid "Recording already in cutter queue!"
-msgstr "Nahrávka je ji¾ ve støihové frontì!"
-
-msgid "No editing marks defined!"
-msgstr ""
-
-msgid "Added recording to cutter queue"
-msgstr "Nahrávka pøidána do støihové fronty"
-
-msgid "Button$Play"
-msgstr "Pøehrát"
-
-msgid "Button$Rewind"
-msgstr "Na zaèátek"
 
 msgid "Button$Back"
 msgstr "Zpìt"
 
-msgid "Name"
+msgid "Button$RECORDINGS"
 msgstr ""
 
 msgid "Path"
 msgstr "Cesta"
-
-msgid "Channel"
-msgstr ""
 
 msgid "Size"
 msgstr "Velikost"
@@ -103,24 +61,30 @@ msgstr "Chyba bìhem pøipojování DVD!"
 msgid "Error while mounting Archive-HDD!"
 msgstr ""
 
+msgid "Deleted Recordings"
+msgstr ""
+
+msgid "Button$Undelete"
+msgstr ""
+
+msgid "Button$Destroy"
+msgstr ""
+
+msgid "Button$Rename"
+msgstr "Pøejmenovat"
+
+msgid "Button$UNDELETE"
+msgstr ""
+
 msgid "Button$Commands"
 msgstr "Pøíkazy"
 
-msgid "Button$Open"
-msgstr "Otevøít"
-
-msgid "Button$Edit"
-msgstr "Editovat"
-
-msgid "Button$Info"
-msgstr "Info"
-
 #, c-format
 msgid "Please attach Archive-HDD %s"
-msgstr ""
+msgstr "Vlo¾te prosím HDD %s"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr ""
+msgstr "Nahrávka nebyla na HDD nalezena!"
 
 msgid "Error while linking [0-9]*.vdr!"
 msgstr "Chyba pøi spojování [0-9]*.vdr!"
@@ -129,7 +93,7 @@ msgid "sudo or mount --bind / umount error (vfat system)"
 msgstr "sudo nebo mount --bind / umount selhal (VFAT-systém)"
 
 msgid "Script 'hddarchive.sh' not found!"
-msgstr ""
+msgstr "Skript 'hddarchive.sh' nebyl nalezen!"
 
 #, c-format
 msgid "Please insert DVD %s"
@@ -147,26 +111,26 @@ msgstr "Nahrávka nebyla na DVD nalezena!"
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr "Skript 'dvdarchive.sh' nebyl nalezen!"
 
-msgid "Sort by date"
-msgstr "Tøídit podle data"
+msgid "Restore recording?"
+msgstr ""
 
-msgid "Sort by name"
-msgstr "Tøídit podle jména"
+msgid "Error while removing recording!"
+msgstr ""
 
-msgid "Cancel moving?"
-msgstr "Pøeru¹it pøesouvání?"
+msgid "Error while restoring recording!"
+msgstr ""
 
-msgid "Button$Rename"
-msgstr "Pøejmenovat"
+msgid "Really cancel?"
+msgstr ""
 
-msgid "Button$Delete"
-msgstr "Smazat"
+msgid "no"
+msgstr ""
 
-msgid "ascending"
-msgstr "vzestupnì"
+msgid "original"
+msgstr "originální"
 
-msgid "descending"
-msgstr "sestupnì"
+msgid "per file system"
+msgstr ""
 
 msgid "Show nr. of new recordings of a directory"
 msgstr "Zobrazovat poèet nových nahrávek v adresáøi"
@@ -178,16 +142,16 @@ msgid "Items to show in recording list"
 msgstr ""
 
 msgid "Show alternative to new marker"
-msgstr "Zobrazit alternativu k novým znaèkám"
+msgstr ""
 
 msgid "Set menu category"
 msgstr ""
 
-msgid "Show free disk space for each file system"
-msgstr "Zobrazit volné místo pro ka¾dý souborový systém"
+msgid "Show free disk space"
+msgstr ""
 
-msgid "Sorting"
-msgstr "Tøídìní"
+msgid "Refreshrate of recordings list (s) (0 = off)"
+msgstr ""
 
 msgid "Hide main menu entry"
 msgstr "Skrýt polo¾ku v hlavním menu"
@@ -201,14 +165,8 @@ msgstr "Skoèit na poslední pøehrávanou nahrávku"
 msgid "Call plugin after playback"
 msgstr "Návrat do modulu po ukonèení pøehrávání"
 
-msgid "Limit bandwidth for move recordings"
-msgstr "Omezit rychlost pro pøesun nahrávek"
-
 msgid "Use VDR's recording info menu"
 msgstr "Pou¾ívat info menu nahrávek VDR"
-
-msgid "Use cutter queue"
-msgstr ""
 
 msgid "--none--"
 msgstr ""
@@ -261,6 +219,9 @@ msgstr ""
 msgid "Alignment"
 msgstr ""
 
+msgid "Name"
+msgstr ""
+
 msgid "Filename"
 msgstr ""
 
@@ -272,15 +233,3 @@ msgstr ""
 
 msgid "(fixed to the last position)"
 msgstr ""
-
-#~ msgid "Show recording date"
-#~ msgstr "Zobrazit datum nahrávky"
-
-#~ msgid "Show recording time"
-#~ msgstr "Zobrazit èas nahrávky"
-
-#~ msgid "Show recording length"
-#~ msgstr "Zobrazit délku nahrávky"
-
-#~ msgid "Patch font"
-#~ msgstr "Upravit font"

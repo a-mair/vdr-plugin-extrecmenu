@@ -3,6 +3,8 @@
 # This file is distributed under the same license as the ExtRecMenu package.
 # Ruben Nunez Francisco <ruben.nunez@tang-it.com>, 2002
 #
+
+
 msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
@@ -19,80 +21,36 @@ msgstr ""
 msgid "Extended recordings menu"
 msgstr "Menú extendido de grabaciones"
 
-msgid "Rename"
-msgstr "Renombrar"
-
-msgid "Invalid filename!"
-msgstr "¡Fichero inválido!"
-
-msgid "Creating directories failed!"
-msgstr "¡La creación de directorios ha fallado!"
-
-msgid "New folder"
-msgstr "Carpeta nueva"
-
 msgid "Button$Cancel"
 msgstr "Cancelar"
 
-msgid "Button$Create"
-msgstr "Crear"
+msgid "Button$Copy"
+msgstr ""
 
 msgid "Button$Move"
 msgstr "Mover"
 
-msgid "[base dir]"
-msgstr "[directorio base]"
+#, c-format
+msgid "Copy entire folder containing %d recordings?"
+msgstr ""
 
-msgid "Target filesystem filled - try anyway?"
-msgstr "Partición de destino llena - ¿intentar de nuevo?"
+msgid "Error while copying folder!"
+msgstr ""
 
-msgid "Moving into own sub-directory not allowed!"
-msgstr "No está permitido mover dentro del propio subdirectorio"
+msgid "Error while copying folder/name!"
+msgstr ""
 
-msgid "Can't get filesystem information"
-msgstr "No se puede acceder a la información de la partición"
-
-msgid "Details"
+msgid "Button$Details"
 msgstr "Detalles"
-
-msgid "Rename/Move failed!"
-msgstr "¡Renombrar/Mover ha fallado!"
-
-msgid "Cutter queue not empty"
-msgstr "La cola de recortado no está vacía"
-
-msgid "Move recordings in progress"
-msgstr "Se está moviendo la grabación"
-
-msgid "Can't start editing process!"
-msgstr "¡No se puede iniciar el proceso de edición!"
-
-msgid "Recording already in cutter queue!"
-msgstr "¡La grabación está en la cola de recortado!"
-
-msgid "No editing marks defined!"
-msgstr "No definidas marcas de edición"
-
-msgid "Added recording to cutter queue"
-msgstr "Grabación añadida a la cola de recortado"
-
-msgid "Button$Play"
-msgstr "Reproducir"
-
-msgid "Button$Rewind"
-msgstr "Rebobinar"
 
 msgid "Button$Back"
 msgstr "Atrás"
 
-msgid "Name"
-msgstr "Nombre"
+msgid "Button$RECORDINGS"
+msgstr ""
 
 msgid "Path"
 msgstr "Ruta/Camino"
-
-msgid "Channel"
-msgstr "Canal"
 
 msgid "Size"
 msgstr "Tamaño"
@@ -103,17 +61,23 @@ msgstr "¡Error al montar DVD!"
 msgid "Error while mounting Archive-HDD!"
 msgstr "¡Error al montar Archivo-HDD!"
 
+msgid "Deleted Recordings"
+msgstr ""
+
+msgid "Button$Undelete"
+msgstr ""
+
+msgid "Button$Destroy"
+msgstr ""
+
+msgid "Button$Rename"
+msgstr "Renombrar"
+
+msgid "Button$UNDELETE"
+msgstr ""
+
 msgid "Button$Commands"
 msgstr "Comandos"
-
-msgid "Button$Open"
-msgstr "Abrir"
-
-msgid "Button$Edit"
-msgstr "Modificar"
-
-msgid "Button$Info"
-msgstr "Información"
 
 #, c-format
 msgid "Please attach Archive-HDD %s"
@@ -147,26 +111,26 @@ msgstr "¡Grabación no encontrada en el DVD!"
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr "No se encuentra el script 'dvdarchive.sh'"
 
-msgid "Sort by date"
-msgstr "Ordenar por fecha"
+msgid "Restore recording?"
+msgstr ""
 
-msgid "Sort by name"
-msgstr "Ordenar por nombre"
+msgid "Error while removing recording!"
+msgstr ""
 
-msgid "Cancel moving?"
-msgstr "¿Cancelar mover?"
+msgid "Error while restoring recording!"
+msgstr ""
 
-msgid "Button$Rename"
-msgstr "Renombrar"
+msgid "Really cancel?"
+msgstr ""
 
-msgid "Button$Delete"
-msgstr "Borrar"
+msgid "no"
+msgstr ""
 
-msgid "ascending"
-msgstr "Ascendente"
+msgid "original"
+msgstr "original"
 
-msgid "descending"
-msgstr "Descendente"
+msgid "per file system"
+msgstr ""
 
 msgid "Show nr. of new recordings of a directory"
 msgstr "Mostrar el número de nuevas grabaciones"
@@ -183,11 +147,11 @@ msgstr "Mostrar alternativas al nuevo marcador"
 msgid "Set menu category"
 msgstr ""
 
-msgid "Show free disk space for each file system"
-msgstr "Mostrar espacio libre de particiones"
+msgid "Show free disk space"
+msgstr "Mostrar espacio libre"
 
-msgid "Sorting"
-msgstr "Orden de la lista"
+msgid "Refreshrate of recordings list (s) (0 = off)"
+msgstr ""
 
 msgid "Hide main menu entry"
 msgstr "Ocultar en menú principal"
@@ -201,14 +165,8 @@ msgstr "Saltar a la última grabación reproducida"
 msgid "Call plugin after playback"
 msgstr "Llamar al plugin después de reproducir"
 
-msgid "Limit bandwidth for move recordings"
-msgstr "Ancho de banda límite para mover grabaciones"
-
 msgid "Use VDR's recording info menu"
 msgstr "Usar el menú de información del VDR"
-
-msgid "Use cutter queue"
-msgstr "Usar cola para recortar"
 
 msgid "--none--"
 msgstr "--nada--"
@@ -261,6 +219,9 @@ msgstr "Ancho"
 msgid "Alignment"
 msgstr "Alineación"
 
+msgid "Name"
+msgstr "Nombre"
+
 msgid "Filename"
 msgstr "Nombre archivo"
 
@@ -272,9 +233,3 @@ msgstr "Nombre de la grabación"
 
 msgid "(fixed to the last position)"
 msgstr "(fijado en la última posición)"
-
-#~ msgid "Show recording date"
-#~ msgstr "Mostrar la fecha de la grabación"
-
-#~ msgid "Show recording rating"
-#~ msgstr "Mostrar clasificación de la grabación"
