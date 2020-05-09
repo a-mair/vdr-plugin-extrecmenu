@@ -214,21 +214,21 @@ void myMenuFolder::SetHelpKeys(void)
      NewHelpKeys = 1;
   if (NewHelpKeys != helpKeys) {
      helpKeys = NewHelpKeys;
-     if (whatToDo == 3)
+     if (whatToDo == 3) // Copy
         SetHelp(tr("Button$Cancel"),
                 trVDR("Button$New"),
                 firstFolder ? trVDR("Button$Delete")
                             : NULL,
                 firstFolder ? tr("Button$Copy")
                             : NULL);
-     else if (whatToDo == 2)
+     else if (whatToDo == 2) // Move
         SetHelp(tr("Button$Cancel"),
                 trVDR("Button$New"),
                 firstFolder ? trVDR("Button$Delete")
                             : NULL,
                 firstFolder ? tr("Button$Move")
                             : NULL);
-     else
+     else // Name
         SetHelp(NewHelpKeys > 0 ? trVDR("Button$Open")
                                 : NULL,
                 trVDR("Button$New"),
@@ -471,7 +471,7 @@ myMenuPathEdit::myMenuPathEdit(const char *Path, int WhatTodoPath)
 
 void myMenuPathEdit::SetHelpKeys(void)
 {
-  if (whatTodoPath >= 2)
+  if (whatTodoPath >= 2) // Move or Copy
      return;
   if (doAll)
      buttonFolder = !pathIsInUse ? trVDR("Button$Folder") : NULL;
@@ -560,7 +560,7 @@ eOSState myMenuPathEdit::ApplyChanges(void)
            }
         }
      if (doCopy)
-        return  osUserRecCopied;
+        return osUserRecCopied;
      if (strcmp(folder, oldFolder))
         return osUserRecMoved;
      return osUserRecRenamed;
@@ -870,8 +870,10 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
   originalFileName = recording->FileName();
   withButtons = WithButtons;
   deletedRecording = DeletedRecording;
-  if(withButtons)
+  if (withButtons)
     SetHelp(trVDR("Button$Play"), trVDR("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
+  else
+    SetHelp(tr("Button$RECORDINGS"), NULL, NULL, tr("Button$Back"));
 }
 
 bool myMenuRecording::RefreshRecording(void)
@@ -980,17 +982,28 @@ eOSState myMenuRecording::ProcessKey(eKeys Key)
 
   if (state == osUnknown) {
     switch (Key) {
-      case kRed:    if (withButtons)
-                       Key=kOk; // will play the recording, even if recording commands are defined
-      case kGreen:  if (!withButtons)
-                       break;
-                    cRemote::Put(Key, true);
-                    // continue with osBack to close the info menu and process the key
-      case kYellow: return AddSubMenu(new myMenuRecordingEdit(recording, 4));
-      case kOk:     return osBack;
-      case kBlue:   if (withButtons)
+      case kRed:    if (withButtons) {
+                       Key = kOk; // will play the recording, even if recording commands are defined
+                       cRemote::Put(Key, true);
+                       // continue with osBack to close the info menu and process the key
                        return osBack;
-                    break;
+                    } else {
+                       break;
+                    }
+      case kGreen:  if (withButtons) {
+                       cRemote::Put(Key, true);
+                       // continue with osBack to close the info menu and process the key
+                       return osBack;
+                    } else {
+                       break;
+                    }
+      case kYellow: if (withButtons) {
+                       return AddSubMenu(new myMenuRecordingEdit(recording, 4));
+                    } else {
+                       break;
+                    }
+      case kBlue:   return osBack;
+      case kOk:     return osBack;
       default: break;
       }
     }
@@ -1512,29 +1525,25 @@ void myMenuRecordings::SetHelpKeys(void)
   buttonBlue = NULL;
 //  actionCancel = NULL;
   if (!HasSubMenu()) {
-     myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
-     if (ri)
-        Usage = ri->Recording()->IsInUse();
      int newhelpkeys = 0;
+     myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
      if (ri) {
+        Usage = ri->Recording()->IsInUse();
+
         if (ri->IsDirectory()) {
-           if (ri->GetDirIsMoving())
-              newhelpkeys = 6;
-           else
+           if (!ri->GetDirIsMoving())
               newhelpkeys = 1;
+           else
+              newhelpkeys = 2;
            }
         else {
-           newhelpkeys = 2;
+           newhelpkeys = 3;
            if (ri->Recording()) {
-              if (mysetup.UseVDRsRecInfoMenu) {
-                 if (!ri->Recording()->Info()->Title()) {
-                    newhelpkeys = 4;
-                    if (((Usage & ruSrc) != 0 && (Usage & ruMove) != 0) || ((Usage & ruSrc) != 0 && (Usage & ruCut) != 0))
-                       newhelpkeys = 5;
-                    }
+              if ((mysetup.UseVDRsRecInfoMenu) && (!ri->Recording()->Info()->Title())) {
+                 newhelpkeys = 5;
                  }
               if (((Usage & ruSrc) != 0 && (Usage & ruMove) != 0) || ((Usage & ruSrc) != 0 && (Usage & ruCut) != 0))
-                 newhelpkeys = 3;
+                 newhelpkeys++; // => 4 or 6
               }
            }
         {
@@ -1544,8 +1553,12 @@ void myMenuRecordings::SetHelpKeys(void)
         if (delRecMenu)
            switch (newhelpkeys) {
               case 0: SetHelp(NULL); break;
-              case 1: SetHelp(tr("Button$RECORDINGS")); break;
-              case 2: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"), trVDR("Button$Info"));
+              case 1: // 1 - 2 are for directory
+              case 2: SetHelp(tr("Button$RECORDINGS")); break;
+              case 3: // 3 - 6 are for recording
+              case 4:
+              case 5:
+              case 6: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"), trVDR("Button$Info"));
               }
         else if (newhelpkeys != helpkeys  || EditMenu != editMenu || deletedrec != deletedRec) {
            switch (newhelpkeys) {
@@ -1561,9 +1574,18 @@ void myMenuRecordings::SetHelpKeys(void)
 #ifdef COPYRECORDING
                       buttonBlue   = editMenu ? tr("Button$Copy")
                                               : NULL;
+#else
+                      buttonBlue   = NULL;
 #endif
                       break;
-              case 2: // File
+              case 2: // Directory + Cancel
+                      buttonRed    = deletedrec ? tr("Button$UNDELETE")
+                                                : trVDR("Button$Open");
+                      buttonGreen  = NULL;
+                      buttonYellow = tr("Button$Cancel");
+                      buttonBlue   = NULL;
+                      break;
+              case 3: // File
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
@@ -1580,7 +1602,7 @@ void myMenuRecordings::SetHelpKeys(void)
                                               : trVDR("Button$Info");
 #endif
                       break;
-              case 3: // File Cancel + Info
+              case 4: // File      + Cancel
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
@@ -1589,31 +1611,29 @@ void myMenuRecordings::SetHelpKeys(void)
                       buttonYellow = tr("Button$Cancel");
                       buttonBlue   = trVDR("Button$Info");
                       break;
-              case 4: // File + Original Info
+              case 5: // File      + Original Info
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
                                                                                        : trVDR("Button$Play");
-                      buttonGreen  = trVDR("Button$Rewind");
+                      buttonGreen  = editMenu ? tr("Button$Move")
+                                              : trVDR("Button$Rewind");
                       buttonYellow = editMenu ? trVDR("Button$Delete")
                                               : trVDR("Button$Edit");
+                      buttonBlue   = NULL;
                       break;
-              case 5: // File + Cancel + Original Info
+              case 6: // File      + Original Info + Cancel
                       buttonRed    = editMenu ? tr("Button$Rename")
                                               : deletedrec ? tr("Button$UNDELETE")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
                                                                                        : trVDR("Button$Play");
                       buttonGreen  = trVDR("Button$Rewind");
                       buttonYellow = tr("Button$Cancel");
+                      buttonBlue   = NULL;
                       break;
-              case 6: // Directory Cancel
-                      buttonRed    = deletedrec ? tr("Button$UNDELETE")
-                                                : trVDR("Button$Open");
-                      buttonYellow = tr("Button$Cancel");
               }
            SetHelp(buttonRed, buttonGreen, buttonYellow, buttonBlue);
            }
-
         helpkeys = newhelpkeys;
         deletedRec = deletedrec;
         EditMenu = editMenu;
@@ -2052,7 +2072,11 @@ eOSState myMenuRecordings::Delete(void)
 eOSState myMenuRecordings::MoveRename(int i)
 {
   editMenu = false;
+#ifdef COPYRECORDING
   if (HasSubMenu() || Count() == 0)
+#else
+  if (HasSubMenu() || Count() == 0 || i == 3) // i==3 ignores CopyRecording if COPYRECORDING is not defined
+#endif
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current())) {
      if (ri->IsDirectory())
@@ -2148,6 +2172,28 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
            helpkeys = -1;
         }
 
+     int newhelpkeys = 0;
+     if (ri) {
+        int Usage = ri->Recording()->IsInUse();
+
+        if (ri->IsDirectory()) {
+           if (!ri->GetDirIsMoving())
+              newhelpkeys = 1;
+           else
+              newhelpkeys = 2;
+           }
+        else {
+           newhelpkeys = 3;
+           if (ri->Recording()) {
+              if ((mysetup.UseVDRsRecInfoMenu) && (!ri->Recording()->Info()->Title())) {
+                 newhelpkeys = 5;
+                 }
+              if (((Usage & ruSrc) != 0 && (Usage & ruMove) != 0) || ((Usage & ruSrc) != 0 && (Usage & ruCut) != 0))
+                 newhelpkeys++; // => 4 or 6
+              }
+           }
+        }
+
      switch(Key) {
        case kPlayPause:
        case kPlay:
@@ -2157,7 +2203,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
        case kRed:    if (delRecMenu) {CloseSubMenu(false); delRecMenu = false; if (base) return state;
                                                                                else return osBack;}
                      else {
-                        return editMenu ? MoveRename(1)
+                        return editMenu ? MoveRename(1) // Name
                                         : deletedRec ? AddSubMenu(new myMenuRecordings(NULL, 0, false, NULL, true))
                                                      : (helpkeys > 0 && ri &&
                                                         ((ri->IsDirectory() && RecordingDirCommands.Count()) ||
@@ -2166,16 +2212,31 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                                                          : Play();
                         }
        case kGreen:  return delRecMenu ? Undelete()
-                                       : editMenu ? MoveRename(2)
+                                       : editMenu ? MoveRename(2) // Move
                                                   : Rewind();
        case kYellow: if (delRecMenu) return Erase();
-                     else if (!editMenu) {editMenu = true; SetHelpKeys(); return osContinue;}
-                          else return Delete();
+                     else
+                        if (editMenu) {
+                           return (newhelpkeys == 1 || newhelpkeys == 2) ? osContinue
+                                                                         : Delete();
+                           }
+                        else
+                           if (newhelpkeys == 2 || newhelpkeys == 4 || newhelpkeys == 6) { // in progress
+                              if (Interface->Confirm(tr("Really cancel?")))
+                                 RecordingsHandler.Del(ri->Recording()->FileName()); // abort processing
+                              return osContinue;
+                              }
+                           else { // switch to editMenu
+                              editMenu = true; SetHelpKeys(); return osContinue;
+                              }
        case kInfo:   return Info();
        case kBlue:   return delRecMenu ? Info()
-                                       : editMenu ? MoveRename(3)
-                                                  : (ri && !ri->IsDVD() && !ri->IsHDD()) ? Info()
-                                                                                         : osContinue;
+#ifdef COPYRECORDING
+                                       : editMenu ? MoveRename(3) // Copy
+#else
+                                       : editMenu ? osContinue
+#endif
+                                                  : Info(); // even recordings on DVD or HDD have Info()
        case k0:      return Sort();
        case k1...k9: return (delRecMenu || editMenu) ? osContinue
                                                      : Commands(Key);
@@ -2239,7 +2300,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
            return osBack;
      }
      if (Key != kNone)
-        	SetHelpKeys();
+        SetHelpKeys();
      }
   if (EditingActive) {
      if (mysetup.RecRefreshRate > 0 && counter == mysetup.RecRefreshRate) {
