@@ -1056,7 +1056,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
         struct tm *t=localtime_r(&start,&tm_r);
         // display symbol
         buffer = filename;
-#ifdef USE_WAREAGLEICON1
+#ifdef ARCHIV_DVD_HDD
         isdvd = Recording->IsDVD();
         ishdd = Recording->IsHDD();
 #else
@@ -1072,7 +1072,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
            buffer += "/hdd.vdr";
            ishdd =! access(buffer.c_str(), R_OK);
            }
-#endif /* WAREAGLEICON */
+#endif /* ARCHIV_DVD_HDD */
         int Usage = Recording->IsInUse();
         if ((Usage & ruSrc) != 0 && (Usage & ruMove) != 0)
            titlebuffer << Icons::MovingRecording(); // moving recording

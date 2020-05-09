@@ -32,3 +32,9 @@ see watchstate/README
 vdr-getcountryfrominfo.sh + vdr-getyearfrominfo.sh
 -------------------------------------------------------------------------------
 sample scripts to get the country/year out of the info file
+
+Archive-DVD-HDD.patch
+-------------------------------------------------------------------------------
+A patch for the Core-VDR to gather the information if a recording
+is a Archiv-DVD or HDD during the initial reading of the recordings.
+Apply with 'patch -p1 < Archive-DVD-HDD.patch' in VDR's source directory

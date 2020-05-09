@@ -1,0 +1,100 @@
+diff --git a/recording.c b/recording.c
+index 810ef809..2da1207b 100644
+--- a/recording.c
++++ b/recording.c
+@@ -564,6 +564,8 @@ bool cRecordingInfo::Write(void) const
+ 
+ // --- cRecording ------------------------------------------------------------
+ 
++#define ISDVDNAME "dvd.vdr"
++#define ISHDDNAME "hdd.vdr"
+ #define RESUME_NOT_INITIALIZED (-2)
+ 
+ struct tCharExchange { char a; char b; };
+@@ -771,6 +773,8 @@ cRecording::cRecording(cTimer *Timer, const cEvent *Event)
+   channel = Timer->Channel()->Number();
+   instanceId = InstanceId;
+   isPesRecording = false;
++  isDVD = -1; // unknown
++  isHDD = -1; // unknown
+   isOnVideoDirectoryFileSystem = -1; // unknown
+   framesPerSecond = DEFAULTFRAMESPERSECOND;
+   numFrames = -1;
+@@ -825,6 +829,8 @@ cRecording::cRecording(const char *FileName)
+   priority = MAXPRIORITY; // assume maximum in case there is no info file
+   lifetime = MAXLIFETIME;
+   isPesRecording = false;
++  isDVD = -1; // unknown
++  isHDD = -1; // unknown
+   isOnVideoDirectoryFileSystem = -1; // unknown
+   framesPerSecond = DEFAULTFRAMESPERSECOND;
+   numFrames = -1;
+@@ -1170,6 +1176,26 @@ bool cRecording::IsOnVideoDirectoryFileSystem(void) const
+   return isOnVideoDirectoryFileSystem;
+ }
+ 
++bool cRecording::IsDVD(void) const
++{
++  if (isDVD < 0)
++     if (!access(AddDirectory(FileName(), IsPesRecording() ? "001.vdr" : "00001.ts"), R_OK) == 0)
++        isDVD = access(AddDirectory(FileName(), ISDVDNAME), R_OK) == 0;
++     else
++        isDVD = false;
++  return isDVD;
++}
++
++bool cRecording::IsHDD(void) const
++{
++  if (isHDD < 0)
++     if (!access(AddDirectory(FileName(), IsPesRecording() ? "001.vdr" : "00001.ts"), R_OK) == 0)
++        isHDD = access(AddDirectory(FileName(), ISHDDNAME), R_OK) == 0;
++     else
++        isHDD = false;
++  return isHDD;
++}
++
+ bool cRecording::HasMarks(void) const
+ {
+   return access(cMarks::MarksFileName(this), F_OK) == 0;
+@@ -1445,6 +1471,8 @@ void cVideoDirectoryScannerThread::ScanVideoDir(const char *DirName, int LinkLev
+                        r->NumFrames(); // initializes the numFrames member
+                        r->FileSizeMB(); // initializes the fileSizeMB member
+                        r->IsOnVideoDirectoryFileSystem(); // initializes the isOnVideoDirectoryFileSystem member
++                       r->IsDVD(); // initializes the isDVD member
++                       r->IsHDD(); // initializes the isHDD member
+                        if (Recordings == deletedRecordings)
+                           r->SetDeleted();
+                        Recordings->Add(r);
+diff --git a/recording.h b/recording.h
+index c5052044..63efb13e 100644
+--- a/recording.h
++++ b/recording.h
+@@ -20,6 +20,8 @@
+ 
+ #define FOLDERDELIMCHAR '~'
+ 
++#define ARCHIV_DVD_HDD
++
+ extern int DirectoryPathMax;
+ extern int DirectoryNameMax;
+ extern bool DirectoryEncoding;
+@@ -110,6 +112,8 @@ private:
+   int channel;
+   int instanceId;
+   bool isPesRecording;
++  mutable int isDVD; // -1 = unknown, 0 = no, 1 = yes
++  mutable int isHDD; // -1 = unknown, 0 = no, 1 = yes
+   mutable int isOnVideoDirectoryFileSystem; // -1 = unknown, 0 = no, 1 = yes
+   double framesPerSecond;
+   cRecordingInfo *info;
+@@ -170,6 +174,10 @@ public:
+   bool IsEdited(void) const;
+   bool IsPesRecording(void) const { return isPesRecording; }
+   bool IsOnVideoDirectoryFileSystem(void) const;
++  bool IsDVD(void) const;
++       ///< Returns true if this recording is a archive DVD.
++  bool IsHDD(void) const;
++       ///< Returns true if this recording is on a archive HDD.
+   bool HasMarks(void) const;
+        ///< Returns true if this recording has any editing marks.
+   bool DeleteMarks(void);
