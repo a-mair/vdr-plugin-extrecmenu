@@ -1,5 +1,15 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2020-05-09: Version 2.0.4
+- [Sibbi]  Add watchstate
+- [Sibbi]  Fixed display confirm message
+- [Sibbi]  Calculation of the recording length for different frame rates
+- [Sibbi]  Prepares archive scripts for *.ts files
+- [Sibbi]  Update i18n
+- [Sibbi]  Update VDRSymbolsSans* font
+- [Sibbi]  Fixed some button action and helpkeys
+- [kamel5] Add Archive-DVD-HDD.patch
+
 2019-06-21: Version 2.0.3
 - [kamel5] Close empty submenu after move recording
 - [kamel5] Delete LimitBandwidth and UseCutterQueue from setup menu
