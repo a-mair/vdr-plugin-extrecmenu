@@ -96,7 +96,7 @@ int main(int argc,char **argv)
  
  size=getIndexFileSize(dirname);
  framerate=getFramerate(dirname);
- length=size/(8*framerate*60);
+ length=( (size / 8 / framerate) + 30 ) / 60;
  
  asprintf(&filename,"%slength.vdr",dirname);
   if((out=fopen(filename,"w"))!=NULL)
