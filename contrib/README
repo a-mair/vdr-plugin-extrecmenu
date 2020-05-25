@@ -44,3 +44,9 @@ vdr_rating_watchstate.patch
 A patch for the Core-VDR to gather the information of rating and watchstate
 values of a recording during the initial reading of the recordings.
 Apply with 'patch -p1 < vdr_rating_watchstate.patch' in VDR's source directory
+
+vdr_year_country.patch
+-------------------------------------------------------------------------------
+A patch for the Core-VDR to gather the information of the year and the country
+of a recording during the initial reading of the recordings.
+Apply with 'patch -p1 < vdr_year_country.patch' in VDR's source directory

@@ -1091,16 +1091,19 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
         // loop all columns and write each output to ostringstream
         for (int i = 0; i < MAX_RECLIST_COLUMNS; i++) {
            ostringstream sbuffer;
-           if (mysetup.RecListColumn[i].Type == COLTYPE_DATE) {
+
+           if      (mysetup.RecListColumn[i].Type == COLTYPE_DATE) {
               sbuffer << setw(2) << setfill('0') << t->tm_mday << '.'
                       << setw(2) << setfill('0') << t->tm_mon+1 << '.'
                       << setw(2) << setfill('0') << t->tm_year%100;
               }
-           if (mysetup.RecListColumn[i].Type == COLTYPE_TIME) {
+
+           else if (mysetup.RecListColumn[i].Type == COLTYPE_TIME) {
               sbuffer << setw(2) << setfill('0') << t->tm_hour << '.'
                       << setw(2) << setfill('0') << t->tm_min;
               }
-           if (mysetup.RecListColumn[i].Type == COLTYPE_DATETIME) {
+
+           else if (mysetup.RecListColumn[i].Type == COLTYPE_DATETIME) {
               sbuffer << setw(2) << setfill('0') << t->tm_mday << '.'
                       << setw(2) << setfill('0') << t->tm_mon+1 << '.'
                       << setw(2) << setfill('0') << t->tm_year%100;
@@ -1108,7 +1111,8 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
               sbuffer << setw(2) << setfill('0') << t->tm_hour << '.'
                       << setw(2) << setfill('0') << t->tm_min;
               }
-           if (mysetup.RecListColumn[i].Type == COLTYPE_LENGTH) {
+
+           else if (mysetup.RecListColumn[i].Type == COLTYPE_LENGTH) {
                // get recording length from Recording
               int iLenSeconds = Recording->LengthInSeconds();
               if (iLenSeconds > 0)
@@ -1139,23 +1143,25 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                     }
                  }
               }
-           if (mysetup.RecListColumn[i].Type == COLTYPE_RATING) {
+
+           else if (mysetup.RecListColumn[i].Type == COLTYPE_RATING) {
               int rated = -1;
 #ifdef VDR_RATING_PATCH
               // get recording rating from Recording
               rated = Recording->Rating();
-#else
-              // get recording rating from file 'rated.vdr'
-              buffer = filename;
-              buffer += "/rated.vdr";
-              ifstream in(buffer.c_str());
-              if (in) {
-                 if (!in.eof())
-                    getline(in,buffer);
-                 rated = atoi(buffer.c_str());
-                 in.close();
-                 }
 #endif /* VDR_RATING_PATCH */
+              if (rated == -1) {
+                 // get recording rating from file 'rated.vdr'
+                 buffer = filename;
+                 buffer += "/rated.vdr";
+                 ifstream in(buffer.c_str());
+                 if (in) {
+                    if (!in.eof())
+                       getline(in,buffer);
+                    rated = atoi(buffer.c_str());
+                    in.close();
+                    }
+                 }
               if (rated > 10)
                  rated = 10;
               if (rated > 0) {
@@ -1173,18 +1179,19 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
 #ifdef VDR_WATCHSTATE_PATCH
                  // get watch state from Recording
                  watched = Recording->Watchstate();
-#else
-                 // get watch state from file 'watched.vdr'
-                 buffer = filename;
-                 buffer += "/watched.vdr";
-                 ifstream in(buffer.c_str());
-                 if(in) {
-                    if(!in.eof())
-                       getline(in,buffer);
-                    watched = atoi(buffer.c_str());
-                    in.close();
-                    }
 #endif /* VDR_WATCHSTATE_PATCH */
+                 if (watched == -1) {
+                    // get watch state from file 'watched.vdr'
+                    buffer = filename;
+                    buffer += "/watched.vdr";
+                    ifstream in(buffer.c_str());
+                    if(in) {
+                       if(!in.eof())
+                          getline(in,buffer);
+                       watched = atoi(buffer.c_str());
+                       in.close();
+                       }
+                    }
                  if (watched == 1) {
                     sbuffer << Icons::EyeHalf();
                     }
@@ -1196,20 +1203,32 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                     }
                  }
               }
-           if (mysetup.RecListColumn[i].Type == COLTYPE_FILE || mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
-              // get content from file
-              buffer = filename;
-              buffer += "/";
-              buffer += mysetup.RecListColumn[i].Op1;
-              ifstream in(buffer.c_str());
-              if (in) {
-                 if (!in.eof())
-                    getline(in, buffer);
-                 // cut to maximum width
-                 buffer = buffer.substr(0, mysetup.RecListColumn[i].Width);
-                 sbuffer << buffer;
-                 in.close();
+
+           else if (mysetup.RecListColumn[i].Type == COLTYPE_FILE || mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
+              string sRes = "";
+#if defined (VDR_YEAR_PATCH) || defined (VDR_COUNTRY_PATCH)
+              // get contents from VDR Recording
+              if (!strcasecmp( mysetup.RecListColumn[i].Op1, "year.vdr" ))
+                 sRes = Recording->Year();
+              else if (!strcasecmp( mysetup.RecListColumn[i].Op1, "country.vdr" ))
+                 sRes = Recording->Country();
+#endif
+              if (sRes.length() == 0) {
+                 // get content from file
+                 buffer = filename;
+                 buffer += "/";
+                 buffer += mysetup.RecListColumn[i].Op1;
+                 ifstream in(buffer.c_str());
+                 if (in) {
+                    if (!in.eof())
+                       getline(in, sRes);
+                    in.close();
+                    }
                  }
+              // cut to maximum width
+              sRes = sRes.substr(0, mysetup.RecListColumn[i].Width);
+              if (sRes.length() > 0)
+                 sbuffer << sRes;
               else {
                  if (mysetup.RecListColumn[i].Type == COLTYPE_FILETHENCOMMAND) {
                     // execute the command given by Op2
@@ -1249,6 +1268,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                     }
                  }
               }
+
            // adjust alignment
            int iLeftBlanks = 0;
            switch (mysetup.RecListColumn[i].Align) {

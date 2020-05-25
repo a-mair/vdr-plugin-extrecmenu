@@ -1,0 +1,119 @@
+diff -Nur 70_rating_watchstate/recording.c 71_year_country/recording.c
+--- 70_rating_watchstate/recording.c	2020-05-13 09:35:14.679852086 +0200
++++ 71_year_country/recording.c	2020-05-13 12:01:28.296370025 +0200
+@@ -568,6 +568,8 @@
+ #define ISHDDNAME "hdd.vdr"
+ #define RATINGFILE "rated.vdr"
+ #define WATCHSTATEFILE "watched.vdr"
++#define YEARFILE "year.vdr"
++#define COUNTRYFILE "country.vdr"
+ #define RESUME_NOT_INITIALIZED (-2)
+
+ struct tCharExchange { char a; char b; };
+@@ -783,6 +785,8 @@
+   deleted = 0;
+   rating = -1; // unknown
+   watchstate = -1; // unknown
++  year = NULL;
++  country = NULL;
+   // set up the actual name:
+   const char *Title = Event ? Event->Title() : NULL;
+   const char *Subtitle = Event ? Event->ShortText() : NULL;
+@@ -841,6 +845,8 @@
+   deleted = 0;
+   rating = -1; // unknown
+   watchstate = -1; // unknown
++  year = NULL;
++  country = NULL;
+   titleBuffer = NULL;
+   sortBufferName = sortBufferTime = NULL;
+   FileName = fileName = strdup(FileName);
+@@ -959,6 +965,8 @@
+   free(sortBufferTime);
+   free(fileName);
+   free(name);
++  free(year);
++  free(country);
+   delete info;
+ }
+
+@@ -1429,6 +1437,36 @@
+   return watchstate;
+ }
+
++const char *cRecording::Year(void) const
++{
++  if (!year) {
++     if (FILE *f = fopen(AddDirectory(FileName(), YEARFILE), "r")) {
++        char buf[5];
++        if (fgets(buf, sizeof(buf), f))
++           year = strdup(stripspace(buf));
++        fclose(f);
++        }
++     else
++        year = strdup("");
++     }
++  return year;
++}
++
++const char *cRecording::Country(void) const
++{
++  if (!country) {
++     if (FILE *f = fopen(AddDirectory(FileName(), COUNTRYFILE), "r")) {
++        char buf[9];
++        if (fgets(buf, sizeof(buf), f))
++           country = strdup(stripspace(buf));
++        fclose(f);
++        }
++     else
++        country = strdup("");
++     }
++  return country;
++}
++
+
+
+
+@@ -1514,6 +1552,8 @@
+                           r->SetDeleted();
+                        r->Rating(); // gets the rating of this recording
+                        r->Watchstate(); // gets the watchstate of this recording
++                       r->Year(); // gets the year of this recording
++                       r->Country(); // gets the country of this recording
+                        Recordings->Add(r);
+                        }
+                     else
+diff -Nur 70_rating_watchstate/recording.h 71_year_country/recording.h
+--- 70_rating_watchstate/recording.h	2020-05-11 17:54:34.752715146 +0200
++++ 71_year_country/recording.h	2020-05-13 09:41:36.283178936 +0200
+@@ -23,6 +23,8 @@
+ #define ARCHIV_DVD_HDD
+ #define VDR_RATING_PATCH
+ #define VDR_WATCHSTATE_PATCH
++#define VDR_YEAR_PATCH
++#define VDR_COUNTRY_PATCH
+
+ extern int DirectoryPathMax;
+ extern int DirectoryNameMax;
+@@ -134,6 +136,8 @@
+   time_t deleted;
+   mutable int rating; // -1 = unknown, 0-10
+   mutable int watchstate; // -1 = unknown, 1 = EyeHalf, 2 = EyeClosed, 3 = EyeFull
++  mutable char *year;
++  mutable char *country;
+ public:
+   cRecording(cTimer *Timer, const cEvent *Event);
+   cRecording(const char *FileName);
+@@ -239,6 +243,12 @@
+   int Watchstate(void) const;
+        ///< Returns the Watchstate of the Recording.
+        ///< Values are 1 (half), 2(slept), 3(fill)  or -1 if no watchstate is defined or in case of an error.
++  const char *Year(void) const;
++       ///< Returns the Year of the Recording
++       ///< or NULL if no year.vdr could be found
++  const char *Country(void) const;
++       ///< Returns the Country of the Recording
++       ///< or NULL if no country.vdr could be found
+   };
+
+ class cVideoDirectoryScannerThread;
