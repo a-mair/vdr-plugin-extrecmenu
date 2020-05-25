@@ -1109,30 +1109,42 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                       << setw(2) << setfill('0') << t->tm_min;
               }
            if (mysetup.RecListColumn[i].Type == COLTYPE_LENGTH) {
-              buffer = filename;
-              if (Recording->IsPesRecording())
-                 buffer += "/index.vdr";
-              else
-                 buffer += "/index";
-              struct stat statbuf;
-              if (!stat(buffer.c_str(), &statbuf)) {
-                 sbuffer << (int)(statbuf.st_size / 480 / Recording->FramesPerSecond()) << "'";
-                 }
+               // get recording length from Recording
+              int iLenSeconds = Recording->LengthInSeconds();
+              if (iLenSeconds > 0)
+                 sbuffer << (int)( (iLenSeconds + 30) / 60 ) << "'";
               else {
-                 // get recording length from file 'length.vdr'
+                 // get recording length from index size
                  buffer = filename;
-                 buffer += "/length.vdr";
+                 if (Recording->IsPesRecording())
+                    buffer += "/index.vdr";
+                 else
+                    buffer += "/index";
+                 struct stat statbuf;
+                 if (!stat(buffer.c_str(), &statbuf)) {
+                    sbuffer << (int)( (statbuf.st_size / 8 / Recording->FramesPerSecond()) + 30 / 60 ) << "'";
+                    }
+                 else {
+                    // get recording length from file 'length.vdr'
+                    buffer = filename;
+                    buffer += "/length.vdr";
 
-                 ifstream in(buffer.c_str());
-                 if (in) {
-                    if (!in.eof())
-                       getline(in,buffer);
-                    sbuffer << buffer << "'";
-                    in.close();
+                    ifstream in(buffer.c_str());
+                    if (in) {
+                       if (!in.eof())
+                          getline(in,buffer);
+                       sbuffer << buffer << "'";
+                       in.close();
+                       }
                     }
                  }
               }
            if (mysetup.RecListColumn[i].Type == COLTYPE_RATING) {
+              int rated = -1;
+#ifdef VDR_RATING_PATCH
+              // get recording rating from Recording
+              rated = Recording->Rating();
+#else
               // get recording rating from file 'rated.vdr'
               buffer = filename;
               buffer += "/rated.vdr";
@@ -1140,22 +1152,28 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
               if (in) {
                  if (!in.eof())
                     getline(in,buffer);
-                 int rated = atoi(buffer.c_str());
-                 if (rated > 10)
-                    rated = 10;
-                 if (rated > 0) {
-                    while (rated > 1) {
-                       sbuffer << Icons::StarFull();
-                       rated = rated - 2;
-                       }
-                    if (rated > 0) {
-                       sbuffer << Icons::StarHalf();
-                       rated--;
-                       }
-                    }
+                 rated = atoi(buffer.c_str());
                  in.close();
                  }
+#endif /* VDR_RATING_PATCH */
+              if (rated > 10)
+                 rated = 10;
+              if (rated > 0) {
+                 while (rated > 1) {
+                    sbuffer << Icons::StarFull();
+                    rated = rated - 2;
+                    }
+                 if (rated > 0) {
+                    sbuffer << Icons::StarHalf();
+                    rated--;
+                    }
+                 }
               else {
+                 int watched = -1;
+#ifdef VDR_WATCHSTATE_PATCH
+                 // get watch state from Recording
+                 watched = Recording->Watchstate();
+#else
                  // get watch state from file 'watched.vdr'
                  buffer = filename;
                  buffer += "/watched.vdr";
@@ -1163,17 +1181,18 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                  if(in) {
                     if(!in.eof())
                        getline(in,buffer);
-                    int watched = atoi(buffer.c_str());
-                    if (watched == 1) {
-                       sbuffer << Icons::EyeHalf();
-                       }
-                    else if (watched == 2) {
-                       sbuffer << Icons::EyeClosed();
-                       }
-                    else if (watched == 3) {
-                       sbuffer << Icons::EyeFull();
-                       }
+                    watched = atoi(buffer.c_str());
                     in.close();
+                    }
+#endif /* VDR_WATCHSTATE_PATCH */
+                 if (watched == 1) {
+                    sbuffer << Icons::EyeHalf();
+                    }
+                 else if (watched == 2) {
+                    sbuffer << Icons::EyeClosed();
+                    }
+                 else if (watched == 3) {
+                    sbuffer << Icons::EyeFull();
                     }
                  }
               }

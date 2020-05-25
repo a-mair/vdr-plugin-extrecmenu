@@ -1,0 +1,111 @@
+diff -Nur 00_org/recording.c 70_rating_watchstate/recording.c
+--- 00_org/recording.c	2020-05-11 13:31:03.649649875 +0200
++++ 70_rating_watchstate/recording.c	2020-05-13 09:35:14.679852086 +0200
+@@ -566,6 +566,8 @@
+
+ #define ISDVDNAME "dvd.vdr"
+ #define ISHDDNAME "hdd.vdr"
++#define RATINGFILE "rated.vdr"
++#define WATCHSTATEFILE "watched.vdr"
+ #define RESUME_NOT_INITIALIZED (-2)
+
+ struct tCharExchange { char a; char b; };
+@@ -779,6 +781,8 @@
+   framesPerSecond = DEFAULTFRAMESPERSECOND;
+   numFrames = -1;
+   deleted = 0;
++  rating = -1; // unknown
++  watchstate = -1; // unknown
+   // set up the actual name:
+   const char *Title = Event ? Event->Title() : NULL;
+   const char *Subtitle = Event ? Event->ShortText() : NULL;
+@@ -835,6 +839,8 @@
+   framesPerSecond = DEFAULTFRAMESPERSECOND;
+   numFrames = -1;
+   deleted = 0;
++  rating = -1; // unknown
++  watchstate = -1; // unknown
+   titleBuffer = NULL;
+   sortBufferName = sortBufferTime = NULL;
+   FileName = fileName = strdup(FileName);
+@@ -1395,6 +1401,37 @@
+   return fileSizeMB;
+ }
+
++int cRecording::Rating(void) const
++{
++  if (rating < 0)
++     if (FILE *f = fopen(AddDirectory(FileName(), RATINGFILE), "r")) {
++        char buf[8];
++        if (fgets(buf, sizeof(buf), f))
++           rating = atoi(buf);
++        fclose(f);
++        }
++     else
++        rating = 0;
++  return rating;
++}
++
++int cRecording::Watchstate(void) const
++{
++  if (watchstate < 0)
++     if (FILE *f = fopen(AddDirectory(FileName(), WATCHSTATEFILE), "r")) {
++        char buf[8];
++        if (fgets(buf, sizeof(buf), f))
++           watchstate = atoi(buf);
++        fclose(f);
++        }
++     else
++        watchstate = 0;
++  return watchstate;
++}
++
++
++
++
+ // --- cVideoDirectoryScannerThread ------------------------------------------
+
+ class cVideoDirectoryScannerThread : public cThread {
+@@ -1475,6 +1512,8 @@
+                        r->IsHDD(); // initializes the isHDD member
+                        if (Recordings == deletedRecordings)
+                           r->SetDeleted();
++                       r->Rating(); // gets the rating of this recording
++                       r->Watchstate(); // gets the watchstate of this recording
+                        Recordings->Add(r);
+                        }
+                     else
+diff -Nur 00_org/recording.h 70_rating_watchstate/recording.h
+--- 00_org/recording.h	2020-05-11 13:31:03.649649875 +0200
++++ 70_rating_watchstate/recording.h	2020-05-11 17:54:34.752715146 +0200
+@@ -21,6 +21,8 @@
+ #define FOLDERDELIMCHAR '~'
+
+ #define ARCHIV_DVD_HDD
++#define VDR_RATING_PATCH
++#define VDR_WATCHSTATE_PATCH
+
+ extern int DirectoryPathMax;
+ extern int DirectoryNameMax;
+@@ -130,6 +132,8 @@
+   int priority;
+   int lifetime;
+   time_t deleted;
++  mutable int rating; // -1 = unknown, 0-10
++  mutable int watchstate; // -1 = unknown, 1 = EyeHalf, 2 = EyeClosed, 3 = EyeFull
+ public:
+   cRecording(cTimer *Timer, const cEvent *Event);
+   cRecording(const char *FileName);
+@@ -229,6 +233,12 @@
+        ///< return value can be used like a boolean value.
+        ///< A recording may be in use for several reasons (like being recorded and replayed,
+        ///< as in time-shift).
++  int Rating(void) const;
++       ///< Returns the Rating of the Recording.
++       ///< Values are 1...10  or -1 if no rating is defined or in case of an error.
++  int Watchstate(void) const;
++       ///< Returns the Watchstate of the Recording.
++       ///< Values are 1 (half), 2(slept), 3(fill)  or -1 if no watchstate is defined or in case of an error.
+   };
+
+ class cVideoDirectoryScannerThread;

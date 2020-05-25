@@ -38,3 +38,9 @@ Archive-DVD-HDD.patch
 A patch for the Core-VDR to gather the information if a recording
 is a Archiv-DVD or HDD during the initial reading of the recordings.
 Apply with 'patch -p1 < Archive-DVD-HDD.patch' in VDR's source directory
+
+vdr_rating_watchstate.patch
+-------------------------------------------------------------------------------
+A patch for the Core-VDR to gather the information of rating and watchstate
+values of a recording during the initial reading of the recordings.
+Apply with 'patch -p1 < vdr_rating_watchstate.patch' in VDR's source directory
