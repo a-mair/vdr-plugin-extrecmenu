@@ -161,6 +161,7 @@ class myMenuRecordings : public cOsdMenu
   int helpkeys;
   bool editMenu;
   bool EditMenu;
+  int timeOut;
   bool delRecMenu;
   bool deletedRec;
   bool hascutter;

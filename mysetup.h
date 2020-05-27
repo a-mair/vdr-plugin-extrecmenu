@@ -68,6 +68,8 @@ class mySetup
   int PatchFont;
   int FileSystemFreeMB;
   int SetRecordingCat;
+  int UndeleteTimeOut;
+  int ButtonFirst;
 };
 
 extern mySetup mysetup;
@@ -77,6 +79,7 @@ class myMenuSetup:public cMenuSetupPage
  private:
   const char *sortingtypetexts[2];
   const char *fileSystemFreeMB[3];
+  const char *buttonFirst[2];
   RecListColumnType reclistcolumn[MAX_RECLIST_COLUMNS];
   int hidemainmenuentry;
   int replaceorgrecmenu;
@@ -90,6 +93,8 @@ class myMenuSetup:public cMenuSetupPage
   int patchfont;
   int filesystemfreemb;
   int setrecordingcat;
+  int undeletetimeout;
+  int buttonfirst;
  protected:
   virtual void Store();
  public:

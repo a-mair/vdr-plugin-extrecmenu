@@ -60,6 +60,7 @@ mySetup::mySetup()
   mysetup.FileSystemFreeMB = 1;
   mysetup.SetRecordingCat = 1;
   mysetup.FileSystemFreeMB = 0;
+  mysetup.UndeleteTimeOut = 10;
 }
 
 mySetup mysetup;
@@ -173,6 +174,8 @@ bool mySetup::SetupParse(const char *Name, const char *Value)
   else if (!strcasecmp(Name, "PatchFont"))          mysetup.PatchFont          = atoi(Value);
   else if (!strcasecmp(Name, "FileSystemFreeMB"))   mysetup.FileSystemFreeMB   = atoi(Value);
   else if (!strcasecmp(Name, "SetRecordingCat"))    mysetup.SetRecordingCat    = atoi(Value);
+  else if (!strcasecmp(Name, "UndeleteTimeOut"))    mysetup.UndeleteTimeOut    = atoi(Value);
+  else if (!strcasecmp(Name, "ButtonFirst"))        mysetup.ButtonFirst        = atoi(Value);
   else rc = false;
   return rc;
 }
@@ -203,9 +206,13 @@ myMenuSetup::myMenuSetup()
   patchfont           = mysetup.PatchFont;
   filesystemfreemb    = mysetup.FileSystemFreeMB;
   setrecordingcat     = mysetup.SetRecordingCat;
+  undeletetimeout     = mysetup.UndeleteTimeOut;
+  buttonfirst         = mysetup.ButtonFirst;
   fileSystemFreeMB[0] = tr("no");
   fileSystemFreeMB[1] = tr("original");
   fileSystemFreeMB[2] = tr("per file system");
+  buttonFirst[0]      = tr("Button$UNDELETE");
+  buttonFirst[1]      = tr("Button$Commands");
   Set();
 }
 
@@ -227,6 +234,9 @@ void myMenuSetup::Set()
   Add(new cMenuEditBoolItem(tr("Jump to last replayed recording"),             &golastreplayed));
   Add(new cMenuEditBoolItem(tr("Call plugin after playback"),                  &returntoplugin));
   Add(new cMenuEditBoolItem(tr("Use VDR's recording info menu"),               &usevdrsrecinfomenu));
+  Add(new cMenuEditIntItem(tr("Red button UNDELETE timeout (s)"),              &undeletetimeout, 0, 10, trVDR("off")));
+  if (undeletetimeout)
+     Add(new cMenuEditStraItem(tr("Displayed first (UNDELETE or Commands)"),   &buttonfirst, 2, buttonFirst));
 
   SetCurrent(Get(currentItem));
   Display();
@@ -269,12 +279,15 @@ void myMenuSetup::Store()
   SetupStore("PatchFont",          mysetup.PatchFont          = patchfont);
   SetupStore("FileSystemFreeMB",   mysetup.FileSystemFreeMB   = filesystemfreemb);
   SetupStore("SetRecordingCat",    mysetup.SetRecordingCat    = setrecordingcat);
+  SetupStore("UndeleteTimeOut",    mysetup.UndeleteTimeOut    = undeletetimeout);
+  SetupStore("ButtonFirst",        mysetup.ButtonFirst        = buttonfirst);
 }
 
 eOSState myMenuSetup::ProcessKey(eKeys Key) {
   int oldSetRecordingCat = setrecordingcat;
+  int oldundeletetimeout = undeletetimeout;
   eOSState state = cMenuSetupPage::ProcessKey(Key);
-  if (Key != kNone && (oldSetRecordingCat != setrecordingcat)) {
+  if (Key != kNone && ((oldSetRecordingCat != setrecordingcat) || oldundeletetimeout != undeletetimeout)) {
      Set();
      }
   switch (state) {

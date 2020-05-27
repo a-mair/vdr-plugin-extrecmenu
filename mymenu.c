@@ -1398,6 +1398,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   filter = Filter;
   helpkeys = -1;
   editMenu = EditMenu = false;
+  timeOut = 0;
   delRecMenu = DelRecMenu;
   deletedRec = false;
   buttonRed = NULL;
@@ -1558,6 +1559,7 @@ void myMenuRecordings::SetHelpKeys(void)
 {
   bool deletedrec = false;
   int Usage = 0;
+  bool commands = false;
   buttonRed = NULL;
   buttonGreen = NULL;
   buttonYellow = NULL;
@@ -1570,12 +1572,14 @@ void myMenuRecordings::SetHelpKeys(void)
         Usage = ri->Recording()->IsInUse();
 
         if (ri->IsDirectory()) {
+           commands = RecordingDirCommands.Count() ? true : false;
            if (!ri->GetDirIsMoving())
               newhelpkeys = 1;
            else
               newhelpkeys = 2;
            }
         else {
+           commands = RecordingCommands.Count() ? true : false;
            newhelpkeys = 3;
            if (ri->Recording()) {
               if ((mysetup.UseVDRsRecInfoMenu) && (!ri->Recording()->Info()->Title())) {
@@ -1587,7 +1591,8 @@ void myMenuRecordings::SetHelpKeys(void)
            }
         {
         LOCK_DELETEDRECORDINGS_READ;
-        deletedrec = DeletedRecordings->Count() ? true : false;
+        if (!commands || !mysetup.UndeleteTimeOut || (!mysetup.ButtonFirst && timeOut < mysetup.UndeleteTimeOut) || (mysetup.ButtonFirst && timeOut >= mysetup.UndeleteTimeOut))
+           deletedrec = DeletedRecordings->Count() ? true : false;
         }
         if (delRecMenu)
            switch (newhelpkeys) {
@@ -2203,6 +2208,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 
   eOSState state = cOsdMenu::ProcessKey(Key);
 
+  if (Key != kNone) {
+     timeOut = 0;
+     }
+
   if (state == osUnknown || state == osBack) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
@@ -2348,5 +2357,18 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         }
      counter++;
      }
+  if (!delRecMenu && mysetup.UndeleteTimeOut) {
+     int delRecordings;
+     {
+     LOCK_DELETEDRECORDINGS_READ;
+     delRecordings = DeletedRecordings->Count();
+     }
+     if (delRecordings && timeOut < mysetup.UndeleteTimeOut) {
+        timeOut++;
+        SetHelpKeys();
+        }
+     }
+  else
+     timeOut = 0;
   return state;
 }
