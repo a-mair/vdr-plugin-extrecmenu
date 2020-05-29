@@ -1,5 +1,11 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2020-05-29: Version 2.0.5
+- [Sibbi]  Add vdr_year_country.patch (Gather the information of year and country during the initial reading of the recordings)
+- [Sibbi]  Add vdr_rating_watchstate.patch (Gather the information of rating and watchstate during the initial reading of the recordings)
+- [Sibbi]  Rounds the length to minutes in getlength.c
+- [kamel5] Rework of red button UNDELETE (Added a configurable time limit for switching from UNDELETE to Commands or vice versa)
+
 2020-05-09: Version 2.0.4
 - [Sibbi]  Add watchstate
 - [Sibbi]  Fixed display confirm message
@@ -8,7 +14,7 @@ VDR Plugin 'extrecmenung' Revision History
 - [Sibbi]  Update i18n
 - [Sibbi]  Update VDRSymbolsSans* font
 - [Sibbi]  Fixed some button action and helpkeys
-- [kamel5] Add Archive-DVD-HDD.patch
+- [kamel5] Add Archive-DVD-HDD.patch (Gather the information if a recording is a Archiv-DVD or HDD during the initial reading of the recordings)
 
 2019-06-21: Version 2.0.3
 - [kamel5] Close empty submenu after move recording
