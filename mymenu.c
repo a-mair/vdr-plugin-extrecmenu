@@ -2208,10 +2208,6 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 
   eOSState state = cOsdMenu::ProcessKey(Key);
 
-  if (Key != kNone) {
-     timeOut = 0;
-     }
-
   if (state == osUnknown || state == osBack) {
      myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
 
@@ -2347,28 +2343,28 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
         if (!Count())
            return osBack;
      }
-     if (Key != kNone)
-        SetHelpKeys();
-     }
-  if (EditingActive) {
-     if (mysetup.RecRefreshRate > 0 && counter == mysetup.RecRefreshRate) {
-        counter = 0;
-        LOCK_RECORDINGS_WRITE; // to trigger a state change
-        }
-     counter++;
-     }
-  if (!delRecMenu && mysetup.UndeleteTimeOut) {
-     int delRecordings;
-     {
-     LOCK_DELETEDRECORDINGS_READ;
-     delRecordings = DeletedRecordings->Count();
-     }
-     if (delRecordings && timeOut < mysetup.UndeleteTimeOut) {
-        timeOut++;
+     if (Key != kNone) {
+        timeOut = 0;
         SetHelpKeys();
         }
+     if (EditingActive) {
+        if (mysetup.RecRefreshRate > 0 && counter == mysetup.RecRefreshRate) {
+           counter = 0;
+           LOCK_RECORDINGS_WRITE; // to trigger a state change
+           }
+        counter++;
+        }
+     if (!delRecMenu && mysetup.UndeleteTimeOut) {
+        int delRecordings;
+        {
+        LOCK_DELETEDRECORDINGS_READ;
+        delRecordings = DeletedRecordings->Count();
+        }
+        if (delRecordings && timeOut < mysetup.UndeleteTimeOut) {
+           timeOut++;
+           SetHelpKeys();
+           }
+        }
      }
-  else
-     timeOut = 0;
   return state;
 }
