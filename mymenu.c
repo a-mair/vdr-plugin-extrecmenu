@@ -951,7 +951,8 @@ void myMenuRecording::Display(void)
     text << trVDR("Priority") << ": " << prio << "\n";
     text << trVDR("Lifetime") << ": " << lft << "\n";
 
-    DisplayMenu()->SetText(text.str().c_str(), false);
+    const char *temp = strdup(*cString::sprintf("%s", text.str().c_str()));
+    DisplayMenu()->SetText(temp, false);
     cStatus::MsgOsdTextItem(text.str().c_str());
     }
 }
