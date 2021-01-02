@@ -1,5 +1,9 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2021-01-02: Version 2.0.6
+- [kamel5] Fixed an issue with the time limit for renaming recordings when moving or cutting
+- [kamel5] A problem with the display of extrecmenu's own recording information has been fixed
+
 2020-05-29: Version 2.0.5
 - [Sibbi]  Add vdr_year_country.patch (Gather the information of year and country during the initial reading of the recordings)
 - [Sibbi]  Add vdr_rating_watchstate.patch (Gather the information of rating and watchstate during the initial reading of the recordings)
