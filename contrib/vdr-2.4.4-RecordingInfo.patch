@@ -1,0 +1,62 @@
+diff --git a/recording.h b/recording.h
+index abcaf4d5..aac20db7 100644
+--- a/recording.h
++++ b/recording.h
+@@ -74,8 +74,6 @@ private:
+   char *fileName;
+   cRecordingInfo(const cChannel *Channel = NULL, const cEvent *Event = NULL);
+   bool Read(FILE *f);
+-  void SetData(const char *Title, const char *ShortText, const char *Description);
+-  void SetAux(const char *Aux);
+ public:
+   cRecordingInfo(const char *FileName);
+   ~cRecordingInfo();
+@@ -93,6 +91,8 @@ public:
+   bool Write(FILE *f, const char *Prefix = "") const;
+   bool Read(void);
+   bool Write(void) const;
++  void SetData(const char *Title, const char *ShortText, const char *Description);
++  void SetAux(const char *Aux);
+   };
+ 
+ class cRecording : public cListObject {
+@@ -150,7 +150,7 @@ public:
+        ///< Returns the full path name to the recording directory, including the
+        ///< video directory and the actual '*.rec'. For disk file access use.
+   const char *Title(char Delimiter = ' ', bool NewIndicator = false, int Level = -1) const;
+-  const cRecordingInfo *Info(void) const { return info; }
++  cRecordingInfo *Info(void) const { return info; }
+   const char *PrefixFileName(char Prefix);
+   int HierarchyLevels(void) const;
+   void ResetResume(void) const;
+diff --git a/recording.c b/recording.c
+index 17467e36..60844f65 100644
+--- a/recording.c
++++ b/recording.c
+@@ -431,11 +431,26 @@ cRecordingInfo::~cRecordingInfo()
+ void cRecordingInfo::SetData(const char *Title, const char *ShortText, const char *Description)
+ {
+   if (!isempty(Title))
++  {
++    if (!strcmp(Title, "-"))
++     ((cEvent *)event)->SetTitle("");
++    else
+      ((cEvent *)event)->SetTitle(Title);
++  }
+   if (!isempty(ShortText))
++  {
++    if (!strcmp(ShortText, "-"))
++     ((cEvent *)event)->SetShortText("");
++    else
+      ((cEvent *)event)->SetShortText(ShortText);
++  }
+   if (!isempty(Description))
++  {
++    if (!strcmp(Description, "-"))
++     ((cEvent *)event)->SetDescription("");
++    else
+      ((cEvent *)event)->SetDescription(Description);
++  }
+ }
+ 
+ void cRecordingInfo::SetAux(const char *Aux)

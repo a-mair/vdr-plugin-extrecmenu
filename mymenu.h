@@ -62,6 +62,10 @@ private:
   int whatTodoRec;
   char folder[PATH_MAX];
   char name[NAME_MAX];
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+  char title[NAME_MAX];
+  char shorttext[NAME_MAX];
+#endif
   int priority;
   int lifetime;
   cMenuEditStrItem *folderItem;
