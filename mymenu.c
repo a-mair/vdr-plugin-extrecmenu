@@ -606,6 +606,19 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   originalFileName = recording->FileName();
   strn0cpy(folder, recording->Folder(), sizeof(folder));
   strn0cpy(name, recording->BaseName(), sizeof(name));
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+  const cRecordingInfo *info = recording->Info();
+  strn0cpy(title, "", sizeof(title)); // empty default
+  strn0cpy(shorttext, "", sizeof(shorttext)); // empty default
+  if (info) {
+    if (info->Title()) {
+      strn0cpy(title, info->Title(), sizeof(title));
+    };
+    if (info->ShortText()) {
+     strn0cpy(shorttext, info->ShortText(), sizeof(shorttext));
+    };
+  };
+#endif
   priority = recording->Priority();
   lifetime = recording->Lifetime();
   whatTodoRec = WhatTodoRec;
@@ -644,6 +657,12 @@ void myMenuRecordingEdit::Set(void)
      p->SetSelectable(!recordingIsInUse);
      }
   if (doAll || doRest) {
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+     Add(p = new cMenuEditStrItem(trVDR("EPG title"), title, sizeof(title)));
+     p->SetSelectable(!recordingIsInUse);
+     Add(p = new cMenuEditStrItem(trVDR("EPG shorttext"), shorttext, sizeof(shorttext)));
+     p->SetSelectable(!recordingIsInUse);
+#endif
      Add(p = new cMenuEditIntItem(trVDR("Priority"), &priority, 0, MAXPRIORITY));
      p->SetSelectable(!recordingIsInUse);
      Add(p = new cMenuEditIntItem(trVDR("Lifetime"), &lifetime, 0, MAXLIFETIME));
@@ -792,6 +811,47 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
         }
      Modified = true;
      }
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+  cRecordingInfo *info = recording->Info();
+  char OldTitle[NAME_MAX] = ""; // default
+  char OldShorttext[NAME_MAX] = ""; //default
+  bool InfoModified = false;
+  if (info) {
+    if (info->Title()) {
+      strn0cpy(OldTitle, info->Title(), sizeof(OldTitle));
+    };
+    if (info->ShortText()) {
+      strn0cpy(OldShorttext, info->ShortText(), sizeof(OldShorttext));
+    };
+  };
+  if (strcmp(OldTitle, title)) {
+    InfoModified = true;
+    dsyslog("extrecmenung: EPG title change: '%s' -> '%s'", OldTitle, title);
+    if (strlen(title) > 0) {
+      info->SetData(title, "", "");
+    } else {
+      info->SetData("-", "", ""); // "-" triggers clear
+    };
+  };
+  if (strcmp(OldShorttext, shorttext)) {
+    InfoModified = true;
+    dsyslog("extrecmenung: EPG shorttext change: '%s' -> '%s'", OldShorttext, shorttext);
+    if (strlen(shorttext) > 0) {
+      info->SetData("", shorttext, "");
+    } else {
+      info->SetData("", "-", ""); // "-" triggers clear
+    };
+  };
+  if (InfoModified) {
+    if (!Recording->WriteInfo()) {
+      Skins.Message(mtError, tr("Error while writing updated 'info' file!"));
+      esyslog("extrecmenung: recording 'info' update problem caused by EPG title/shorttext change");
+    } else {
+      Skins.Message(mtInfo, tr("recording 'info' successfully updated"));
+      dsyslog("extrecmenung: recording 'info' file updated because of EPG title/shorttext change");
+    };
+  };
+#endif
   if (!*name) {
      *name = ' '; // name must not be empty!
      name[1] = 0;
