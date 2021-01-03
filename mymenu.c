@@ -904,6 +904,9 @@ void myMenuRecording::Display(void)
      }
   cOsdMenu::Display();
 
+  if (!recording)
+     return;
+
 #ifdef USE_GRAPHTFT
   cStatus::MsgOsdSetRecording(recording);
 #endif
@@ -914,35 +917,40 @@ void myMenuRecording::Display(void)
         cStatus::MsgOsdTextItem(recording->Info()->Description());
      }
   else {
+     const cRecordingInfo *Info = recording->Info();
      stringstream text;
      time_t start = recording->Start();
      text << *DateString(start) << ", " << *TimeString(start) << "\n\n";
 
-     if (recording->Info()->Title()) {
-        text << recording->Info()->Title() << "\n\n";
-        if (recording->Info()->Description())
-           text << recording->Info()->Description() << "\n\n";
+     if (!isempty(Info->Title())) {
+        text << Info->Title();
+        if (!isempty(Info->ShortText())) {
+           text << "~" << Info->ShortText();
+           }
+        text << "\n\n";
+        if (Info->Description())
+           text << Info->Description() << "\n\n";
         }
 
     string recname = recording->Name();
     string::size_type i = recname.rfind('~');
     if (i != string::npos)
-       text << trVDR("Name") << ": " << recname.substr(i+1,recname.length()) << "\n"
-            << tr("Path") << ": " << recname.substr(0,i) << "\n";
+       text << trVDR("Name") << ": " << recname.substr(i + 1, recname.length()) << "\n"
+            << tr("Path") << ": " << recname.substr(0, i) << "\n";
     else
        text << trVDR("Name") << ": " << recname << "\n";
 
     {
     LOCK_CHANNELS_READ;
-    if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)recording->Info())->ChannelID()))
-       text << trVDR("Channel") << ": " << *ChannelString(channel,0) << "\n";
+    if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)Info)->ChannelID()))
+       text << trVDR("Channel") << ": " << *ChannelString(channel, 0) << "\n";
     }
 
     int recmb = DirSizeMB(recording->FileName());
-    if (recmb<0)
+    if (recmb < 0)
        recmb = 0;
     if (recmb > 1023)
-       text << tr("Size") << ": " << setprecision(3) << recmb/1024.0 << " GB\n";
+       text << tr("Size") << ": " << setprecision(3) << recmb / 1024.0 << " GB\n";
     else
        text << tr("Size") << ": " << recmb << " MB\n";
 
