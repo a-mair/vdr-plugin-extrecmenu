@@ -1643,7 +1643,7 @@ void myMenuRecordings::SetHelpKeys(void)
                       buttonBlue   = editMenu ? tr("Button$Copy")
                                               : trVDR("Button$Info");
 #else
-                      buttonBlue   = editMenu ? NULL
+                      buttonBlue   = editMenu ? tr("Button$Extra")
                                               : trVDR("Button$Info");
 #endif
                       break;
@@ -2279,7 +2279,7 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
 #ifdef COPYRECORDING
                                        : editMenu ? MoveRename(3) // Copy
 #else
-                                       : editMenu ? osContinue
+                                       : editMenu ? MoveRename(4) // Rest
 #endif
                                                   : Info(); // even recordings on DVD or HDD have Info()
        case k0:      return Sort();
