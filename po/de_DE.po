@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2020-05-28 14:49+0200\n"
+"POT-Creation-Date: 2021-01-04 11:23+0100\n"
 "PO-Revision-Date: 2013-04-08 15:17+0100\n"
 "Last-Translator: Andreas Mair <amair.sob <AT> gmail <DOT> com>\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
@@ -34,6 +34,12 @@ msgstr "Ganzen Ordner mit %d Aufnahmen kopieren?"
 
 msgid "Error while copying folder!"
 msgstr "Fehler beim Kopieren des Ordners!"
+
+msgid "Error while writing updated 'info' file!"
+msgstr "Fehler beim Speichern der Info-Datei!"
+
+msgid "recording 'info' successfully updated"
+msgstr "Info-Datei der Aufnahme geändert"
 
 msgid "Error while copying folder/name!"
 msgstr "Fehler beim Kopieren des Ordners bzw. Namens!"
