@@ -1711,7 +1711,7 @@ void myMenuRecordings::SetHelpKeys(void)
                       buttonBlue   = editMenu ? tr("Button$Copy")
                                               : trVDR("Button$Info");
 #else
-                      buttonBlue   = editMenu ? tr("Button$Extra")
+                      buttonBlue   = editMenu ? tr("Button$Details")
                                               : trVDR("Button$Info");
 #endif
                       break;
