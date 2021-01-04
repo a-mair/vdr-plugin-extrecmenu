@@ -847,7 +847,7 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
       Skins.Message(mtError, tr("Error while writing updated 'info' file!"));
       esyslog("extrecmenung: recording 'info' update problem caused by EPG title/shorttext change");
     } else {
-      Skins.Message(mtInfo, tr("recording 'info' successfully updated"));
+      Skins.QueueMessage(mtInfo, tr("recording 'info' successfully updated"));
       dsyslog("extrecmenung: recording 'info' file updated because of EPG title/shorttext change");
     };
   };
