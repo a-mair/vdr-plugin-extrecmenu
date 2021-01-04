@@ -1,8 +1,19 @@
 diff --git a/recording.h b/recording.h
-index abcaf4d5..aac20db7 100644
+index 1ba16bdc..9988ca84 100644
 --- a/recording.h
 +++ b/recording.h
-@@ -74,8 +74,6 @@ private:
+@@ -41,6 +41,10 @@ enum eRecordingUsage {
+   ruCanceled = 0x8000, // the operation has been canceled, waiting for cleanup
+   };
+ 
++#ifndef EPGRENAME
++#define EPGRENAME
++#endif
++
+ void RemoveDeletedRecordings(void);
+ void AssertFreeDiskSpace(int Priority = 0, bool Force = false);
+      ///< The special Priority value -1 means that we shall get rid of any
+@@ -74,8 +78,6 @@ private:
    char *fileName;
    cRecordingInfo(const cChannel *Channel = NULL, const cEvent *Event = NULL);
    bool Read(FILE *f);
@@ -11,7 +22,7 @@ index abcaf4d5..aac20db7 100644
  public:
    cRecordingInfo(const char *FileName);
    ~cRecordingInfo();
-@@ -93,6 +91,8 @@ public:
+@@ -93,6 +95,8 @@ public:
    bool Write(FILE *f, const char *Prefix = "") const;
    bool Read(void);
    bool Write(void) const;
@@ -20,7 +31,7 @@ index abcaf4d5..aac20db7 100644
    };
  
  class cRecording : public cListObject {
-@@ -150,7 +150,7 @@ public:
+@@ -150,7 +154,7 @@ public:
         ///< Returns the full path name to the recording directory, including the
         ///< video directory and the actual '*.rec'. For disk file access use.
    const char *Title(char Delimiter = ' ', bool NewIndicator = false, int Level = -1) const;
@@ -30,7 +41,7 @@ index abcaf4d5..aac20db7 100644
    int HierarchyLevels(void) const;
    void ResetResume(void) const;
 diff --git a/recording.c b/recording.c
-index 17467e36..60844f65 100644
+index 6bfbcff1..9ef8a9e1 100644
 --- a/recording.c
 +++ b/recording.c
 @@ -431,11 +431,26 @@ cRecordingInfo::~cRecordingInfo()
@@ -58,5 +69,5 @@ index 17467e36..60844f65 100644
       ((cEvent *)event)->SetDescription(Description);
 +  }
  }
- 
+
  void cRecordingInfo::SetAux(const char *Aux)
