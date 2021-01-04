@@ -1,10 +1,9 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
-2021-01-04:
+2021-01-04: Version 2.0.7
 - [pbiering] implement rename of EPG title and shorttext (requires VDR >= 2.5.2 or contrib/vdr-2.4.4-RecordingInfo.patch + "make EPGRENAME=1")
-
-2021-01-04:
 - [pbiering] reenable lost doRest menuentry for adjusting priority and lifetime
+- [kamel5] Added ShortText to extrecmenu's own recording information
 
 2021-01-02: Version 2.0.6
 - [kamel5] Fixed an issue with the time limit for renaming recordings when moving or cutting
