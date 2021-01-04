@@ -985,7 +985,7 @@ void myMenuRecording::Display(void)
      if (!isempty(Info->Title())) {
         text << Info->Title();
         if (!isempty(Info->ShortText())) {
-           text << "~" << Info->ShortText();
+           text << "-" << Info->ShortText();
            }
         text << "\n\n";
         if (Info->Description())
