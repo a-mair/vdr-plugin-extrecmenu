@@ -611,13 +611,24 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   strn0cpy(title, "", sizeof(title)); // empty default
   strn0cpy(shorttext, "", sizeof(shorttext)); // empty default
   if (info) {
-    if (info->Title()) {
+    if (!isempty(info->Title())) {
       strn0cpy(title, info->Title(), sizeof(title));
+      strn0cpy(title_shorttext, info->Title(), sizeof(title_shorttext)); // default
     };
-    if (info->ShortText()) {
+    if (!isempty(info->ShortText())) {
      strn0cpy(shorttext, info->ShortText(), sizeof(shorttext));
+     strn0cpy(title_shorttext, info->ShortText(), sizeof(title_shorttext)); // default
+    };
+    if (!isempty(title) && !isempty(shorttext)) {
+      snprintf(title_shorttext, sizeof(title_shorttext), "%s - %s", title, shorttext); // concenate
     };
     description = info->Description();
+  };
+  name_preselect = 1; // default: 'Manual'
+  dsyslog("extrecmenung: name preselect value: %d", name_preselect);
+  if (name[0] == '%') {
+    name_keep_percent = true;
+    dsyslog("extrecmenung: detect 'percent' sign on original name: '%s'", name);
   };
 #endif
   priority = recording->Priority();
@@ -654,6 +665,35 @@ void myMenuRecordingEdit::Set(void)
      p->SetSelectable(!recordingIsInUse);
      }
   if (doAll || doName) {
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+     Add(new cOsdItem(tr("Manual (1)"), osUnknown, false));
+     if (!isempty(title)) {
+        Add(p = new cMenuEditStrItem(tr("EPG T (2)"), title, sizeof(title)));
+     } else {
+        Add(p = new cOsdItem(tr("EPG T: (empty)"), osUnknown, false));
+     };
+     p->SetSelectable(false);
+
+     if (!isempty(shorttext)) {
+        Add(p = new cMenuEditStrItem(tr("EPG S (3)"), shorttext, sizeof(shorttext)));
+     } else {
+        Add(p = new cOsdItem(tr("EPG S: (empty)"), osUnknown, false));
+     };
+     p->SetSelectable(false);
+
+     if (!isempty(title_shorttext)) {
+        Add(p = new cMenuEditStrItem(tr("EPG T+S (4)"), title_shorttext, sizeof(title_shorttext)));
+     } else {
+        Add(p = new cOsdItem(tr("EPG T+S: (empty)"), osUnknown, false));
+     };
+     p->SetSelectable(false);
+
+     dsyslog("extrecmenung: name preselect value (before adding menu item): %d", name_preselect);
+     Add(p = new cMenuEditBoolItem(tr("Keep %"), &name_keep_percent, tr("No"), tr("Yes")));
+     p->SetSelectable(true);
+     Add(p = new cMenuEditIntItem(tr("Preselection"), &name_preselect, 1, 4, tr("Manual")));
+     p->SetSelectable(true);
+#endif
      Add(p = nameItem = new cMenuEditStrItem(trVDR("Name"), name, sizeof(name)));
      p->SetSelectable(!recordingIsInUse);
      }
@@ -726,8 +766,8 @@ void myMenuRecordingEdit::SetHelpKeys(void)
   SetTitle(cString::sprintf("%s %s%s%s", trVDR("Edit recording"), (doCopy || doMove) ? "(" : "", (actionCancel || recordingIsInUse || doName || doRest) ? "" : doCopy ? tr("Button$Copy") : tr("Button$Move"), (doCopy || doMove) ? ")" : ""));
   Display();
   SetHelp(buttonFolder,
-          buttonAction,
-          buttonDeleteMarks,
+          (doName) ? NULL : buttonAction,
+          (doName) ? NULL : buttonDeleteMarks,
           (actionCancel || doName) ? NULL
                                    : buttonExtraAction);
 }
@@ -889,10 +929,55 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
      *name = ' '; // name must not be empty!
      name[1] = 0;
      }
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+  char PresetName[NAME_MAX] = ""; //default
+  int offset = 0;
+  if (name_preselect > 1) {
+     if (name_keep_percent == true) {
+	PresetName[0] = '%';
+	PresetName[1] = '0';
+	offset = 1;
+     };
+	  switch (name_preselect) {
+	    case 2:
+	      if (isempty(title)) {
+		Skins.Message(mtError, tr("EPG title is empty, can't rename!"));
+		return osContinue;
+	      };
+	      strn0cpy(PresetName+offset, title, NAME_MAX-1);
+	      dsyslog("extrecmenung: rename recording according to 'EPG title'");
+	      break;
+
+	    case 3:
+	      if (isempty(shorttext)) {
+		Skins.Message(mtError, tr("EPG shorttext is empty, can't rename!"));
+		return osContinue;
+	      };
+	      strn0cpy(PresetName+offset, shorttext, NAME_MAX-1);
+	      dsyslog("extrecmenung: rename recording according to 'EPG shorttext'");
+	      break;
+
+	    case 4:
+	      if (isempty(title_shorttext)) {
+		Skins.Message(mtError, tr("EPG title+shorttext is empty, can't rename!"));
+		return osContinue;
+	      };
+	      if (strlen(title_shorttext) >= NAME_MAX-1) {
+		Skins.Message(mtError, tr("EPG title+shorttext is too long, can't rename!"));
+		return osContinue;
+	      };
+	      strn0cpy(PresetName+offset, title_shorttext, NAME_MAX-1);
+	      dsyslog("extrecmenung: rename recording according to 'EPG title+shorttext'");
+	      break;
+	  };
+      strn0cpy(name, PresetName, NAME_MAX);
+  };
+#endif
   cString OldFolder = Recording->Folder();
   cString NewName = *folder ? cString::sprintf("%s%c%s", folder, FOLDERDELIMCHAR, name) : name;
   NewName.CompactChars(FOLDERDELIMCHAR);
   if (strcmp(NewName, Recording->Name())) {
+     dsyslog("extrecmenung: rename recording to  : '%s'", name);
      if (doCopy) {
 #ifdef COPYRECORDING
         if (!Recording->CopyName(NewName)) {
