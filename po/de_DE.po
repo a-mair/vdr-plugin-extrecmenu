@@ -7,9 +7,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2021-01-04 11:23+0100\n"
-"PO-Revision-Date: 2013-04-08 15:17+0100\n"
-"Last-Translator: Andreas Mair <amair.sob <AT> gmail <DOT> com>\n"
+"POT-Creation-Date: 2021-01-06 09:41+0100\n"
+"PO-Revision-Date: 2020-01-06 08:53+0100\n"
+"Last-Translator: Peter Bieringer <AT> bieringer <DOT> de\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -35,11 +35,32 @@ msgstr "Ganzen Ordner mit %d Aufnahmen kopieren?"
 msgid "Error while copying folder!"
 msgstr "Fehler beim Kopieren des Ordners!"
 
-msgid "Error while writing updated 'info' file!"
-msgstr "Fehler beim Speichern der Info-Datei!"
+msgid "Recording"
+msgstr "Aufnahme"
 
-msgid "recording 'info' successfully updated"
-msgstr "Info-Datei der Aufnahme geändert"
+msgid "EPG Info"
+msgstr "EPG Info"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Shorttext"
+msgstr "Kurztext"
+
+msgid "EPG Description"
+msgstr "EPG Beschreibung"
+
+msgid "Button$Clear EPG description"
+msgstr "Lösche EPG Beschreibung"
+
+msgid "Clear EPG description of this recording?"
+msgstr "Lösche EPG Beschreibung dieser Aufnahme?"
+
+msgid "Error while writing updated 'info' file!"
+msgstr "Fehler beim Schreiben der aktualisierten 'info' Datei!"
+
+msgid "Successfully updated 'info' file"
+msgstr "'info' Datei erfolgreich aktualisiert"
 
 msgid "Error while copying folder/name!"
 msgstr "Fehler beim Kopieren des Ordners bzw. Namens!"
@@ -78,7 +99,7 @@ msgid "Button$Rename"
 msgstr "Umbenennen"
 
 msgid "Button$UNDELETE"
-msgstr ""
+msgstr "Wiederherstellen"
 
 msgid "Button$Commands"
 msgstr "Befehle"

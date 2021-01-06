@@ -65,6 +65,7 @@ private:
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
   char title[NAME_MAX];
   char shorttext[NAME_MAX];
+  const char *description;
 #endif
   int priority;
   int lifetime;
@@ -91,6 +92,9 @@ private:
   eOSState Action(void);
   eOSState RemoveName(void);
   eOSState DeleteMarks(void);
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+  eOSState ClearEpgDescription(void);
+#endif
   eOSState ApplyChanges(void);
 public:
   myMenuRecordingEdit(const cRecording *Recording, int WhatTodoRec = 0);

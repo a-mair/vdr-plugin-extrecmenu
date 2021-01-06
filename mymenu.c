@@ -617,6 +617,7 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
     if (info->ShortText()) {
      strn0cpy(shorttext, info->ShortText(), sizeof(shorttext));
     };
+    description = info->Description();
   };
 #endif
   priority = recording->Priority();
@@ -658,15 +659,21 @@ void myMenuRecordingEdit::Set(void)
      }
   if (doAll || doRest) {
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
-     Add(p = new cMenuEditStrItem(trVDR("EPG title"), title, sizeof(title)));
-     p->SetSelectable(!recordingIsInUse);
-     Add(p = new cMenuEditStrItem(trVDR("EPG shorttext"), shorttext, sizeof(shorttext)));
-     p->SetSelectable(!recordingIsInUse);
+     Add(new cOsdItem(tr("Recording"), osUnknown, false));
 #endif
      Add(p = new cMenuEditIntItem(trVDR("Priority"), &priority, 0, MAXPRIORITY));
      p->SetSelectable(!recordingIsInUse);
      Add(p = new cMenuEditIntItem(trVDR("Lifetime"), &lifetime, 0, MAXLIFETIME));
      p->SetSelectable(!recordingIsInUse);
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+     Add(new cOsdItem(tr("EPG Info"), osUnknown, false));
+     Add(p = new cMenuEditStrItem(tr("Title"), title, sizeof(title)));
+     p->SetSelectable(!recordingIsInUse);
+     Add(p = new cMenuEditStrItem(tr("Shorttext"), shorttext, sizeof(shorttext)));
+     p->SetSelectable(!recordingIsInUse);
+     Add(new cOsdItem(tr("EPG Description"), osUnknown, false));
+     Add(new cOsdItem(description, osUnknown, false));
+#endif
      }
   if (recordingIsInUse) {
      Add(new cOsdItem("", osUnknown, false));
@@ -703,6 +710,14 @@ void myMenuRecordingEdit::SetHelpKeys(void)
      buttonAction = doCut = trVDR("Button$Cut");
      buttonDeleteMarks = trVDR("Button$Delete marks");
      }
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+  if (doRest) {
+     if (recording->Info()->Description()) {
+       if (!isempty(recording->Info()->Description()))
+         buttonExtraAction = tr("Button$Clear EPG description");
+     }
+  }
+#endif
   if (doAll)
      if (extraAction)
         buttonExtraAction = doCopy = tr("Button$Move");
@@ -713,7 +728,7 @@ void myMenuRecordingEdit::SetHelpKeys(void)
   SetHelp(buttonFolder,
           buttonAction,
           buttonDeleteMarks,
-          (actionCancel || doName || doRest) ? NULL
+          (actionCancel || doName) ? NULL
                                              : buttonExtraAction);
 }
 
@@ -781,6 +796,19 @@ eOSState myMenuRecordingEdit::RemoveName(void)
   return osContinue;
 }
 
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+eOSState myMenuRecordingEdit::ClearEpgDescription(void)
+{
+  if (buttonExtraAction && Interface->Confirm(tr("Clear EPG description of this recording?"))) {
+     dsyslog("extrecmenung: clear EPG description");
+     recording->Info()->SetData("", "", "-");
+     Set();
+     SetHelpKeys();
+     }
+  return osContinue;
+}
+#endif
+
 eOSState myMenuRecordingEdit::DeleteMarks(void)
 {
   if (buttonDeleteMarks && Interface->Confirm(trVDR("Delete editing marks for this recording?"))) {
@@ -842,13 +870,18 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
       info->SetData("", "-", ""); // "-" triggers clear
     };
   };
+  if (isempty(info->Description())) {
+    InfoModified = true;
+    dsyslog("extrecmenung: EPG cleared");
+    info->SetData("", "", "-"); // "-" triggers clear
+  };
   if (InfoModified) {
     if (!Recording->WriteInfo()) {
       Skins.Message(mtError, tr("Error while writing updated 'info' file!"));
-      esyslog("extrecmenung: recording 'info' update problem caused by EPG title/shorttext change");
+      esyslog("extrecmenung: recording 'info' update problem caused by EPG title/shorttext/description change");
     } else {
-      Skins.QueueMessage(mtInfo, tr("recording 'info' successfully updated"));
-      dsyslog("extrecmenung: recording 'info' file updated because of EPG title/shorttext change");
+      Skins.Message(mtInfo, tr("Successfully updated 'info' file"));
+      dsyslog("extrecmenung: recording 'info' file updated because of EPG title/shorttext/description change");
     };
   };
 #endif
@@ -905,7 +938,11 @@ eOSState myMenuRecordingEdit::ProcessKey(eKeys Key)
        case kRed:    return buttonFolder ? Folder() : osContinue;
        case kGreen:  return buttonAction ? Action() : osContinue;
        case kYellow: return buttonDeleteMarks ? DeleteMarks() : osContinue;
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+       case kBlue:   if (buttonExtraAction) { return ClearEpgDescription(); } else { extraAction = !extraAction; SetHelpKeys(); return osContinue; };
+#else
        case kBlue:   extraAction = !extraAction; SetHelpKeys(); return osContinue;
+#endif
        case kOk:     return !recordingIsInUse ? ApplyChanges() : osBack;
        default: break;
        }
