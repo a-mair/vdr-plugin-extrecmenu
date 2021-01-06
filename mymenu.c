@@ -729,7 +729,7 @@ void myMenuRecordingEdit::SetHelpKeys(void)
           buttonAction,
           buttonDeleteMarks,
           (actionCancel || doName) ? NULL
-                                             : buttonExtraAction);
+                                   : buttonExtraAction);
 }
 
 bool myMenuRecordingEdit::RefreshRecording(void)
@@ -880,7 +880,7 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
       Skins.Message(mtError, tr("Error while writing updated 'info' file!"));
       esyslog("extrecmenung: recording 'info' update problem caused by EPG title/shorttext/description change");
     } else {
-      Skins.Message(mtInfo, tr("Successfully updated 'info' file"));
+      Skins.QueueMessage(mtInfo, tr("Successfully updated 'info' file"));
       dsyslog("extrecmenung: recording 'info' file updated because of EPG title/shorttext/description change");
     };
   };

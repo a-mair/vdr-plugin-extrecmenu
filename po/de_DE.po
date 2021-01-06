@@ -99,7 +99,7 @@ msgid "Button$Rename"
 msgstr "Umbenennen"
 
 msgid "Button$UNDELETE"
-msgstr "Wiederherstellen"
+msgstr ""
 
 msgid "Button$Commands"
 msgstr "Befehle"
