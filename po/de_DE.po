@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2021-01-06 09:41+0100\n"
-"PO-Revision-Date: 2020-01-06 08:53+0100\n"
+"POT-Creation-Date: 2021-01-07 07:45+0100\n"
+"PO-Revision-Date: 2021-01-07 08:32+0100\n"
 "Last-Translator: Peter Bieringer <AT> bieringer <DOT> de\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
 "Language: de\n"
@@ -34,6 +34,24 @@ msgstr "Ganzen Ordner mit %d Aufnahmen kopieren?"
 
 msgid "Error while copying folder!"
 msgstr "Fehler beim Kopieren des Ordners!"
+
+msgid "EPG T: (empty)"
+msgstr "EPG T: (leer)"
+
+msgid "EPG S: (empty)"
+msgstr "EPG S: (leer)"
+
+msgid "EPG T+S: (empty)"
+msgstr "EPG T+S: (leer)"
+
+msgid "Add %"
+msgstr "Hinzu %"
+
+msgid "Preselection"
+msgstr "Vorgabe"
+
+msgid "Manual"
+msgstr "Manuell"
 
 msgid "Recording"
 msgstr "Aufnahme"
@@ -61,6 +79,18 @@ msgstr "Fehler beim Schreiben der aktualisierten 'info' Datei!"
 
 msgid "Successfully updated 'info' file"
 msgstr "'info' Datei erfolgreich aktualisiert"
+
+msgid "EPG title is empty, can't rename!"
+msgstr "EPG Titel ist leer, keine Umbenennung möglich!"
+
+msgid "EPG shorttext is empty, can't rename!"
+msgstr "EPG Kurztext ist leer, keine Umbenennung möglich!"
+
+msgid "EPG title+shorttext is empty, can't rename!"
+msgstr "EPG Titel+Kurztext ist leer, keine Umbenennung möglich!"
+
+msgid "EPG title+shorttext is too long, can't rename!"
+msgstr "EPG Titel+Kurztext sind zu lang, keine Umbenennung möglich!"
 
 msgid "Error while copying folder/name!"
 msgstr "Fehler beim Kopieren des Ordners bzw. Namens!"

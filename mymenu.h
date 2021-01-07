@@ -65,6 +65,9 @@ private:
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
   char title[NAME_MAX];
   char shorttext[NAME_MAX];
+  char title_shorttext[NAME_MAX+NAME_MAX + 3]; // 3: " - "
+  int name_preselect = 4; // default: 'Manual'
+  int name_leading_percent = false;
   const char *description;
 #endif
   int priority;
