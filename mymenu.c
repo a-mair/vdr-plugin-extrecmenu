@@ -685,12 +685,15 @@ void myMenuRecordingEdit::Set(void)
         Add(p = new cOsdItem(tr("EPG T+S: (empty)"), osUnknown, false));
      };
      p->SetSelectable(false);
-
-     Add(p = new cMenuEditBoolItem(tr("Add %"), &name_leading_percent));
-     Add(p = new cMenuEditIntItem(tr("Preselection"), &name_preselect, 1, 4, NULL, tr("Manual")));
 #endif
      Add(p = nameItem = new cMenuEditStrItem(trVDR("Name"), name, sizeof(name)));
      p->SetSelectable(!recordingIsInUse);
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
+     Add(p = new cMenuEditIntItem(tr("Preselection"), &name_preselect, 1, 4, NULL, tr("Manual")));
+     p->SetSelectable(!recordingIsInUse);
+     Add(p = new cMenuEditBoolItem(tr("Add %"), &name_leading_percent));
+     p->SetSelectable(!recordingIsInUse);
+#endif
      }
   if (doAll || doRest) {
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
