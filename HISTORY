@@ -1,5 +1,8 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2021-01-07: Version 2.0.9
+- [pbiering] implement ability to rename recording depending on EPG title/shorttext preselection
+
 2021-01-06: Version 2.0.8
 - [pbiering] implement clearing of EPG description (requires VDR >= 2.5.2 or contrib/vdr-2.4.4-RecordingInfo.patch)
 
