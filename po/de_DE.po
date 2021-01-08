@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2021-01-07 07:45+0100\n"
+"POT-Creation-Date: 2021-01-08 12:27+0100\n"
 "PO-Revision-Date: 2021-01-07 08:32+0100\n"
 "Last-Translator: Peter Bieringer <AT> bieringer <DOT> de\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
@@ -35,6 +35,15 @@ msgstr "Ganzen Ordner mit %d Aufnahmen kopieren?"
 msgid "Error while copying folder!"
 msgstr "Fehler beim Kopieren des Ordners!"
 
+msgid "Manual"
+msgstr "Manuell"
+
+msgid "To use the other options, exit the edit mode with \"OK\" first."
+msgstr "Um die anderen Optionen zu benutzen, zuerst den Editiermodus mit \"OK\" verlassen."
+
+msgid "Renaming options:"
+msgstr "Optionen zum Umbenennen:"
+
 msgid "EPG T: (empty)"
 msgstr "EPG T: (leer)"
 
@@ -44,14 +53,11 @@ msgstr "EPG S: (leer)"
 msgid "EPG T+S: (empty)"
 msgstr "EPG T+S: (leer)"
 
+msgid "Rename"
+msgstr "Umbenenen"
+
 msgid "Add %"
 msgstr "Hinzu %"
-
-msgid "Preselection"
-msgstr "Vorgabe"
-
-msgid "Manual"
-msgstr "Manuell"
 
 msgid "Recording"
 msgstr "Aufnahme"

@@ -63,6 +63,7 @@ private:
   char folder[PATH_MAX];
   char name[NAME_MAX];
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
+  const char *menuRename[4];
   char title[NAME_MAX];
   char shorttext[NAME_MAX];
   char title_shorttext[NAME_MAX+NAME_MAX + 3]; // 3: " - "

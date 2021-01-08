@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2021-01-07 07:45+0100\n"
+"POT-Creation-Date: 2021-01-08 12:27+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Oktay Yolgeçen <oktay_73@yahoo.de>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
@@ -35,6 +35,15 @@ msgstr ""
 msgid "Error while copying folder!"
 msgstr ""
 
+msgid "Manual"
+msgstr ""
+
+msgid "To use the other options, exit the edit mode with \"OK\" first."
+msgstr ""
+
+msgid "Renaming options:"
+msgstr ""
+
 msgid "EPG T: (empty)"
 msgstr ""
 
@@ -44,13 +53,10 @@ msgstr ""
 msgid "EPG T+S: (empty)"
 msgstr ""
 
+msgid "Rename"
+msgstr ""
+
 msgid "Add %"
-msgstr ""
-
-msgid "Preselection"
-msgstr ""
-
-msgid "Manual"
 msgstr ""
 
 msgid "Recording"

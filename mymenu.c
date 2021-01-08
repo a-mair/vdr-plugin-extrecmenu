@@ -624,7 +624,7 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
     };
     description = info->Description();
   };
-  name_preselect = 4; // default: 'Manual'
+  name_preselect = 3; // default: 'Manual'
   name_leading_percent = false;
   if (name[0] == '%') {
     name_leading_percent = true;
@@ -648,6 +648,10 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   doAll  = (whatTodoRec == 0) ? "True" : NULL;
   extraAction = false;
   recordingIsInUse = ruNone;
+  menuRename[0] = "EPG T";
+  menuRename[1] = "EPG S";
+  menuRename[2] = "EPG T+S";
+  menuRename[3] = tr("Manual");
   Set();
   if (!recordingIsInUse && doName)
      cRemote::Put(kRight);
@@ -664,32 +668,38 @@ void myMenuRecordingEdit::Set(void)
      p->SetSelectable(!recordingIsInUse);
      }
   if (doAll || doName) {
+     Add(p = nameItem = new cMenuEditStrItem(trVDR("Name"), name, sizeof(name)));
+     p->SetSelectable(!recordingIsInUse);
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
+     Add(p = new cOsdItem("", osUnknown, false));
+     p->SetSelectable(false);
+     Add(p = new cOsdItem(tr("To use the other options, exit the edit mode with \"OK\" first."), osUnknown, false));
+     p->SetSelectable(false);
+     Add(p = new cOsdItem("", osUnknown, false));
+     p->SetSelectable(false);
+     Add(p = new cOsdItem(tr("Renaming options:"), osUnknown, false));
+     p->SetSelectable(false);
      if (!isempty(title)) {
-        Add(p = new cMenuEditStrItem("EPG T (1)", title, sizeof(title)));
+        Add(p = new cMenuEditStrItem("EPG T", title, sizeof(title)));
      } else {
         Add(p = new cOsdItem(tr("EPG T: (empty)"), osUnknown, false));
      };
      p->SetSelectable(false);
 
      if (!isempty(shorttext)) {
-        Add(p = new cMenuEditStrItem("EPG S (2)", shorttext, sizeof(shorttext)));
+        Add(p = new cMenuEditStrItem("EPG S", shorttext, sizeof(shorttext)));
      } else {
         Add(p = new cOsdItem(tr("EPG S: (empty)"), osUnknown, false));
      };
      p->SetSelectable(false);
 
      if (!isempty(title_shorttext)) {
-        Add(p = new cMenuEditStrItem("EPG T+S (3)", title_shorttext, sizeof(title_shorttext)));
+        Add(p = new cMenuEditStrItem("EPG T+S", title_shorttext, sizeof(title_shorttext)));
      } else {
         Add(p = new cOsdItem(tr("EPG T+S: (empty)"), osUnknown, false));
      };
      p->SetSelectable(false);
-#endif
-     Add(p = nameItem = new cMenuEditStrItem(trVDR("Name"), name, sizeof(name)));
-     p->SetSelectable(!recordingIsInUse);
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
-     Add(p = new cMenuEditIntItem(tr("Preselection"), &name_preselect, 1, 4, NULL, tr("Manual")));
+     Add(p = new cMenuEditStraItem(tr("Rename"), &name_preselect, 4, menuRename));
      p->SetSelectable(!recordingIsInUse);
      Add(p = new cMenuEditBoolItem(tr("Add %"), &name_leading_percent));
      p->SetSelectable(!recordingIsInUse);
@@ -930,14 +940,14 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
   char PresetName[NAME_MAX] = ""; //default
   int offset = 0;
-  if (name_preselect != 4) {
+  if (name_preselect != 3) {
     if (name_leading_percent == true) {
       PresetName[0] = '%';
       PresetName[1] = '0';
       offset = 1;
     };
     switch (name_preselect) {
-      case 1:
+      case 0:
 	if (isempty(title)) {
 	  Skins.Message(mtError, tr("EPG title is empty, can't rename!"));
 	  return osContinue;
@@ -946,7 +956,7 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
 	dsyslog("extrecmenung: rename recording according to 'EPG title'");
 	break;
 
-      case 2:
+      case 1:
 	if (isempty(shorttext)) {
 	  Skins.Message(mtError, tr("EPG shorttext is empty, can't rename!"));
 	  return osContinue;
@@ -955,7 +965,7 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
 	dsyslog("extrecmenung: rename recording according to 'EPG shorttext'");
 	break;
 
-      case 3:
+      case 2:
         if (isempty(title_shorttext)) {
 	  Skins.Message(mtError, tr("EPG title+shorttext is empty, can't rename!"));
 	  return osContinue;
