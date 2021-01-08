@@ -70,6 +70,7 @@ private:
   int name_preselect = 4; // default: 'Manual'
   int name_leading_percent = false;
   const char *description;
+  bool description_clear = false;
 #endif
   int priority;
   int lifetime;

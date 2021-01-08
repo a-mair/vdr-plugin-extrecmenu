@@ -850,6 +850,7 @@ eOSState myMenuRecordingEdit::ClearEpgDescription(void)
   if (buttonExtraAction && Interface->Confirm(tr("Clear EPG description of this recording?"))) {
      dsyslog("extrecmenung: clear EPG description");
      recording->Info()->SetData("", "", "-");
+     description_clear = true;
      Set();
      SetHelpKeys();
      }
@@ -918,10 +919,8 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
       info->SetData("", "-", ""); // "-" triggers clear
     };
   };
-  if (isempty(info->Description())) {
-    InfoModified = true;
-    dsyslog("extrecmenung: EPG cleared");
-    info->SetData("", "", "-"); // "-" triggers clear
+  if (description_clear == true) {
+     InfoModified = true;
   };
   if (InfoModified) {
     if (!Recording->WriteInfo()) {
