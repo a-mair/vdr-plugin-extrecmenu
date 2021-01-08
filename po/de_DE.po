@@ -54,7 +54,7 @@ msgid "EPG T+S: (empty)"
 msgstr "EPG T+S: (leer)"
 
 msgid "Rename"
-msgstr "Umbenenen"
+msgstr "Umbenennen"
 
 msgid "Add %"
 msgstr "Hinzu %"
