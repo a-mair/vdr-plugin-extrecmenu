@@ -629,6 +629,10 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   if (name[0] == '%') {
     name_leading_percent = true;
   };
+  menuRename[0] = "EPG T";
+  menuRename[1] = "EPG S";
+  menuRename[2] = "EPG T+S";
+  menuRename[3] = tr("Manual");
 #endif
   priority = recording->Priority();
   lifetime = recording->Lifetime();
@@ -648,10 +652,6 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   doAll  = (whatTodoRec == 0) ? "True" : NULL;
   extraAction = false;
   recordingIsInUse = ruNone;
-  menuRename[0] = "EPG T";
-  menuRename[1] = "EPG S";
-  menuRename[2] = "EPG T+S";
-  menuRename[3] = tr("Manual");
   Set();
   if (!recordingIsInUse && doName)
      cRemote::Put(kRight);
