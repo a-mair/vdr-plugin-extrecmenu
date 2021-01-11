@@ -939,13 +939,22 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
   char PresetName[NAME_MAX] = ""; //default
   int offset = 0;
-  if (name_preselect != 3) {
+  if (name_preselect == 3 && (name[0] == '%')) {
+     if (name_leading_percent == false) {
+        strshift(name, 1);
+        }
+     }
+  else if (name_preselect != 3 || (name[0] != '%')) {
     if (name_leading_percent == true) {
       PresetName[0] = '%';
       PresetName[1] = '0';
       offset = 1;
     };
     switch (name_preselect) {
+      case 3:
+        strn0cpy(PresetName+offset, name, NAME_MAX-1);
+        break;
+
       case 0:
 	if (isempty(title)) {
 	  Skins.Message(mtError, tr("EPG title is empty, can't rename!"));
