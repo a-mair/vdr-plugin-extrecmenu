@@ -67,10 +67,15 @@ private:
   char title[NAME_MAX];
   char shorttext[NAME_MAX];
   char title_shorttext[NAME_MAX+NAME_MAX + 3]; // 3: " - "
-  int name_preselect = 4; // default: 'Manual'
-  int name_leading_percent = false;
+  char old_name[NAME_MAX];
+  char start_name[NAME_MAX];
+  int name_preselect = 0; // default: 'Manual'
+  int old_name_preselect = 0;
+  int name_0_percent = false;
+  bool old_name_0_percent = false;
   const char *description;
   bool description_clear = false;
+  bool InfoModified = false;
 #endif
   int priority;
   int lifetime;
@@ -98,6 +103,7 @@ private:
   eOSState RemoveName(void);
   eOSState DeleteMarks(void);
 #if VDRVERSNUM >= 20502 || defined EPGRENAME
+  eOSState SetName(void);
   eOSState ClearEpgDescription(void);
 #endif
   eOSState ApplyChanges(void);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2021-01-11 14:23+0100\n"
+"POT-Creation-Date: 2021-01-12 19:04+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Truls Slevigen <truls@slevigen.no>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
@@ -45,13 +45,13 @@ msgstr ""
 msgid "Renaming options:"
 msgstr ""
 
-msgid "EPG T: (empty)"
+msgid "EPG T:\t(empty)"
 msgstr ""
 
-msgid "EPG S: (empty)"
+msgid "EPG S:\t(empty)"
 msgstr ""
 
-msgid "EPG T+S: (empty)"
+msgid "EPG T+S:\t(empty)"
 msgstr ""
 
 msgid "Rename"
@@ -78,15 +78,6 @@ msgstr ""
 msgid "Button$Clear EPG description"
 msgstr ""
 
-msgid "Clear EPG description of this recording?"
-msgstr ""
-
-msgid "Error while writing updated 'info' file!"
-msgstr ""
-
-msgid "Successfully updated 'info' file"
-msgstr ""
-
 msgid "EPG title is empty, can't rename!"
 msgstr ""
 
@@ -97,6 +88,15 @@ msgid "EPG title+shorttext is empty, can't rename!"
 msgstr ""
 
 msgid "EPG title+shorttext is too long, can't rename!"
+msgstr ""
+
+msgid "Clear EPG description of this recording?"
+msgstr ""
+
+msgid "Error while writing updated 'info' file!"
+msgstr ""
+
+msgid "Successfully updated 'info' file"
 msgstr ""
 
 msgid "Error while copying folder/name!"

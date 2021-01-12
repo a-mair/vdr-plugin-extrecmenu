@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2021-01-11 14:23+0100\n"
+"POT-Creation-Date: 2021-01-12 19:04+0100\n"
 "PO-Revision-Date: 2021-01-07 08:32+0100\n"
 "Last-Translator: Peter Bieringer <AT> bieringer <DOT> de\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
@@ -44,14 +44,14 @@ msgstr "Um die anderen Optionen zu benutzen, zuerst den Editiermodus mit \"OK\" 
 msgid "Renaming options:"
 msgstr "Optionen zum Umbenennen:"
 
-msgid "EPG T: (empty)"
-msgstr "EPG T: (leer)"
+msgid "EPG T:\t(empty)"
+msgstr "EPG T:\t(leer)"
 
-msgid "EPG S: (empty)"
-msgstr "EPG S: (leer)"
+msgid "EPG S:\t(empty)"
+msgstr "EPG S:\t(leer)"
 
-msgid "EPG T+S: (empty)"
-msgstr "EPG T+S: (leer)"
+msgid "EPG T+S:\t(empty)"
+msgstr "EPG T+S:\t(leer)"
 
 msgid "Rename"
 msgstr "Umbenennen"
@@ -77,15 +77,6 @@ msgstr "EPG Beschreibung:"
 msgid "Button$Clear EPG description"
 msgstr "Lösche EPG Beschreibung"
 
-msgid "Clear EPG description of this recording?"
-msgstr "Lösche EPG Beschreibung dieser Aufnahme?"
-
-msgid "Error while writing updated 'info' file!"
-msgstr "Fehler beim Schreiben der aktualisierten 'info' Datei!"
-
-msgid "Successfully updated 'info' file"
-msgstr "'info' Datei erfolgreich aktualisiert"
-
 msgid "EPG title is empty, can't rename!"
 msgstr "EPG Titel ist leer, keine Umbenennung möglich!"
 
@@ -97,6 +88,15 @@ msgstr "EPG Titel+Kurztext ist leer, keine Umbenennung möglich!"
 
 msgid "EPG title+shorttext is too long, can't rename!"
 msgstr "EPG Titel+Kurztext sind zu lang, keine Umbenennung möglich!"
+
+msgid "Clear EPG description of this recording?"
+msgstr "Lösche EPG Beschreibung dieser Aufnahme?"
+
+msgid "Error while writing updated 'info' file!"
+msgstr "Fehler beim Schreiben der aktualisierten 'info' Datei!"
+
+msgid "Successfully updated 'info' file"
+msgstr "'info' Datei erfolgreich aktualisiert"
 
 msgid "Error while copying folder/name!"
 msgstr "Fehler beim Kopieren des Ordners bzw. Namens!"
