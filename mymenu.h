@@ -62,7 +62,6 @@ private:
   int whatTodoRec;
   char folder[PATH_MAX];
   char name[NAME_MAX];
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
   const char *menuRename[4];
   char title[NAME_MAX];
   char shorttext[NAME_MAX];
@@ -76,7 +75,6 @@ private:
   const char *description;
   bool description_clear = false;
   bool InfoModified = false;
-#endif
   int priority;
   int lifetime;
   cMenuEditStrItem *folderItem;
@@ -102,8 +100,8 @@ private:
   eOSState Action(void);
   eOSState RemoveName(void);
   eOSState DeleteMarks(void);
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
   eOSState SetName(void);
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
   eOSState ClearEpgDescription(void);
 #endif
   eOSState ApplyChanges(void);

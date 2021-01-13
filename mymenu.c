@@ -606,7 +606,6 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   originalFileName = recording->FileName();
   strn0cpy(folder, recording->Folder(), sizeof(folder));
   strn0cpy(name, recording->BaseName(), sizeof(name));
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
   strn0cpy(old_name, name, sizeof(name));
   strn0cpy(start_name, name, sizeof(name));
   const cRecordingInfo *info = recording->Info();
@@ -631,7 +630,6 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   menuRename[1] = "EPG T";
   menuRename[2] = "EPG S";
   menuRename[3] = "EPG T+S";
-#endif
   priority = recording->Priority();
   lifetime = recording->Lifetime();
   whatTodoRec = WhatTodoRec;
@@ -668,64 +666,39 @@ void myMenuRecordingEdit::Set(void)
   if (doAll || doName) {
      Add(p = nameItem = new cMenuEditStrItem(trVDR("Name"), name, sizeof(name)));
      p->SetSelectable(!recordingIsInUse);
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
-     Add(p = new cOsdItem("", osUnknown, false));
-     p->SetSelectable(false);
-     Add(p = new cOsdItem(tr("To use the other options, exit the edit mode with \"OK\" first."), osUnknown, false));
-     p->SetSelectable(false);
-     Add(p = new cOsdItem("", osUnknown, false));
-     p->SetSelectable(false);
-     Add(p = new cOsdItem(tr("Renaming options:"), osUnknown, false));
-     p->SetSelectable(false);
-     if (!isempty(title)) {
-        Add(p = new cMenuEditStrItem("EPG T", title, sizeof(title)));
-        }
-     else {
-        Add(p = new cOsdItem(tr("EPG T:\t(empty)"), osUnknown, false));
-        }
-     p->SetSelectable(false);
-     if (!isempty(shorttext)) {
-        Add(p = new cMenuEditStrItem("EPG S", shorttext, sizeof(shorttext)));
-        }
-     else {
-        Add(p = new cOsdItem(tr("EPG S:\t(empty)"), osUnknown, false));
-        }
-     p->SetSelectable(false);
-     if (!isempty(title_shorttext)) {
-        Add(p = new cMenuEditStrItem("EPG T+S", title_shorttext, sizeof(title_shorttext)));
-        }
-     else {
-        Add(p = new cOsdItem(tr("EPG T+S:\t(empty)"), osUnknown, false));
-        }
-     p->SetSelectable(false);
+     Add(new cOsdItem("", osUnknown, false));
+     Add(new cOsdItem(tr("To use the other options, exit the edit mode with \"OK\" first."), osUnknown, false));
+     Add(new cOsdItem("", osUnknown, false));
+     Add(new cOsdItem(tr("Renaming options:"), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG T"), isempty(title) ? tr("(empty)") : title), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG S"), isempty(shorttext) ? tr("(empty)") : shorttext), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG T+S"), isempty(title_shorttext) ? tr("(empty)") : title_shorttext), osUnknown, false));
      Add(p = new cMenuEditStraItem(tr("Rename"), &name_preselect, 4, menuRename));
      p->SetSelectable(!recordingIsInUse);
      name_0_percent = (name[0] == '%');
      Add(p = new cMenuEditBoolItem(tr("Add %"), &name_0_percent));
      p->SetSelectable(!recordingIsInUse);
-#endif
      }
   if (doAll || doRest) {
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
      Add(new cOsdItem(tr("Recording:"), osUnknown, false));
-#endif
      Add(p = new cMenuEditIntItem(trVDR("Priority"), &priority, 0, MAXPRIORITY));
      p->SetSelectable(!recordingIsInUse);
      Add(p = new cMenuEditIntItem(trVDR("Lifetime"), &lifetime, 0, MAXLIFETIME));
      p->SetSelectable(!recordingIsInUse);
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
-     Add(p = new cOsdItem("", osUnknown, false));
-     p->SetSelectable(false);
+     Add(new cOsdItem("", osUnknown, false));
      Add(new cOsdItem(tr("EPG Info:"), osUnknown, false));
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
      Add(p = new cMenuEditStrItem(tr("Title"), title, sizeof(title)));
      p->SetSelectable(!recordingIsInUse);
      Add(p = new cMenuEditStrItem(tr("Shorttext"), shorttext, sizeof(shorttext)));
      p->SetSelectable(!recordingIsInUse);
-     Add(p = new cOsdItem("", osUnknown, false));
-     p->SetSelectable(false);
+#else
+     Add(new cOsdItem(cString::sprintf("%s:\t%s",tr("Title"), title), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s:\t%s",tr("Shorttext"), shorttext), osUnknown, false));
+#endif
+     Add(new cOsdItem("", osUnknown, false));
      Add(new cOsdItem(tr("EPG Description:"), osUnknown, false));
      Add(new cOsdItem(description, osUnknown, false));
-#endif
      }
   if (recordingIsInUse) {
      Add(new cOsdItem("", osUnknown, false));
@@ -848,7 +821,6 @@ eOSState myMenuRecordingEdit::RemoveName(void)
   return osContinue;
 }
 
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
 eOSState myMenuRecordingEdit::SetName(void)
 {
   char PresetName[NAME_MAX] = ""; //default
@@ -907,6 +879,7 @@ eOSState myMenuRecordingEdit::SetName(void)
   return osContinue;
 }
 
+#if VDRVERSNUM >= 20502 || defined EPGRENAME
 eOSState myMenuRecordingEdit::ClearEpgDescription(void)
 {
   if (buttonExtraAction && Interface->Confirm(tr("Clear EPG description of this recording?"))) {
@@ -1046,7 +1019,6 @@ eOSState myMenuRecordingEdit::ProcessKey(eKeys Key)
         return osBack; // the recording has vanished, so close this menu
      }
   eOSState state = cOsdMenu::ProcessKey(Key);
-#if VDRVERSNUM >= 20502 || defined EPGRENAME
   if (Key != kNone && (strcmp(old_name, name) || name_0_percent != old_name_0_percent || name_preselect != old_name_preselect)) {
      if (strcmp(old_name, name)) {
         name_0_percent = (name[0] == '%');
@@ -1058,7 +1030,6 @@ eOSState myMenuRecordingEdit::ProcessKey(eKeys Key)
      old_name_0_percent = name_0_percent;
      old_name_preselect = name_preselect;
      }
-#endif
   if (state == osUnknown) {
      switch (Key) {
        case k0:      return RemoveName();
