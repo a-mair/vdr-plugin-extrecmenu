@@ -1090,6 +1090,8 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
 :cOsdMenu(trVDR("Recording info"))
 {
   SetMenuCategory(mcRecordingInfo);
+  if (cRecordings::GetRecordingsRead(recordingsStateKey)) // initializes recordingsStateKey, so we don't call Display() unnecessarily
+     recordingsStateKey.Remove();
   recording = Recording;
   originalFileName = recording->FileName();
   withButtons = WithButtons;
