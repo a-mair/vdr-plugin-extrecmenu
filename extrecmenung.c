@@ -16,7 +16,7 @@
 
 using namespace std;
 
-static const char *VERSION        = "2.0.9";
+static const char *VERSION        = "2.0.10";
 static const char *DESCRIPTION    = tr("Extended recordings menu");
 static const char *MAINMENUENTRY  = "ExtRecMenuNG";
 

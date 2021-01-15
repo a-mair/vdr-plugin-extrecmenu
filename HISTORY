@@ -1,5 +1,10 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2021-01-12: Version 2.0.10
+- [kamel5] File renaming optimized
+- [kamel5] Fixed an unnecessary double call to Display() in myMenuRecording::RefreshRecording() (like VDR-2.4.6)
+- [kamel5] New options for renaming files have also been enabled for VDR < 2.5.2
+
 2021-01-07: Version 2.0.9
 - [pbiering] implement ability to rename recording depending on EPG title/shorttext preselection
 
