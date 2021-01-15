@@ -670,9 +670,9 @@ void myMenuRecordingEdit::Set(void)
      Add(new cOsdItem(tr("To use the other options, exit the edit mode with \"OK\" first."), osUnknown, false));
      Add(new cOsdItem("", osUnknown, false));
      Add(new cOsdItem(tr("Renaming options:"), osUnknown, false));
-     Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG T"), isempty(title) ? tr("(empty)") : title), osUnknown, false));
-     Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG S"), isempty(shorttext) ? tr("(empty)") : shorttext), osUnknown, false));
-     Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG T+S"), isempty(title_shorttext) ? tr("(empty)") : title_shorttext), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s: %s", tr("EPG T"), isempty(title) ? tr("(empty)") : title), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s: %s", tr("EPG S"), isempty(shorttext) ? tr("(empty)") : shorttext), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s: %s", tr("EPG T+S"), isempty(title_shorttext) ? tr("(empty)") : title_shorttext), osUnknown, false));
      Add(p = new cMenuEditStraItem(tr("Rename"), &name_preselect, 4, menuRename));
      p->SetSelectable(!recordingIsInUse);
      name_0_percent = (name[0] == '%');
@@ -693,8 +693,8 @@ void myMenuRecordingEdit::Set(void)
      Add(p = new cMenuEditStrItem(tr("Shorttext"), shorttext, sizeof(shorttext)));
      p->SetSelectable(!recordingIsInUse);
 #else
-     Add(new cOsdItem(cString::sprintf("%s:\t%s",tr("Title"), title), osUnknown, false));
-     Add(new cOsdItem(cString::sprintf("%s:\t%s",tr("Shorttext"), shorttext), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s: %s",tr("Title"), isempty(title) ? tr("(empty)") : title), osUnknown, false));
+     Add(new cOsdItem(cString::sprintf("%s: %s",tr("Shorttext"), isempty(shorttext) ? tr("(empty)") : shorttext), osUnknown, false));
 #endif
      Add(new cOsdItem("", osUnknown, false));
      Add(new cOsdItem(tr("EPG Description:"), osUnknown, false));
