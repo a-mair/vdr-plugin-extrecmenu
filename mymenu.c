@@ -884,7 +884,7 @@ eOSState myMenuRecordingEdit::ClearEpgDescription(void)
 {
   if (buttonExtraAction && Interface->Confirm(tr("Clear EPG description of this recording?"))) {
      dsyslog("extrecmenung: clear EPG description");
-     recording->Info()->SetData("", "", "-");
+     recording->Info()->SetData(NULL, NULL, ""); // clear description, NULL leave title+shorttext unchanged
      description_clear = true;
      Set();
      SetHelpKeys();
@@ -940,20 +940,20 @@ eOSState myMenuRecordingEdit::ApplyChanges(void)
      InfoModified = true;
      dsyslog("extrecmenung: EPG title change: '%s' -> '%s'", OldTitle, title);
      if (strlen(title) > 0) {
-        info->SetData(title, "", "");
+        info->SetData(title, NULL, NULL); // NULL leave shorttext+description unchanged
         }
      else {
-        info->SetData("-", "", ""); // "-" triggers clear
+        info->SetData("", NULL, NULL); // clear title, NULL leave shorttext+description unchanged
         }
      }
   if (strcmp(OldShorttext, shorttext)) {
      InfoModified = true;
      dsyslog("extrecmenung: EPG shorttext change: '%s' -> '%s'", OldShorttext, shorttext);
      if (strlen(shorttext) > 0) {
-        info->SetData("", shorttext, "");
+        info->SetData(NULL, shorttext, NULL); // NULL leave title+description unchanged
         }
      else {
-        info->SetData("", "-", ""); // "-" triggers clear
+        info->SetData(NULL, "", NULL); // clear shorttext, NULL leave title+description unchanged
         }
      }
   if (description_clear == true) {

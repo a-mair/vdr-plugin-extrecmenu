@@ -1,11 +1,12 @@
 diff --git a/recording.h b/recording.h
-index 1ba16bdc..9988ca84 100644
+index 6f26f2f6..718df343 100644
 --- a/recording.h
 +++ b/recording.h
-@@ -41,6 +41,10 @@ enum eRecordingUsage {
+@@ -41,6 +41,11 @@ enum eRecordingUsage {
    ruCanceled = 0x8000, // the operation has been canceled, waiting for cleanup
    };
  
++// workaround patch for enabling extra features in extrecmenung until vdr 2.5.2 is released
 +#ifndef EPGRENAME
 +#define EPGRENAME
 +#endif
@@ -13,7 +14,7 @@ index 1ba16bdc..9988ca84 100644
  void RemoveDeletedRecordings(void);
  void AssertFreeDiskSpace(int Priority = 0, bool Force = false);
       ///< The special Priority value -1 means that we shall get rid of any
-@@ -74,8 +78,6 @@ private:
+@@ -74,8 +79,6 @@ private:
    char *fileName;
    cRecordingInfo(const cChannel *Channel = NULL, const cEvent *Event = NULL);
    bool Read(FILE *f);
@@ -22,7 +23,7 @@ index 1ba16bdc..9988ca84 100644
  public:
    cRecordingInfo(const char *FileName);
    ~cRecordingInfo();
-@@ -93,6 +95,8 @@ public:
+@@ -93,6 +96,8 @@ public:
    bool Write(FILE *f, const char *Prefix = "") const;
    bool Read(void);
    bool Write(void) const;
@@ -31,7 +32,7 @@ index 1ba16bdc..9988ca84 100644
    };
  
  class cRecording : public cListObject {
-@@ -150,7 +154,7 @@ public:
+@@ -150,7 +155,7 @@ public:
         ///< Returns the full path name to the recording directory, including the
         ///< video directory and the actual '*.rec'. For disk file access use.
    const char *Title(char Delimiter = ' ', bool NewIndicator = false, int Level = -1) const;
@@ -41,33 +42,21 @@ index 1ba16bdc..9988ca84 100644
    int HierarchyLevels(void) const;
    void ResetResume(void) const;
 diff --git a/recording.c b/recording.c
-index 6bfbcff1..9ef8a9e1 100644
+index 17467e36..a7f08a26 100644
 --- a/recording.c
 +++ b/recording.c
-@@ -431,11 +431,26 @@ cRecordingInfo::~cRecordingInfo()
+@@ -430,11 +430,11 @@ cRecordingInfo::~cRecordingInfo()
+ 
  void cRecordingInfo::SetData(const char *Title, const char *ShortText, const char *Description)
  {
-   if (!isempty(Title))
-+  {
-+    if (!strcmp(Title, "-"))
-+     ((cEvent *)event)->SetTitle("");
-+    else
+-  if (!isempty(Title))
++  if (Title)
       ((cEvent *)event)->SetTitle(Title);
-+  }
-   if (!isempty(ShortText))
-+  {
-+    if (!strcmp(ShortText, "-"))
-+     ((cEvent *)event)->SetShortText("");
-+    else
+-  if (!isempty(ShortText))
++  if (ShortText)
       ((cEvent *)event)->SetShortText(ShortText);
-+  }
-   if (!isempty(Description))
-+  {
-+    if (!strcmp(Description, "-"))
-+     ((cEvent *)event)->SetDescription("");
-+    else
+-  if (!isempty(Description))
++  if (Description)
       ((cEvent *)event)->SetDescription(Description);
-+  }
  }
-
- void cRecordingInfo::SetAux(const char *Aux)
+ 
