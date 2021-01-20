@@ -611,6 +611,7 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
   const cRecordingInfo *info = recording->Info();
   strn0cpy(title, "", sizeof(title)); // empty default
   strn0cpy(shorttext, "", sizeof(shorttext)); // empty default
+  strn0cpy(title_shorttext, "", sizeof(title_shorttext)); // empty default
   if (info) {
      if (!isempty(info->Title())) {
         strn0cpy(title, info->Title(), sizeof(title));
