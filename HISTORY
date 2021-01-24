@@ -1,5 +1,7 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+- [pbiering] recording detailed info display: add fallback to retrieve channel name from 'info' in case not found in active channel list
+
 2021-01-12: Version 2.0.10
 - [kamel5] File renaming optimized
 - [kamel5] Fixed an unnecessary double call to Display() in myMenuRecording::RefreshRecording() (like VDR-2.4.6)

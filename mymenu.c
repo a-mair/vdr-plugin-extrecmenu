@@ -1142,6 +1142,9 @@ void myMenuRecording::Display(void)
     LOCK_CHANNELS_READ;
     if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)Info)->ChannelID()))
        text << trVDR("Channel") << ": " << *ChannelString(channel, 0) << "\n";
+    else if (Info->ChannelName())
+       // fallback to information provided in 'info' if channel is no longer found in active channels
+       text << trVDR("Channel") << ": " << Info->ChannelName() << "\n";
     }
 
     int recmb = DirSizeMB(recording->FileName());
