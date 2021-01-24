@@ -1138,13 +1138,16 @@ void myMenuRecording::Display(void)
     else
        text << trVDR("Name") << ": " << recname << "\n";
 
-    {
-    LOCK_CHANNELS_READ;
-    if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)Info)->ChannelID()))
-       text << trVDR("Channel") << ": " << *ChannelString(channel, 0) << "\n";
-    else if (Info->ChannelName())
-       // fallback to information provided in 'info' if channel is no longer found in active channels
-       text << trVDR("Channel") << ": " << Info->ChannelName() << "\n";
+    if (Info->ChannelName() && (strlen(Info->ChannelName()) > 0)) {
+        // take use of ChannelName provided by 'info'
+        text << trVDR("Channel") << ": " << Info->ChannelName() << "\n";
+    } else {
+        // fallback: lookup ChannelName by ChannelID in active channels
+	{
+        LOCK_CHANNELS_READ;
+        if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)Info)->ChannelID()))
+           text << trVDR("Channel") << ": " << *ChannelString(channel, 0) << "\n";
+	}
     }
 
     int recmb = DirSizeMB(recording->FileName());
