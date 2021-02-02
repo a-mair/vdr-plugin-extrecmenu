@@ -1,5 +1,7 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+
+2021-02-02: Version 2.0.11
 - [pbiering] recording detailed info display: retrieve ChannelName from 'info' and fallback via ChannelID from active channel list
 
 2021-01-12: Version 2.0.10
