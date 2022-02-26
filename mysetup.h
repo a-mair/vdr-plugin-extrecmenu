@@ -26,8 +26,12 @@ extern cNestedItemList RecordingDirCommands;
 #define COLTYPE_RATING		6
 #define COLTYPE_FILE		7
 #define COLTYPE_FILETHENCOMMAND	8
+#if (APIVERSNUM >= 20505)
+#define COLTYPE_ERROR		9
+#define MAX_COLTYPES		10
+#else
 #define MAX_COLTYPES		9
-
+#endif
 
 
 static const char * const RecsPerDir_texts[] = {
@@ -108,7 +112,11 @@ class myMenuSetupColumns:public cOsdMenu
 {
  private:
   RecListColumnType * preclistcolumns;
+#if (APIVERSNUM >= 20505)
+  const char* ColumnType_descriptions[10];
+#else
   const char* ColumnType_descriptions[9];
+#endif
   const char* AlignmentType_names[3];
  public:
   myMenuSetupColumns(RecListColumnType *prlcs);

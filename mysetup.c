@@ -20,7 +20,12 @@ RecListDefaultType recListDefaultValues[MAX_COLTYPES] = {
   { 4,2},
   { 7,0},
   { 5,0},
+#if (APIVERSNUM >= 20505)
+  { 5,0},
+  { 1,0}
+#else
   { 5,0}
+#endif
 };
 
 
@@ -314,6 +319,9 @@ myMenuSetupColumns::myMenuSetupColumns(RecListColumnType *prlcs) : cOsdMenu(tr("
   ColumnType_descriptions[6] = tr("Rating of Recording");
   ColumnType_descriptions[7] = tr("Content of File");
   ColumnType_descriptions[8] = tr("Content of File, then Result of a Command");
+#if (APIVERSNUM >= 20505)
+  ColumnType_descriptions[9] = tr("Recording Error");
+#endif
   AlignmentType_names[0]     = tr("left");
   AlignmentType_names[1]     = tr("center");
   AlignmentType_names[2]     = tr("right");
@@ -373,6 +381,12 @@ void myMenuSetupColumns::Set() {
            Add(new cMenuEditIntItem(IndentMenuItem(tr("Width")), &(preclistcolumns[i].Width), 5, 24));
            Add(new cMenuEditStraItem(IndentMenuItem(tr("Alignment")), &(preclistcolumns[i].Align), 3, AlignmentType_names));
            break;
+#if (APIVERSNUM >= 20505)
+        case COLTYPE_ERROR:
+           Add(new cMenuEditIntItem(IndentMenuItem(tr("Width")), &(preclistcolumns[i].Width), 1, 24));
+           Add(new cMenuEditStraItem(IndentMenuItem(tr("Alignment")), &(preclistcolumns[i].Align), 3, AlignmentType_names));
+           break;
+#endif
         case COLTYPE_FILE:
            Add(new cMenuEditStrItem(IndentMenuItem(tr("Name")), (preclistcolumns[i].Name), 64, tr(FileNameChars)));
            Add(new cMenuEditIntItem(IndentMenuItem(tr("Width")), &(preclistcolumns[i].Width), 1, 24));

@@ -1356,7 +1356,16 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
                     }
                  }
               }
-
+#if (APIVERSNUM >= 20505)
+           else if (mysetup.RecListColumn[i].Type == COLTYPE_ERROR) {
+              const cRecordingInfo *Info = Recording->Info();
+              int error = Info->Errors();
+              if (error > 0)
+                 sbuffer << "!";
+              else
+                 sbuffer << " ";
+              }
+#endif
            else if (mysetup.RecListColumn[i].Type == COLTYPE_RATING) {
               int rated = -1;
 #ifdef VDR_RATING_PATCH
