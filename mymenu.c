@@ -1758,20 +1758,22 @@ void myMenuRecordings::Title()
      double MBperMinute = Recordings->MBperMinute();
      minutes = int(double(freemb) / (MBperMinute > 0 ? MBperMinute : MB_PER_MINUTE));
      }
-     SetTitle(cString::sprintf("%s %s (%i:%02i %s)",
+     SetTitle(cString::sprintf("%s%s%s (%i:%02i %s)",
                                hasmovecopy ? Icons::MovingRecording()
                                            : hascutter ? Icons::Scissor()
                                                        : "",
+                               (hasmovecopy || hascutter) ? " " : "",
                                base ? base
                                     : delRecMenu ? tr("Deleted Recordings")
                                                  : trVDR("Recordings"),
                                minutes/60, minutes%60, trVDR("free")));
      }
   else
-     SetTitle(cString::sprintf("%s %s",
+     SetTitle(cString::sprintf("%s%s%s",
                                hasmovecopy ? Icons::MovingRecording()
                                            : hascutter ? Icons::Scissor()
                                                        : "",
+                               (hasmovecopy || hascutter) ? " " : "",
                                base ? base
                                     : delRecMenu ? tr("Deleted Recordings")
                                                  : trVDR("Recordings")));
