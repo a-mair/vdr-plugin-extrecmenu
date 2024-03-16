@@ -1679,7 +1679,6 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
      }
   mysetup.ReturnToRec = false;
 
-  Display();
   SetHelpKeys();
 }
 
