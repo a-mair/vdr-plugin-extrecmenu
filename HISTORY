@@ -1,6 +1,14 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
 
+2024-03-16: Version 2.0.12
+- [kamel5] Revert "Fix for some skins"
+- [kamel5] Add error sign to recordings list
+- [kamel5] Optimize myMenuRecordings::Title()
+- [kamel5] Fixed an unnecessary double display of menu items in the Recordings menu
+- [kamel5] Added frame parameters (VDR >= 2.6.5) to the detailview
+- [kamel5] Number of errors for error sign is now configureable
+
 2021-02-02: Version 2.0.11
 - [pbiering] recording detailed info display: retrieve ChannelName from 'info' and fallback via ChannelID from active channel list
 
