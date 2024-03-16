@@ -66,6 +66,8 @@ mySetup::mySetup()
   mysetup.SetRecordingCat = 1;
   mysetup.FileSystemFreeMB = 0;
   mysetup.UndeleteTimeOut = 10;
+  mysetup.ButtonFirst = 0;
+  mysetup.ErrorCount = 1;
 }
 
 mySetup mysetup;
@@ -181,6 +183,7 @@ bool mySetup::SetupParse(const char *Name, const char *Value)
   else if (!strcasecmp(Name, "SetRecordingCat"))    mysetup.SetRecordingCat    = atoi(Value);
   else if (!strcasecmp(Name, "UndeleteTimeOut"))    mysetup.UndeleteTimeOut    = atoi(Value);
   else if (!strcasecmp(Name, "ButtonFirst"))        mysetup.ButtonFirst        = atoi(Value);
+  else if (!strcasecmp(Name, "ErrorCount"))         mysetup.ErrorCount        = atoi(Value);
   else rc = false;
   return rc;
 }
@@ -213,6 +216,7 @@ myMenuSetup::myMenuSetup()
   setrecordingcat     = mysetup.SetRecordingCat;
   undeletetimeout     = mysetup.UndeleteTimeOut;
   buttonfirst         = mysetup.ButtonFirst;
+  errorcount          = mysetup.ErrorCount;
   fileSystemFreeMB[0] = tr("no");
   fileSystemFreeMB[1] = tr("original");
   fileSystemFreeMB[2] = tr("per file system");
@@ -242,6 +246,9 @@ void myMenuSetup::Set()
   Add(new cMenuEditIntItem(tr("Red button UNDELETE timeout (s)"),              &undeletetimeout, 0, 10, trVDR("off")));
   if (undeletetimeout)
      Add(new cMenuEditStraItem(tr("Displayed first (UNDELETE or Commands)"),   &buttonfirst, 2, buttonFirst));
+#if (APIVERSNUM >= 20505)
+  Add(new cMenuEditIntItem(tr("Number of errors for error sign"),              &errorcount, 1, 100));
+#endif
 
   SetCurrent(Get(currentItem));
   Display();
@@ -286,6 +293,7 @@ void myMenuSetup::Store()
   SetupStore("SetRecordingCat",    mysetup.SetRecordingCat    = setrecordingcat);
   SetupStore("UndeleteTimeOut",    mysetup.UndeleteTimeOut    = undeletetimeout);
   SetupStore("ButtonFirst",        mysetup.ButtonFirst        = buttonfirst);
+  SetupStore("ErrorCount",         mysetup.ErrorCount         = errorcount);
 }
 
 eOSState myMenuSetup::ProcessKey(eKeys Key) {

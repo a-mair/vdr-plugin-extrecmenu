@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-03-16 11:18+0100\n"
+"POT-Creation-Date: 2024-03-16 11:52+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Lucian Muresan <lucianm@users.sourceforge.net>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
@@ -240,6 +240,9 @@ msgid "Red button UNDELETE timeout (s)"
 msgstr ""
 
 msgid "Displayed first (UNDELETE or Commands)"
+msgstr ""
+
+msgid "Number of errors for error sign"
 msgstr ""
 
 msgid "--none--"

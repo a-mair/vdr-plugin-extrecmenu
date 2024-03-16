@@ -74,6 +74,7 @@ class mySetup
   int SetRecordingCat;
   int UndeleteTimeOut;
   int ButtonFirst;
+  int ErrorCount;
 };
 
 extern mySetup mysetup;
@@ -99,6 +100,7 @@ class myMenuSetup:public cMenuSetupPage
   int setrecordingcat;
   int undeletetimeout;
   int buttonfirst;
+  int errorcount;
  protected:
   virtual void Store();
  public:

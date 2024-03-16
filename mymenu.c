@@ -1367,7 +1367,7 @@ myMenuRecordingItem::myMenuRecordingItem(const cRecording *Recording, int Level)
            else if (mysetup.RecListColumn[i].Type == COLTYPE_ERROR) {
               const cRecordingInfo *Info = Recording->Info();
               int error = Info->Errors();
-              if (error > 0)
+              if (error >= mysetup.ErrorCount)
                  sbuffer << "!";
               else
                  sbuffer << " ";
