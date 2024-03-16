@@ -1163,6 +1163,13 @@ void myMenuRecording::Display(void)
     text << trVDR("Priority") << ": " << prio << "\n";
     text << trVDR("Lifetime") << ": " << lft << "\n";
 
+#if (APIVERSNUM >= 20605)
+    // Draw video format
+    if (!isempty(Info->FrameParams())) {
+       text << std::endl << tr("Frame Parameters") << ": " << *Info->FrameParams();
+    }
+#endif
+
     const char *temp = strdup(*cString::sprintf("%s", text.str().c_str()));
     DisplayMenu()->SetText(temp, false);
     cStatus::MsgOsdTextItem(text.str().c_str());

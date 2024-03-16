@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2022-02-26 16:36+0100\n"
+"POT-Creation-Date: 2024-03-16 11:18+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Jordi Vilà <jvila@tinet.org>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
@@ -119,6 +119,9 @@ msgid "Path"
 msgstr ""
 
 msgid "Size"
+msgstr ""
+
+msgid "Frame Parameters"
 msgstr ""
 
 msgid "Error while mounting DVD!"
