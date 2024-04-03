@@ -1163,6 +1163,10 @@ void myMenuRecording::Display(void)
     text << trVDR("Priority") << ": " << prio << "\n";
     text << trVDR("Lifetime") << ": " << lft << "\n";
 
+#if (APIVERSNUM >= 20506)
+    text << trVDR("errors") << ": " << Info->Errors() << "\n";
+#endif
+
 #if (APIVERSNUM >= 20605)
     // Draw video format
     if (!isempty(Info->FrameParams())) {
