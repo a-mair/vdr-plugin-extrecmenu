@@ -1646,7 +1646,12 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
 
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
 
+#if APIVERSNUM >= 20402
+  cMutexLock mutexLock;
+  if (wasdvd && !cControl::Control(mutexLock)) {
+#else
   if (wasdvd && !cControl::Control()) {
+#endif
      char *cmd = NULL;
      if (-1 != asprintf(&cmd, "dvdarchive.sh umount \"%s\"", *strescape(myReplayControl::LastReplayed(), "'\\\"$"))) {
         isyslog("[extrecmenu] calling %s to unmount dvd", cmd);
@@ -1662,7 +1667,11 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
 
      wasdvd = false;
      }
-  if (washdd &&! cControl::Control()) {
+#if APIVERSNUM >= 20402
+  if (wasdvd && !cControl::Control(mutexLock)) {
+#else
+  if (washdd && !cControl::Control()) {
+#endif
      char *cmd=NULL;
      if (-1 != asprintf(&cmd, "hddarchive.sh umount \"%s\"", *strescape(myReplayControl::LastReplayed(), "'\\\"$"))) {
         isyslog("[extrecmenu] calling %s to unmount Archive-HDD", cmd);
@@ -1986,7 +1995,12 @@ void myMenuRecordings::Set(bool Refresh)
                  }
               else if (CurrentRecording && strcmp(CurrentRecording, Recording->FileName()) == 0) {
                  SetCurrent(LastDir ? LastDir : LastItem);
+#if APIVERSNUM >= 20402
+                 cMutexLock mutexLock;
+                 if (Item && !Item->IsDirectory() && (Item->IsDVD() || Item->IsHDD()) && !cControl::Control(mutexLock))
+#else
                  if (Item && !Item->IsDirectory() && (Item->IsDVD() || Item->IsHDD()) && !cControl::Control())
+#endif
                     cReplayControl::ClearLastReplayed(cReplayControl::LastReplayed());
                  }
               }
