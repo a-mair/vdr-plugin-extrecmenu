@@ -1,5 +1,8 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2024-10-01: Version 2.0.13
+- [kamel5] Add recording errors to the own recordings info page (suggested by jrie@vdr-portal.de)
+- [kamel5] Update for VDR >= 2.7.1
 
 2024-03-16: Version 2.0.12
 - [kamel5] Revert "Fix for some skins"
