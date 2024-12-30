@@ -1668,7 +1668,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
      wasdvd = false;
      }
 #if APIVERSNUM >= 20402
-  if (wasdvd && !cControl::Control(mutexLock)) {
+  if (washdd && !cControl::Control(mutexLock)) {
 #else
   if (washdd && !cControl::Control()) {
 #endif
