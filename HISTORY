@@ -1,5 +1,10 @@
 VDR Plugin 'extrecmenung' Revision History
 ----------------------------------------
+2015-03-20: Version 2.0.14
+- [jrie] Update MainMenuHooks-patch for VDR >= 2.7.4
+- [kamel5] Fix unmount hdd does not work (thx to @Joe_D at vdr-portal.de)
+- [kamel5] Added missing locks to SetMenuItem() function
+
 2024-10-01: Version 2.0.13
 - [kamel5] Add recording errors to the own recordings info page (suggested by jrie@vdr-portal.de)
 - [kamel5] Update for VDR >= 2.7.1
