@@ -1584,6 +1584,9 @@ void myMenuRecordingItem::IncrementCounter(bool New)
 
 void myMenuRecordingItem::SetMenuItem(cSkinDisplayMenu *DisplayMenu, int Index, bool Current, bool Selectable)
 {
+#if (APIVERSNUM >= 20704)
+  LOCK_RECORDINGS_READ;
+#endif
   if (!DisplayMenu->SetItemRecording(recording, Index, Current, Selectable, level, totalEntries, newEntries))
     DisplayMenu->SetItem(Text(), Index, Current, Selectable);
 }
