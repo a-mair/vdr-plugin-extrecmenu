@@ -9,6 +9,7 @@ Checks, if a dvd is in the drive. Used optionally by dvdarchive.sh
 Compile with 'gcc isodetect.c -o isodetect'
 
 MainMenuHooks-v1_0.patch
+MainMenuHooks-v1_0_4.patch for VDR >= 2.7.4
 -------------------------------------------------------------------------------
 A patch to replace VDR's recordings menu with the plugin
 Apply with 'patch < MainMenuHooks-v1_0.patch' in VDR's source directory
