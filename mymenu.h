@@ -196,9 +196,9 @@ class myMenuRecordings : public cOsdMenu
   cRecording *GetRecording(myMenuRecordingItem *Item);
   eOSState Play(void);
   eOSState Rewind(void);
-  eOSState Erase(void);
-  eOSState Undelete(void);
   eOSState Delete(void);
+  eOSState Restore(void);
+  eOSState Purge(void);
   eOSState MoveRename(int i = 0);
   eOSState Info(void);
   eOSState Sort(void);

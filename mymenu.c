@@ -1844,17 +1844,17 @@ void myMenuRecordings::SetHelpKeys(void)
            switch (newhelpkeys) {
               case 0: SetHelp(NULL); break;
               case 1: // 1 - 2 are for directory
-              case 2: SetHelp(tr("Button$RECORDINGS")); break;
+              case 2: SetHelp(tr("Button$Rercordings")); break;
               case 3: // 3 - 6 are for recording
               case 4:
               case 5:
-              case 6: SetHelp(tr("Button$RECORDINGS"), tr("Button$Undelete"), tr("Button$Destroy"), trVDR("Button$Info"));
+              case 6: SetHelp(tr("Button$Rercordings"), tr("Button$Restore"), tr("Button$Purge"), trVDR("Button$Info"));
               }
         else if (newhelpkeys != helpkeys  || EditMenu != editMenu || deletedrec != deletedRec) {
            switch (newhelpkeys) {
               case 1: // Directory
                       buttonRed    = editMenu ? tr("Button$Rename")
-                                              : deletedrec ? tr("Button$UNDELETE")
+                                              : deletedrec ? tr("Button$Restore")
                                                            : RecordingDirCommands.Count() ? tr("Button$Commands")
                                                                                           : trVDR("Button$Open");
                       buttonGreen  = editMenu ? tr("Button$Move")
@@ -1869,7 +1869,7 @@ void myMenuRecordings::SetHelpKeys(void)
 #endif
                       break;
               case 2: // Directory + Cancel
-                      buttonRed    = deletedrec ? tr("Button$UNDELETE")
+                      buttonRed    = deletedrec ? tr("Button$Restore")
                                                 : trVDR("Button$Open");
                       buttonGreen  = NULL;
                       buttonYellow = tr("Button$Cancel");
@@ -1877,7 +1877,7 @@ void myMenuRecordings::SetHelpKeys(void)
                       break;
               case 3: // File
                       buttonRed    = editMenu ? tr("Button$Rename")
-                                              : deletedrec ? tr("Button$UNDELETE")
+                                              : deletedrec ? tr("Button$Restore")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
                                                                                        : trVDR("Button$Play");
                       buttonGreen  = editMenu ? tr("Button$Move")
@@ -1894,7 +1894,7 @@ void myMenuRecordings::SetHelpKeys(void)
                       break;
               case 4: // File      + Cancel
                       buttonRed    = editMenu ? tr("Button$Rename")
-                                              : deletedrec ? tr("Button$UNDELETE")
+                                              : deletedrec ? tr("Button$Restore")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
                                                                                        : trVDR("Button$Play");
                       buttonGreen  = trVDR("Button$Rewind");
@@ -1903,7 +1903,7 @@ void myMenuRecordings::SetHelpKeys(void)
                       break;
               case 5: // File      + Original Info
                       buttonRed    = editMenu ? tr("Button$Rename")
-                                              : deletedrec ? tr("Button$UNDELETE")
+                                              : deletedrec ? tr("Button$Restore")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
                                                                                        : trVDR("Button$Play");
                       buttonGreen  = editMenu ? tr("Button$Move")
@@ -1914,7 +1914,7 @@ void myMenuRecordings::SetHelpKeys(void)
                       break;
               case 6: // File      + Original Info + Cancel
                       buttonRed    = editMenu ? tr("Button$Rename")
-                                              : deletedrec ? tr("Button$UNDELETE")
+                                              : deletedrec ? tr("Button$Restore")
                                                            : RecordingCommands.Count() ? tr("Button$Commands")
                                                                                        : trVDR("Button$Play");
                       buttonGreen  = trVDR("Button$Rewind");
@@ -2231,15 +2231,87 @@ eOSState myMenuRecordings::Rewind(void)
   return osContinue;
 }
 
-// Undelete a recording
-eOSState myMenuRecordings::Undelete(void)
+// delete a recording
+eOSState myMenuRecordings::Delete(void)
+{
+  editMenu = false;
+  if (HasSubMenu() || Count() == 0)
+    return osContinue;
+  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
+  if (ri && !ri->IsDirectory()) {
+     if (Interface->Confirm(trVDR("Delete recording?"))) {
+        if (cRecordControl *rc = cRecordControls::GetRecordControl(ri->Recording()->FileName())) {
+           if (Interface->Confirm(trVDR("Timer still recording - really delete?"))) {
+              if (cTimer *Timer = rc->Timer()) {
+                 LOCK_TIMERS_WRITE;
+                 Timer->Skip();
+                 cRecordControls::Process(Timers, time(NULL));
+                 if (Timer->IsSingleEvent()) {
+                    Timers->Del(Timer);
+                    isyslog("deleting timer %s", *Timer->ToDescr());
+                    }
+                 }
+              }
+           else
+              return osContinue;
+           }
+        cString FileName;
+        {
+        LOCK_RECORDINGS_READ;
+        if (const cRecording *Recording = Recordings->GetByName(ri->Recording()->FileName())) {
+           FileName = Recording->FileName();
+           if (RecordingsHandler.GetUsage(FileName)) {
+              if (!Interface->Confirm(trVDR("Recording is being edited - really delete?")))
+                 return osContinue;
+              SetNeedsFastResponse(true); // makes sure the edited version is removed from the menu ASAP
+              }
+           }
+        }
+        RecordingsHandler.Del(FileName); // must do this w/o holding a lock, because the cleanup section in cDirCopier::Action() might request one!
+        if (cReplayControl::NowReplaying() && strcmp(cReplayControl::NowReplaying(), FileName) == 0)
+           cControl::Shutdown();
+        cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey);
+        cStateKey StateKey;
+        cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(StateKey);
+        cRecording *Recording = Recordings->GetByName(FileName);
+        if (!Recording || Recording->Delete()) {
+           cReplayControl::ClearLastReplayed(FileName);
+#if APIVERSNUM >= 30010
+           Recordings->Del(Recording, false);
+           DeletedRecordings->Add(Recording);
+#else
+           Recordings->DelByName(FileName);
+#endif
+           cOsdMenu::Del(Current());
+           SetHelpKeys();
+           ForceFreeMbUpdate();
+           StateKey.Remove();
+           recordingsStateKey.Remove();
+        // SetDeleted(Recording->FileName());
+           Display();
+           if (!Count())
+              return osUserRecEmpty;
+           return osUserRecRemoved;
+           }
+        else
+           Skins.Message(mtError, tr("Error while deleting recording!"));
+        StateKey.Remove();
+        recordingsStateKey.Remove();
+        }
+     }
+  SetHelpKeys();
+  return osContinue;
+}
+
+// restore (undelete) a recording
+eOSState myMenuRecordings::Restore(void)
 {
   if (HasSubMenu() || Count() == 0)
      return osContinue;
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
      if (ri->IsDirectory())
         return osContinue;
-     else {
+     else { 
         if (Interface->Confirm(tr("Restore recording?"))) {
            cRecording *recording = ((cRecording *)ri->Recording());
            if (recording) {
@@ -2259,14 +2331,14 @@ eOSState myMenuRecordings::Undelete(void)
               else
                  Skins.Message(mtError, tr("Error while restoring recording!"));
               }
-           }
+           } 
         }
      }
   return osContinue;
-}
+} 
 
-// delete a deleted recording
-eOSState myMenuRecordings::Erase(void)
+// purge (erase) a deleted recording
+eOSState myMenuRecordings::Purge(void)
 {
   if (HasSubMenu() || Count() == 0)
      return osContinue;
@@ -2296,70 +2368,6 @@ eOSState myMenuRecordings::Erase(void)
            }
         }
      }
-  return osContinue;
-}
-
-// delete a recording
-eOSState myMenuRecordings::Delete(void)
-{
-  editMenu = false;
-  if (HasSubMenu() || Count()==0)
-    return osContinue;
-  myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current());
-  if (ri && !ri->IsDirectory()) {
-     if (Interface->Confirm(trVDR("Delete recording?"))) {
-        if (cRecordControl *rc = cRecordControls::GetRecordControl(ri->Recording()->FileName())) {
-           if (Interface->Confirm(trVDR("Timer still recording - really delete?"))) {
-              if (cTimer *Timer = rc->Timer()) {
-                 LOCK_TIMERS_WRITE;
-                 Timer->Skip();
-                 cRecordControls::Process(Timers, time(NULL));
-                 if (Timer->IsSingleEvent()) {
-                    Timers->Del(Timer);
-                    isyslog("deleting timer %s", *Timer->ToDescr());
-                    }
-                 }
-              }
-           else
-              return osContinue;
-           }
-        cString FileName;
-        {
-        LOCK_RECORDINGS_READ;
-        if (const cRecording *Recording = Recordings->GetByName(ri->Recording()->FileName())) {
-           FileName = Recording->FileName();
-           if (RecordingsHandler.GetUsage(FileName)) {
-              if (!Interface->Confirm(trVDR("Recording is being edited - really delete?")))
-                 return osContinue;
-              }
-           }
-        }
-        RecordingsHandler.Del(FileName); // must do this w/o holding a lock, because the cleanup section in cDirCopier::Action() might request one!
-        if (cReplayControl::NowReplaying() && strcmp(cReplayControl::NowReplaying(), FileName) == 0)
-           cControl::Shutdown();
-        cRecordings *Recordings = cRecordings::GetRecordingsWrite(recordingsStateKey);
-        Recordings->SetExplicitModify();
-        cRecording *Recording = Recordings->GetByName(FileName);
-        if (!Recording || Recording->Delete()) {
-           myReplayControl::ClearLastReplayed(FileName);
-           Recordings->DelByName(FileName);
-           cOsdMenu::Del(Current());
-           SetHelpKeys();
-           ForceFreeMbUpdate();
-           Recordings->SetModified();
-           recordingsStateKey.Remove();
-           Display();
-           if (!Count()) {
-              return osUserRecEmpty;
-              }
-           return osUserRecRemoved;
-           }
-        else
-           Skins.Message(mtError, trVDR("Error while deleting recording!"));
-        recordingsStateKey.Remove();
-        }
-     }
-  SetHelpKeys();
   return osContinue;
 }
 
@@ -2506,10 +2514,10 @@ eOSState myMenuRecordings::ProcessKey(eKeys Key)
                                                        ) ? Commands()
                                                          : Play();
                         }
-       case kGreen:  return delRecMenu ? Undelete()
+       case kGreen:  return delRecMenu ? Restore()
                                        : editMenu ? MoveRename(2) // Move
                                                   : Rewind();
-       case kYellow: if (delRecMenu) return Erase();
+       case kYellow: if (delRecMenu) return Purge();
                      else
                         if (editMenu) {
                            return (newhelpkeys == 1 || newhelpkeys == 2) ? osContinue
