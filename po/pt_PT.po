@@ -7,16 +7,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-03-16 11:52+0100\n"
+"POT-Creation-Date: 2026-01-27 16:58+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Paulo Lopes <pmml@netvita.pt>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-1\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Extended recordings menu"
+msgstr ""
+
+msgid "ExtRecMenuNG"
 msgstr ""
 
 msgid "Button$Cancel"
@@ -38,22 +41,22 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-msgid "To use the other options, exit the edit mode with \"OK\" first."
-msgstr ""
-
-msgid "Renaming options:"
-msgstr ""
-
 msgid "EPG T"
-msgstr ""
-
-msgid "(empty)"
 msgstr ""
 
 msgid "EPG S"
 msgstr ""
 
 msgid "EPG T+S"
+msgstr ""
+
+msgid "To use the other options, exit the edit mode with \"OK\" first."
+msgstr ""
+
+msgid "Renaming options:"
+msgstr ""
+
+msgid "(empty)"
 msgstr ""
 
 msgid "Rename"
@@ -110,7 +113,22 @@ msgstr ""
 msgid "Button$Back"
 msgstr ""
 
-msgid "Button$RECORDINGS"
+msgid "Button$Rercordings"
+msgstr ""
+
+msgid "Parental rating"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "h"
+msgstr ""
+
+msgid "cut"
+msgstr ""
+
+msgid "Frame Parameters"
 msgstr ""
 
 msgid "Path"
@@ -119,28 +137,25 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-msgid "Frame Parameters"
-msgstr ""
-
 msgid "Error while mounting DVD!"
 msgstr ""
 
 msgid "Error while mounting Archive-HDD!"
 msgstr ""
 
+msgid "Deleted in "
+msgstr ""
+
 msgid "Deleted Recordings"
 msgstr ""
 
-msgid "Button$Undelete"
+msgid "Button$Restore"
 msgstr ""
 
-msgid "Button$Destroy"
+msgid "Button$Purge"
 msgstr ""
 
 msgid "Button$Rename"
-msgstr ""
-
-msgid "Button$UNDELETE"
 msgstr ""
 
 msgid "Button$Commands"
@@ -178,14 +193,23 @@ msgstr ""
 msgid "Script 'dvdarchive.sh' not found!"
 msgstr ""
 
-msgid "Restore recording?"
-msgstr ""
+msgid "Error while deleting recording!"
+msgstr "Błąd podczas usuwania nagrania!"
 
-msgid "Error while removing recording!"
-msgstr ""
+msgid "Restore recording?"
+msgstr "Przywrócić nagranie?"
 
 msgid "Error while restoring recording!"
-msgstr ""
+msgstr "Wystąpił błąd podczas przywracania nagrania!"
+
+msgid "Permanently delete recording?"
+msgstr "Permanentnie usunąć to nagranie?"
+
+msgid "Are you sure? This can't be undone!"
+msgstr "Na pewno? Tego nie można cofnąć!"
+
+msgid "Error while permanently deleting recording!"
+msgstr "iWystąpił błąd podczas usuwania nagrania!"
 
 msgid "Really cancel?"
 msgstr ""
@@ -217,7 +241,7 @@ msgstr ""
 msgid "Show free disk space"
 msgstr ""
 
-msgid "Refreshrate of recordings list (s) (0 = off)"
+msgid "Refresh rate of recordings list (s)"
 msgstr ""
 
 msgid "Hide main menu entry"
@@ -235,10 +259,10 @@ msgstr ""
 msgid "Use VDR's recording info menu"
 msgstr ""
 
-msgid "Red button UNDELETE timeout (s)"
+msgid "Red button Restore timeout (s)"
 msgstr ""
 
-msgid "Displayed first (UNDELETE or Commands)"
+msgid "Displayed first (Restore or Commands)"
 msgstr ""
 
 msgid "Number of errors for error sign"

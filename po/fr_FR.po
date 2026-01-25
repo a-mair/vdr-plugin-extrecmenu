@@ -11,17 +11,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-03-16 11:52+0100\n"
+"POT-Creation-Date: 2026-01-27 16:58+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Karim Afifi <hc912b32@yahoo.fr>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-1\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Extended recordings menu"
-msgstr "Menu enregistrement étendu"
+msgstr "Menu enregistrement Ã©tendu"
+
+msgid "ExtRecMenuNG"
+msgstr ""
 
 msgid "Button$Cancel"
 msgstr "Interrompre"
@@ -30,7 +33,7 @@ msgid "Button$Copy"
 msgstr ""
 
 msgid "Button$Move"
-msgstr "Déplacer"
+msgstr "DÃ©placer"
 
 #, c-format
 msgid "Copy entire folder containing %d recordings?"
@@ -42,22 +45,22 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-msgid "To use the other options, exit the edit mode with \"OK\" first."
-msgstr ""
-
-msgid "Renaming options:"
-msgstr ""
-
 msgid "EPG T"
-msgstr ""
-
-msgid "(empty)"
 msgstr ""
 
 msgid "EPG S"
 msgstr ""
 
 msgid "EPG T+S"
+msgstr ""
+
+msgid "To use the other options, exit the edit mode with \"OK\" first."
+msgstr ""
+
+msgid "Renaming options:"
+msgstr ""
+
+msgid "(empty)"
 msgstr ""
 
 msgid "Rename"
@@ -109,12 +112,27 @@ msgid "Error while copying folder/name!"
 msgstr ""
 
 msgid "Button$Details"
-msgstr "Détails"
+msgstr "DÃ©tails"
 
 msgid "Button$Back"
 msgstr "Retour"
 
-msgid "Button$RECORDINGS"
+msgid "Button$Rercordings"
+msgstr ""
+
+msgid "Parental rating"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "h"
+msgstr ""
+
+msgid "cut"
+msgstr ""
+
+msgid "Frame Parameters"
 msgstr ""
 
 msgid "Path"
@@ -123,29 +141,26 @@ msgstr "Chemin"
 msgid "Size"
 msgstr "Taille"
 
-msgid "Frame Parameters"
-msgstr ""
-
 msgid "Error while mounting DVD!"
 msgstr "Erreur lors du montage du DVD!"
 
 msgid "Error while mounting Archive-HDD!"
 msgstr "Erreur lors du montage de l'archive HDD!"
 
+msgid "Deleted in "
+msgstr ""
+
 msgid "Deleted Recordings"
 msgstr ""
 
-msgid "Button$Undelete"
+msgid "Button$Restore"
 msgstr ""
 
-msgid "Button$Destroy"
+msgid "Button$Purge"
 msgstr ""
 
 msgid "Button$Rename"
 msgstr "Renommer"
-
-msgid "Button$UNDELETE"
-msgstr ""
 
 msgid "Button$Commands"
 msgstr "Commande"
@@ -155,23 +170,23 @@ msgid "Please attach Archive-HDD %s"
 msgstr "Veuillez attacher Archive-HDD %s"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr "Enregistrement non trouvé dans Archive-HDD!"
+msgstr "Enregistrement non trouvÃ© dans Archive-HDD!"
 
 msgid "Error while linking [0-9]*.vdr!"
-msgstr "Erreur lors de la création des racourcis [0-9]*.vdr!"
+msgstr "Erreur lors de la crÃ©ation des racourcis [0-9]*.vdr!"
 
 msgid "sudo or mount --bind / umount error (vfat system)"
 msgstr "Erreur sudo ou mount --bind / umount (Systeme VFAT)"
 
 msgid "Script 'hddarchive.sh' not found!"
-msgstr "Script 'hddarchive.sh' non trouvé!"
+msgstr "Script 'hddarchive.sh' non trouvÃ©!"
 
 #, c-format
 msgid "Please insert DVD %s"
-msgstr "Veuiller insérer le DVD %s"
+msgstr "Veuiller insÃ©rer le DVD %s"
 
 msgid "DVD plugin is not installed!"
-msgstr "Plugin DVD non installé!"
+msgstr "Plugin DVD non installÃ©!"
 
 msgid "No DVD in drive!"
 msgstr "Pas de DVD dans le lecteur!"
@@ -180,15 +195,24 @@ msgid "Recording not found on DVD!"
 msgstr "Pas d'enregistrement sur le DVD!"
 
 msgid "Script 'dvdarchive.sh' not found!"
-msgstr "Script 'dvdarchive.sh' non trouvé!"
+msgstr "Script 'dvdarchive.sh' non trouvÃ©!"
+
+msgid "Error while deleting recording!"
+msgstr ""
 
 msgid "Restore recording?"
 msgstr ""
 
-msgid "Error while removing recording!"
+msgid "Error while restoring recording!"
 msgstr ""
 
-msgid "Error while restoring recording!"
+msgid "Permanently delete recording?"
+msgstr ""
+
+msgid "Are you sure? This can't be undone!"
+msgstr ""
+
+msgid "Error while permanently deleting recording!"
 msgstr ""
 
 msgid "Really cancel?"
@@ -207,21 +231,21 @@ msgid "Show nr. of new recordings of a directory"
 msgstr "Afficher le nombre de nouveaux enregistrements dans les dossiers"
 
 msgid "Maximum number of recordings per directory"
-msgstr "Maximum d'enregistrements par répertoire"
+msgstr "Maximum d'enregistrements par rÃ©pertoire"
 
 msgid "Items to show in recording list"
-msgstr "Elements à afficher dans la liste des enregistrements"
+msgstr "Elements Ã  afficher dans la liste des enregistrements"
 
 msgid "Show alternative to new marker"
 msgstr "Afficher les symbols alternatifs"
 
 msgid "Set menu category"
-msgstr "Paramétrer la catégorie menu"
+msgstr "ParamÃ©trer la catÃ©gorie menu"
 
 msgid "Show free disk space"
 msgstr "Afficher l'espace disponible"
 
-msgid "Refreshrate of recordings list (s) (0 = off)"
+msgid "Refresh rate of recordings list (s)"
 msgstr ""
 
 msgid "Hide main menu entry"
@@ -234,15 +258,15 @@ msgid "Jump to last replayed recording"
 msgstr "Retourner au dernier enregistrement lu"
 
 msgid "Call plugin after playback"
-msgstr "Démarrer le plugin après la lecture"
+msgstr "DÃ©marrer le plugin aprÃ¨s la lecture"
 
 msgid "Use VDR's recording info menu"
 msgstr "Utiliser le menu info enregistrement de VDR"
 
-msgid "Red button UNDELETE timeout (s)"
+msgid "Red button Restore timeout (s)"
 msgstr ""
 
-msgid "Displayed first (UNDELETE or Commands)"
+msgid "Displayed first (Restore or Commands)"
 msgstr ""
 
 msgid "Number of errors for error sign"
@@ -264,7 +288,7 @@ msgid "Date and Time of Recording"
 msgstr "Date et heure de l'enregistrement"
 
 msgid "Length of Recording"
-msgstr "Durée de l'enregistrement"
+msgstr "DurÃ©e de l'enregistrement"
 
 msgid "Rating of Recording"
 msgstr "Note de l'enregistrement"
@@ -273,7 +297,7 @@ msgid "Content of File"
 msgstr "Contenu du fichier"
 
 msgid "Content of File, then Result of a Command"
-msgstr "Contenu du fichier, puis résultat d'une commande"
+msgstr "Contenu du fichier, puis rÃ©sultat d'une commande"
 
 msgid "Recording Error"
 msgstr ""
@@ -291,10 +315,10 @@ msgid "Icon"
 msgstr "Icone"
 
 msgid "(fixed to the first position)"
-msgstr "(Fixé sur la première position)"
+msgstr "(FixÃ© sur la premiÃ¨re position)"
 
 msgid "Item"
-msgstr "Elément"
+msgstr "ElÃ©ment"
 
 msgid "Width"
 msgstr "Largeur"
@@ -315,4 +339,4 @@ msgid "Name of the recording"
 msgstr "Nom de l'enregistrement"
 
 msgid "(fixed to the last position)"
-msgstr "(Fixé sur la dernière position)"
+msgstr "(FixÃ© sur la derniÃ¨re position)"

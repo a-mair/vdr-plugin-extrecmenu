@@ -2,7 +2,7 @@
 # Copyright (C) 2008 Martin Prochnow <nordlicht@martins-kabuff.de>
 # This file is distributed under the same license as the ExtRecMenu package.
 # Hannu Savolainen <hannu@opensound.com>, 2002
-# Jaakko Hyv‰tti <jaakko@hyvatti.iki.fi>, 2002
+# Jaakko Hyv√§tti <jaakko@hyvatti.iki.fi>, 2002
 # Niko Tarnanen <niko.tarnanen@hut.fi>, 2003
 # Rolf Ahrenberg <rahrenbe@cc.hut.fi>, 2003
 #
@@ -10,17 +10,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-03-16 11:52+0100\n"
+"POT-Creation-Date: 2026-01-27 16:58+0100\n"
 "PO-Revision-Date: 2008-03-15 16:21+0100\n"
 "Last-Translator: Rolf Ahrenberg <rahrenbe@cc.hut.fi>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-15\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Extended recordings menu"
 msgstr "Laajennettu tallennevalikko"
+
+msgid "ExtRecMenuNG"
+msgstr ""
 
 msgid "Button$Cancel"
 msgstr "Peruuta"
@@ -29,7 +32,7 @@ msgid "Button$Copy"
 msgstr ""
 
 msgid "Button$Move"
-msgstr "Siirr‰"
+msgstr "Siirr√§"
 
 #, c-format
 msgid "Copy entire folder containing %d recordings?"
@@ -41,22 +44,22 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-msgid "To use the other options, exit the edit mode with \"OK\" first."
-msgstr ""
-
-msgid "Renaming options:"
-msgstr ""
-
 msgid "EPG T"
-msgstr ""
-
-msgid "(empty)"
 msgstr ""
 
 msgid "EPG S"
 msgstr ""
 
 msgid "EPG T+S"
+msgstr ""
+
+msgid "To use the other options, exit the edit mode with \"OK\" first."
+msgstr ""
+
+msgid "Renaming options:"
+msgstr ""
+
+msgid "(empty)"
 msgstr ""
 
 msgid "Rename"
@@ -108,12 +111,27 @@ msgid "Error while copying folder/name!"
 msgstr ""
 
 msgid "Button$Details"
-msgstr "Lis‰tiedot"
+msgstr "Lis√§tiedot"
 
 msgid "Button$Back"
 msgstr "Takaisin"
 
-msgid "Button$RECORDINGS"
+msgid "Button$Rercordings"
+msgstr ""
+
+msgid "Parental rating"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "h"
+msgstr ""
+
+msgid "cut"
+msgstr ""
+
+msgid "Frame Parameters"
 msgstr ""
 
 msgid "Path"
@@ -122,29 +140,26 @@ msgstr "Polku"
 msgid "Size"
 msgstr "Koko"
 
-msgid "Frame Parameters"
-msgstr ""
-
 msgid "Error while mounting DVD!"
-msgstr "DVD:n avaaminen ep‰onnistui!"
+msgstr "DVD:n avaaminen ep√§onnistui!"
 
 msgid "Error while mounting Archive-HDD!"
-msgstr "HDD:n avaaminen ep‰onnistui!"
+msgstr "HDD:n avaaminen ep√§onnistui!"
+
+msgid "Deleted in "
+msgstr ""
 
 msgid "Deleted Recordings"
 msgstr ""
 
-msgid "Button$Undelete"
+msgid "Button$Restore"
 msgstr ""
 
-msgid "Button$Destroy"
+msgid "Button$Purge"
 msgstr ""
 
 msgid "Button$Rename"
-msgstr "Nime‰"
-
-msgid "Button$UNDELETE"
-msgstr ""
+msgstr "Nime√§"
 
 msgid "Button$Commands"
 msgstr "Komennot"
@@ -154,40 +169,49 @@ msgid "Please attach Archive-HDD %s"
 msgstr "Laita HDD %s asemaan"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr "Tallennetta ei lˆydy HDD:lt‰!"
+msgstr "Tallennetta ei l√∂ydy HDD:lt√§!"
 
 msgid "Error while linking [0-9]*.vdr!"
-msgstr "Tiedostojen [0-9]*.vdr linkitt‰minen ep‰onnistui!"
+msgstr "Tiedostojen [0-9]*.vdr linkitt√§minen ep√§onnistui!"
 
 msgid "sudo or mount --bind / umount error (vfat system)"
-msgstr "Sudo tai mount --bind / umount -komento ep‰onnistui (VFAT)!"
+msgstr "Sudo tai mount --bind / umount -komento ep√§onnistui (VFAT)!"
 
 msgid "Script 'hddarchive.sh' not found!"
-msgstr "'hddarchive.sh'-skripti‰ ei lˆydet‰!"
+msgstr "'hddarchive.sh'-skripti√§ ei l√∂ydet√§!"
 
 #, c-format
 msgid "Please insert DVD %s"
 msgstr "Laita DVD %s asemaan"
 
 msgid "DVD plugin is not installed!"
-msgstr "DVD-laajennosta ei lˆydy!"
+msgstr "DVD-laajennosta ei l√∂ydy!"
 
 msgid "No DVD in drive!"
-msgstr "Asemassa ei ole DVD-levy‰!"
+msgstr "Asemassa ei ole DVD-levy√§!"
 
 msgid "Recording not found on DVD!"
-msgstr "Tallennetta ei lˆydy DVD:lt‰!"
+msgstr "Tallennetta ei l√∂ydy DVD:lt√§!"
 
 msgid "Script 'dvdarchive.sh' not found!"
-msgstr "'dvdarchive.sh'-skripti‰ ei lˆydet‰!"
+msgstr "'dvdarchive.sh'-skripti√§ ei l√∂ydet√§!"
+
+msgid "Error while deleting recording!"
+msgstr ""
 
 msgid "Restore recording?"
 msgstr ""
 
-msgid "Error while removing recording!"
+msgid "Error while restoring recording!"
 msgstr ""
 
-msgid "Error while restoring recording!"
+msgid "Permanently delete recording?"
+msgstr ""
+
+msgid "Are you sure? This can't be undone!"
+msgstr ""
+
+msgid "Error while permanently deleting recording!"
 msgstr ""
 
 msgid "Really cancel?"
@@ -203,7 +227,7 @@ msgid "per file system"
 msgstr ""
 
 msgid "Show nr. of new recordings of a directory"
-msgstr "N‰yt‰ uusien tallenteiden lukum‰‰r‰"
+msgstr "N√§yt√§ uusien tallenteiden lukum√§√§r√§"
 
 msgid "Maximum number of recordings per directory"
 msgstr ""
@@ -220,14 +244,14 @@ msgstr ""
 msgid "Show free disk space"
 msgstr ""
 
-msgid "Refreshrate of recordings list (s) (0 = off)"
+msgid "Refresh rate of recordings list (s)"
 msgstr ""
 
 msgid "Hide main menu entry"
-msgstr "Piilota valinta p‰‰valikosta"
+msgstr "Piilota valinta p√§√§valikosta"
 
 msgid "Replace original recordings menu"
-msgstr "Korvaa alkuper‰inen tallennevalikko"
+msgstr "Korvaa alkuper√§inen tallennevalikko"
 
 msgid "Jump to last replayed recording"
 msgstr "Siirry viimeksi toistettuun tallenteeseen"
@@ -236,12 +260,12 @@ msgid "Call plugin after playback"
 msgstr "Avaa laajennos toiston loputtua"
 
 msgid "Use VDR's recording info menu"
-msgstr "K‰yt‰ alkuper‰ist‰ tallenteen tiedot -valikkoa"
+msgstr "K√§yt√§ alkuper√§ist√§ tallenteen tiedot -valikkoa"
 
-msgid "Red button UNDELETE timeout (s)"
+msgid "Red button Restore timeout (s)"
 msgstr ""
 
-msgid "Displayed first (UNDELETE or Commands)"
+msgid "Displayed first (Restore or Commands)"
 msgstr ""
 
 msgid "Number of errors for error sign"

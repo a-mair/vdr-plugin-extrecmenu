@@ -7,17 +7,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-03-16 11:52+0100\n"
+"POT-Creation-Date: 2026-01-27 16:58+0100\n"
 "PO-Revision-Date: 2021-01-07 08:32+0100\n"
-"Last-Translator: Peter Bieringer <AT> bieringer <DOT> de\n"
+"Last-Translator: Stefan Hofmann\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-15\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Extended recordings menu"
-msgstr "Erweitertes Aufzeichnungs-Menü"
+msgstr "Erweitertes Aufzeichnungen-MenÃ¼"
+
+msgid "ExtRecMenuNG"
+msgstr "Aufzeichnungen (erweitert)"
 
 msgid "Button$Cancel"
 msgstr "Abbrechen"
@@ -30,7 +33,7 @@ msgstr "Verschieben"
 
 #, c-format
 msgid "Copy entire folder containing %d recordings?"
-msgstr "Ganzen Ordner mit %d Aufnahmen kopieren?"
+msgstr "Ganzen Ordner mit %d Aufzeichnungen kopieren?"
 
 msgid "Error while copying folder!"
 msgstr "Fehler beim Kopieren des Ordners!"
@@ -38,35 +41,35 @@ msgstr "Fehler beim Kopieren des Ordners!"
 msgid "Manual"
 msgstr "Manuell"
 
+msgid "EPG T"
+msgstr "EPG-Titel"
+
+msgid "EPG S"
+msgstr "EPG-Kurztext"
+
+msgid "EPG T+S"
+msgstr "EPG-Titel mit Kurztext"
+
 msgid "To use the other options, exit the edit mode with \"OK\" first."
 msgstr "Um die anderen Optionen zu benutzen, zuerst den Editiermodus mit \"OK\" verlassen."
 
 msgid "Renaming options:"
 msgstr "Optionen zum Umbenennen:"
 
-msgid "EPG T"
-msgstr ""
-
 msgid "(empty)"
 msgstr "(leer)"
-
-msgid "EPG S"
-msgstr ""
-
-msgid "EPG T+S"
-msgstr ""
 
 msgid "Rename"
 msgstr "Umbenennen"
 
 msgid "Add %"
-msgstr "Hinzu %"
+msgstr "Schnittindikator"
 
 msgid "Recording:"
-msgstr "Aufnahme:"
+msgstr "Aufzeichnung:"
 
 msgid "EPG Info:"
-msgstr "EPG Info:"
+msgstr "EPG-Info:"
 
 msgid "Title"
 msgstr "Titel"
@@ -75,31 +78,31 @@ msgid "Shorttext"
 msgstr "Kurztext"
 
 msgid "EPG Description:"
-msgstr "EPG Beschreibung:"
+msgstr "EPG-Beschreibung:"
 
 msgid "Button$Clear EPG description"
-msgstr "Lösche EPG Beschreibung"
+msgstr "EPG-Beschr. lÃ¶schen"
 
 msgid "EPG title is empty, can't rename!"
-msgstr "EPG Titel ist leer, keine Umbenennung möglich!"
+msgstr "EPG-Titel ist leer, keine Umbenennung mÃ¶glich!"
 
 msgid "EPG shorttext is empty, can't rename!"
-msgstr "EPG Kurztext ist leer, keine Umbenennung möglich!"
+msgstr "EPG-Kurztext ist leer, keine Umbenennung mÃ¶glich!"
 
 msgid "EPG title+shorttext is empty, can't rename!"
-msgstr "EPG Titel+Kurztext ist leer, keine Umbenennung möglich!"
+msgstr "EPG-Titel und Kurztext sind leer, keine Umbenennung mÃ¶glich!"
 
 msgid "EPG title+shorttext is too long, can't rename!"
-msgstr "EPG Titel+Kurztext sind zu lang, keine Umbenennung möglich!"
+msgstr "EPG-Titel und Kurztext sind zu lang, keine Umbenennung mÃ¶glich!"
 
 msgid "Clear EPG description of this recording?"
-msgstr "Lösche EPG Beschreibung dieser Aufnahme?"
+msgstr "EPG-Beschreibung dieser Aufzeichnung lÃ¶schen?"
 
 msgid "Error while writing updated 'info' file!"
-msgstr "Fehler beim Schreiben der aktualisierten 'info' Datei!"
+msgstr "Fehler beim Schreiben der aktualisierten 'info'-Datei!"
 
 msgid "Successfully updated 'info' file"
-msgstr "'info' Datei erfolgreich aktualisiert"
+msgstr "'info'-Datei erfolgreich aktualisiert"
 
 msgid "Error while copying folder/name!"
 msgstr "Fehler beim Kopieren des Ordners bzw. Namens!"
@@ -108,63 +111,75 @@ msgid "Button$Details"
 msgstr "Details"
 
 msgid "Button$Back"
-msgstr "Zurück"
+msgstr "ZurÃ¼ck"
 
-msgid "Button$RECORDINGS"
-msgstr "AUFNAHMEN"
+msgid "Button$Rercordings"
+msgstr "Aufzeichnungen"
+
+msgid "Parental rating"
+msgstr "Altersfreigabe"
+
+msgid "Length"
+msgstr "LÃ¤nge"
+
+msgid "h"
+msgstr "h"
+
+msgid "cut"
+msgstr "geschnitten"
+
+msgid "Frame Parameters"
+msgstr "Bildeigenschaften"
 
 msgid "Path"
 msgstr "Pfad"
 
 msgid "Size"
-msgstr "Größe"
-
-msgid "Frame Parameters"
-msgstr "Bildeigenschaften"
+msgstr "GrÃ¶ÃŸe"
 
 msgid "Error while mounting DVD!"
-msgstr "Fehler beim Einhängen der DVD!"
+msgstr "Fehler beim EinhÃ¤ngen der DVD!"
 
 msgid "Error while mounting Archive-HDD!"
-msgstr "Fehler beim Einhängen der Archiv-HDD!"
+msgstr "Fehler beim EinhÃ¤ngen der Archiv-Festplatte!"
+
+msgid "Deleted in "
+msgstr "GelÃ¶scht in "
 
 msgid "Deleted Recordings"
-msgstr "Gelöschte Aufnahmen"
+msgstr "GelÃ¶schte Aufzeichnungen"
 
-msgid "Button$Undelete"
+msgid "Button$Restore"
 msgstr "Wiederherstellen"
 
-msgid "Button$Destroy"
-msgstr "Löschen"
+msgid "Button$Purge"
+msgstr "EndgÃ¼ltig lÃ¶schen"
 
 msgid "Button$Rename"
 msgstr "Umbenennen"
-
-msgid "Button$UNDELETE"
-msgstr ""
 
 msgid "Button$Commands"
 msgstr "Befehle"
 
 #, c-format
 msgid "Please attach Archive-HDD %s"
-msgstr "Bitte Archiv-HDD %s anschliessen"
+msgstr "Bitte Archiv-Festplatte \"%s\" anschlieÃŸen"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr "Aufnahme auf der Archiv-HDD nicht gefunden!"
+msgstr "Aufzeichnung auf der Archiv-Festplatte nicht gefunden!"
 
 msgid "Error while linking [0-9]*.vdr!"
-msgstr "Fehler beim Anlegen der Symlinks [0-9]*.vdr!"
+msgstr "Fehler beim Anlegen der symbolischen Links '[0-9]*.vdr'!"
 
 msgid "sudo or mount --bind / umount error (vfat system)"
-msgstr "sudo oder mount --bind / umount Fehler (VFAT-System)"
+msgstr "Fehler bei 'sudo' oder 'mount --bind' / 'umount' (VFAT-System)"
 
 msgid "Script 'hddarchive.sh' not found!"
-msgstr "Skript 'hddarchive.sh' wurde nicht gefunden!"
+msgstr "Skript 'hddarchive.sh' nicht gefunden!"
 
 #, c-format
 msgid "Please insert DVD %s"
-msgstr "Bitte DVD %s einlegen"
+msgstr "Bitte DVD \"%s\" einlegen"
 
 msgid "DVD plugin is not installed!"
 msgstr "Das DVD-Plugin ist nicht installiert!"
@@ -173,16 +188,19 @@ msgid "No DVD in drive!"
 msgstr "Keine DVD im Laufwerk!"
 
 msgid "Recording not found on DVD!"
-msgstr "Aufnahme auf DVD nicht gefunden!"
+msgstr "Aufzeichnung auf DVD nicht gefunden!"
 
 msgid "Script 'dvdarchive.sh' not found!"
-msgstr "Skript 'dvdarchive.sh' wurde nicht gefunden!"
+msgstr "Skript 'dvdarchive.sh' nicht gefunden!"
+
+msgid "Error while deleting recording!"
+msgstr "Fehler beim LÃ¶schen der Aufzeichnung!"
 
 msgid "Restore recording?"
-msgstr "Aufnahme wiederherstellen?"
+msgstr "Aufzeichnung wiederherstellen?"
 
 msgid "Error while restoring recording!"
-msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
+msgstr "Fehler beim Wiederherstellen der Aufzeichnung!"
 
 msgid "Permanently delete recording?"
 msgstr "Aufzeichnung endgÃ¼ltig lÃ¶schen?"
@@ -190,104 +208,104 @@ msgstr "Aufzeichnung endgÃ¼ltig lÃ¶schen?"
 msgid "Are you sure? This can't be undone!"
 msgstr "Sind Sie sicher? Das lÃ¤sst sich nicht rÃ¼ckgÃ¤ngig machen!"
 
-msgid "Error while removing recording!"
-msgstr "Fehler beim LÃ¶schen der Aufzeichnung!"
+msgid "Error while permanently deleting recording!"
+msgstr "Fehler beim endgÃ¼ltigen LÃ¶schen der Aufzeichnung!"
 
 msgid "Really cancel?"
 msgstr "Wirklich abbrechen?"
 
 msgid "no"
-msgstr "Nein"
+msgstr "nein"
 
 msgid "original"
-msgstr "Original"
+msgstr "original"
 
 msgid "per file system"
-msgstr "Pro Dateisystem"
+msgstr "pro Dateisystem"
 
 msgid "Show nr. of new recordings of a directory"
-msgstr "Anzahl der neuen Aufn. eines Ordners anzeigen"
+msgstr "Anzahl der neuen Aufz. eines Ordners anzeigen"
 
 msgid "Maximum number of recordings per directory"
-msgstr "Maximale Zahl der Aufnahmen pro Ordner"
+msgstr "Maximale Zahl der Aufzeichnungen pro Ordner"
 
 msgid "Items to show in recording list"
-msgstr "Anzuzeigende Elemente im Aufnahmen-Menü"
+msgstr "Anzuzeigende Elemente im Aufzeichnungen-MenÃ¼"
 
 msgid "Show alternative to new marker"
 msgstr "Alternative zu Neu-Marker anzeigen"
 
 msgid "Set menu category"
-msgstr "Menü-Kategorie setzen"
+msgstr "MenÃ¼-Kategorie setzen"
 
 msgid "Show free disk space"
 msgstr "Freien Speicherplatz anzeigen"
 
-msgid "Refreshrate of recordings list (s) (0 = off)"
-msgstr "Refreshrate der Aufnahmenliste (s) (0 = aus)"
+msgid "Refresh rate of recordings list (s)"
+msgstr "Aktualisierungsrate der Aufzeichnungsliste [s]"
 
 msgid "Hide main menu entry"
-msgstr "Hauptmenüeintrag ausblenden"
+msgstr "HauptmenÃ¼-Eintrag verbergen"
 
 msgid "Replace original recordings menu"
-msgstr "Originales Aufzeichnungsmenü ersetzen"
+msgstr "Originales Aufzeichnungen-MenÃ¼ ersetzen"
 
 msgid "Jump to last replayed recording"
-msgstr "Springe zur zuletzt abgespielten Aufnahme"
+msgstr "Zur zuletzt abgespielten Aufzeichnung springen"
 
 msgid "Call plugin after playback"
-msgstr "Nach Wiedergabe Plugin aufrufen"
+msgstr "Plugin nach Wiedergabe aufrufen"
 
 msgid "Use VDR's recording info menu"
-msgstr "VDRs Aufzeichnungs-Info-Menü benutzen"
+msgstr "Info-MenÃ¼ des VDR fÃ¼r Aufzeichnungen benutzen"
 
-msgid "Red button UNDELETE timeout (s)"
-msgstr ""
+msgid "Red button Restore timeout (s)"
+msgstr "Timeout fÃ¼r roten Wiederherstellen-Knopf [s]"
 
-msgid "Displayed first (UNDELETE or Commands)"
-msgstr "Wird zuerst angezeigt (UNDELETE oder Befehle)"
+msgid "Displayed first (Restore or Commands)"
+msgstr "Standardbelegung (Wiederherstellen oder Befehle)"
 
 msgid "Number of errors for error sign"
-msgstr "Anzahl Fehler für Fehler-Zeichen"
+msgstr "Anzahl Fehler fÃ¼r Fehlerindikator"
 
 msgid "--none--"
-msgstr "--leer--"
+msgstr "- leer -"
 
 msgid "Blank"
 msgstr "Leerzeichen"
 
 msgid "Date of Recording"
-msgstr "Datum der Aufnahme"
+msgstr "Datum der Aufzeichnung"
 
 msgid "Time of Recording"
-msgstr "Uhrzeit der Aufnahme"
+msgstr "Uhrzeit der Aufzeichnung"
 
 msgid "Date and Time of Recording"
-msgstr "Datum und Uhrzeit der Aufnahme"
+msgstr "Datum und Uhrzeit der Aufzeichnung"
 
 msgid "Length of Recording"
-msgstr "Dauer der Aufnahme"
+msgstr "Dauer der Aufzeichnung"
 
 msgid "Rating of Recording"
-msgstr "Bewertung der Aufnahme"
+msgstr "Bewertung der Aufzeichnung"
 
 msgid "Content of File"
 msgstr "Inhalt einer Datei"
 
 msgid "Content of File, then Result of a Command"
-msgstr "Inhalt einer Datei, sonst Rückgabewert eines Befehls"
+msgstr "Inhalt einer Datei, sonst RÃ¼ckgabewert eines Befehls"
 
 msgid "Recording Error"
-msgstr "Fehler in Aufnahme"
+msgstr "Fehler in der Aufzeichnung"
 
 msgid "left"
-msgstr "linksbündig"
+msgstr "linksbÃ¼ndig"
 
 msgid "center"
 msgstr "zentriert"
 
 msgid "right"
-msgstr "rechtsbündig"
+msgstr "rechtsbÃ¼ndig"
 
 msgid "Icon"
 msgstr "Symbol"

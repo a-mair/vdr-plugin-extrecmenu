@@ -1,32 +1,35 @@
 # ExtRecMenu plugin language source file.
 # Copyright (C) 2008 Martin Prochnow <nordlicht@martins-kabuff.de>
 # This file is distributed under the same license as the ExtRecMenu package.
-# VladimÌr B·rta <vladimir.barta@k2atmitec.cz>, 2006
+# Vladim√≠r B√°rta <vladimir.barta@k2atmitec.cz>, 2006
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: ExtRecMenu 1.2\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-03-16 11:52+0100\n"
+"POT-Creation-Date: 2026-01-27 16:58+0100\n"
 "PO-Revision-Date: 2011-02-15 21:20+0100\n"
 "Last-Translator: Milan Hrala <hrala.milan@gmail.com>\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-2\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Extended recordings menu"
-msgstr "RozπÌrenÈ menu nahr·vok"
+msgstr "Roz≈°√≠ren√© menu nahr√°vok"
+
+msgid "ExtRecMenuNG"
+msgstr ""
 
 msgid "Button$Cancel"
-msgstr "Zruπiª"
+msgstr "Zru≈°i≈•"
 
 msgid "Button$Copy"
 msgstr ""
 
 msgid "Button$Move"
-msgstr "Presun˙ª"
+msgstr "Presun√∫≈•"
 
 #, c-format
 msgid "Copy entire folder containing %d recordings?"
@@ -38,22 +41,22 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-msgid "To use the other options, exit the edit mode with \"OK\" first."
-msgstr ""
-
-msgid "Renaming options:"
-msgstr ""
-
 msgid "EPG T"
-msgstr ""
-
-msgid "(empty)"
 msgstr ""
 
 msgid "EPG S"
 msgstr ""
 
 msgid "EPG T+S"
+msgstr ""
+
+msgid "To use the other options, exit the edit mode with \"OK\" first."
+msgstr ""
+
+msgid "Renaming options:"
+msgstr ""
+
+msgid "(empty)"
 msgstr ""
 
 msgid "Rename"
@@ -108,83 +111,104 @@ msgid "Button$Details"
 msgstr "Podrobnosti"
 
 msgid "Button$Back"
-msgstr "Zp‰ª"
+msgstr "Zp√§≈•"
 
-msgid "Button$RECORDINGS"
+msgid "Button$Rercordings"
+msgstr ""
+
+msgid "Parental rating"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "h"
+msgstr ""
+
+msgid "cut"
+msgstr ""
+
+msgid "Frame Parameters"
 msgstr ""
 
 msgid "Path"
 msgstr "Cesta"
 
 msgid "Size"
-msgstr "Veµkosª"
-
-msgid "Frame Parameters"
-msgstr ""
+msgstr "Veƒækos≈•"
 
 msgid "Error while mounting DVD!"
-msgstr "Chyba bÏhem p¯ipojov·nÌ DVD!"
+msgstr "Chyba bƒõhem p≈ôipojov√°n√≠ DVD!"
 
 msgid "Error while mounting Archive-HDD!"
-msgstr "Chyba bÏhem p¯ipojov·nÌ HDD!"
+msgstr "Chyba bƒõhem p≈ôipojov√°n√≠ HDD!"
+
+msgid "Deleted in "
+msgstr ""
 
 msgid "Deleted Recordings"
 msgstr ""
 
-msgid "Button$Undelete"
+msgid "Button$Restore"
 msgstr ""
 
-msgid "Button$Destroy"
+msgid "Button$Purge"
 msgstr ""
 
 msgid "Button$Rename"
-msgstr "Premenovaª"
-
-msgid "Button$UNDELETE"
-msgstr ""
+msgstr "Premenova≈•"
 
 msgid "Button$Commands"
-msgstr "PrÌkazy"
+msgstr "Pr√≠kazy"
 
 #, c-format
 msgid "Please attach Archive-HDD %s"
-msgstr "Vloæte prosÌm HDD %s"
+msgstr "Vlo≈æte pros√≠m HDD %s"
 
 msgid "Recording not found on Archive-HDD!"
-msgstr "Nahr·vka nebola na HDD n·jden·!"
+msgstr "Nahr√°vka nebola na HDD n√°jden√°!"
 
 msgid "Error while linking [0-9]*.vdr!"
-msgstr "Chyba pri spojenÌ [0-9]*.vdr!"
+msgstr "Chyba pri spojen√≠ [0-9]*.vdr!"
 
 msgid "sudo or mount --bind / umount error (vfat system)"
-msgstr "sudo alebo mount --bind / umount zlyhal (VFAT-systÈm)"
+msgstr "sudo alebo mount --bind / umount zlyhal (VFAT-syst√©m)"
 
 msgid "Script 'hddarchive.sh' not found!"
-msgstr "Skript 'hddarchive.sh' nebol n·jden˝!"
+msgstr "Skript 'hddarchive.sh' nebol n√°jden√Ω!"
 
 #, c-format
 msgid "Please insert DVD %s"
-msgstr "Vloæte prosÌm DVD %s"
+msgstr "Vlo≈æte pros√≠m DVD %s"
 
 msgid "DVD plugin is not installed!"
-msgstr "Modul DVD nie je nainπtalovan˝!"
+msgstr "Modul DVD nie je nain≈°talovan√Ω!"
 
 msgid "No DVD in drive!"
 msgstr "V mechanike nie je DVD!"
 
 msgid "Recording not found on DVD!"
-msgstr "Nahr·vka nebola na DVD n·jden·!"
+msgstr "Nahr√°vka nebola na DVD n√°jden√°!"
 
 msgid "Script 'dvdarchive.sh' not found!"
-msgstr "Skript 'dvdarchive.sh' nebol n·jden˝!"
+msgstr "Skript 'dvdarchive.sh' nebol n√°jden√Ω!"
+
+msgid "Error while deleting recording!"
+msgstr ""
 
 msgid "Restore recording?"
 msgstr ""
 
-msgid "Error while removing recording!"
+msgid "Error while restoring recording!"
 msgstr ""
 
-msgid "Error while restoring recording!"
+msgid "Permanently delete recording?"
+msgstr ""
+
+msgid "Are you sure? This can't be undone!"
+msgstr ""
+
+msgid "Error while permanently deleting recording!"
 msgstr ""
 
 msgid "Really cancel?"
@@ -197,10 +221,10 @@ msgid "original"
 msgstr ""
 
 msgid "per file system"
-msgstr "pre kaæd˝ s˙borov˝ systÈm"
+msgstr "pre ka≈æd√Ω s√∫borov√Ω syst√©m"
 
 msgid "Show nr. of new recordings of a directory"
-msgstr "Zobrazovaª poËet nov˝ch nahr·vok v adres·ri"
+msgstr "Zobrazova≈• poƒçet nov√Ωch nahr√°vok v adres√°ri"
 
 msgid "Maximum number of recordings per directory"
 msgstr ""
@@ -209,36 +233,36 @@ msgid "Items to show in recording list"
 msgstr ""
 
 msgid "Show alternative to new marker"
-msgstr "Zobraziª alternatÌvu k nov˝m znaËk·m"
+msgstr "Zobrazi≈• alternat√≠vu k nov√Ωm znaƒçk√°m"
 
 msgid "Set menu category"
 msgstr ""
 
 msgid "Show free disk space"
-msgstr "Zobraziª volnÈ miesto"
+msgstr "Zobrazi≈• voln√© miesto"
 
-msgid "Refreshrate of recordings list (s) (0 = off)"
+msgid "Refresh rate of recordings list (s)"
 msgstr ""
 
 msgid "Hide main menu entry"
-msgstr "schovaª v hlavnom menu"
+msgstr "schova≈• v hlavnom menu"
 
 msgid "Replace original recordings menu"
-msgstr "Nahradiª origin·l menu nahr·vok"
+msgstr "Nahradi≈• origin√°l menu nahr√°vok"
 
 msgid "Jump to last replayed recording"
-msgstr "SkoËiª na posledn˝ prehr·van˝ z·znam"
+msgstr "Skoƒçi≈• na posledn√Ω prehr√°van√Ω z√°znam"
 
 msgid "Call plugin after playback"
-msgstr "vr·tiª sa po prehratÌ z·znamu do modulu"
+msgstr "vr√°ti≈• sa po prehrat√≠ z√°znamu do modulu"
 
 msgid "Use VDR's recording info menu"
-msgstr "PouæÌvaª info menu nahr·vok VDR"
+msgstr "Pou≈æ√≠va≈• info menu nahr√°vok VDR"
 
-msgid "Red button UNDELETE timeout (s)"
+msgid "Red button Restore timeout (s)"
 msgstr ""
 
-msgid "Displayed first (UNDELETE or Commands)"
+msgid "Displayed first (Restore or Commands)"
 msgstr ""
 
 msgid "Number of errors for error sign"
