@@ -220,7 +220,7 @@ myMenuSetup::myMenuSetup()
   fileSystemFreeMB[0] = tr("no");
   fileSystemFreeMB[1] = tr("original");
   fileSystemFreeMB[2] = tr("per file system");
-  buttonFirst[0]      = tr("Button$UNDELETE");
+  buttonFirst[0]      = tr("Button$Restore");
   buttonFirst[1]      = tr("Button$Commands");
   Set();
 }
@@ -231,11 +231,11 @@ void myMenuSetup::Set()
   Clear();
   Add(new cMenuEditBoolItem(tr("Show nr. of new recordings of a directory"),   &shownewrecs));
   Add(new cMenuEditStraItem(tr("Maximum number of recordings per directory"),  &recsperdir, 5, RecsPerDir_texts));
-  Add(SubMenuItem(tr("Items to show in recording list"),                       osUser1)); 
+  Add(SubMenuItem(tr("Items to show in recording list"),                       osUser1));
   Add(new cMenuEditBoolItem(tr("Show alternative to new marker"),              &patchnew));
   Add(new cMenuEditBoolItem(tr("Set menu category"),                           &setrecordingcat));
   Add(new cMenuEditStraItem(tr("Show free disk space"),                        &filesystemfreemb, 3, fileSystemFreeMB));
-  Add(new cMenuEditIntItem(tr("Refreshrate of recordings list (s) (0 = off)"), &recrefreshrate, 0, 10));
+  Add(new cMenuEditIntItem(tr("Refresh rate of recordings list (s)"),          &recrefreshrate, 0, 10, trVDR("off")));
   Add(new cMenuEditBoolItem(tr("Hide main menu entry"),                        &hidemainmenuentry));
 #ifdef MAINMENUHOOKSVERSNUM
   Add(new cMenuEditBoolItem(tr("Replace original recordings menu"),            &replaceorgrecmenu));
@@ -243,9 +243,9 @@ void myMenuSetup::Set()
   Add(new cMenuEditBoolItem(tr("Jump to last replayed recording"),             &golastreplayed));
   Add(new cMenuEditBoolItem(tr("Call plugin after playback"),                  &returntoplugin));
   Add(new cMenuEditBoolItem(tr("Use VDR's recording info menu"),               &usevdrsrecinfomenu));
-  Add(new cMenuEditIntItem(tr("Red button UNDELETE timeout (s)"),              &undeletetimeout, 0, 10, trVDR("off")));
+  Add(new cMenuEditIntItem(tr("Red button Restore timeout (s)"),               &undeletetimeout, 0, 10, trVDR("off")));
   if (undeletetimeout)
-     Add(new cMenuEditStraItem(tr("Displayed first (UNDELETE or Commands)"),   &buttonfirst, 2, buttonFirst));
+     Add(new cMenuEditStraItem(tr("Displayed first (Restore or Commands)"),    &buttonfirst, 2, buttonFirst));
 #if (APIVERSNUM >= 20505)
   Add(new cMenuEditIntItem(tr("Number of errors for error sign"),              &errorcount, 1, 100));
 #endif
@@ -265,11 +265,11 @@ void myMenuSetup::Store()
   for (int i = 0; i < MAX_RECLIST_COLUMNS; i++) {
      if (asprintf(&tmp, "type=%d,name=%s,width=%d,align=%d,op1=%s,op2=%s",
                       reclistcolumn[i].Type,
-                      reclistcolumn[i].Name && (reclistcolumn[i].Type == COLTYPE_FILE || reclistcolumn[i].Type == COLTYPE_FILETHENCOMMAND) ? reclistcolumn[i].Name : "",
+                      reclistcolumn[i].Name[0] && (reclistcolumn[i].Type == COLTYPE_FILE || reclistcolumn[i].Type == COLTYPE_FILETHENCOMMAND) ? reclistcolumn[i].Name : "",
                       reclistcolumn[i].Width,
                       reclistcolumn[i].Align,
-                      reclistcolumn[i].Op1 && (reclistcolumn[i].Type == COLTYPE_FILE || reclistcolumn[i].Type == COLTYPE_FILETHENCOMMAND) ? reclistcolumn[i].Op1 : "",
-                      reclistcolumn[i].Op2 && reclistcolumn[i].Type == COLTYPE_FILETHENCOMMAND ? reclistcolumn[i].Op2 : "") != -1) {
+                      reclistcolumn[i].Op1[0] && (reclistcolumn[i].Type == COLTYPE_FILE || reclistcolumn[i].Type == COLTYPE_FILETHENCOMMAND) ? reclistcolumn[i].Op1 : "",
+                      reclistcolumn[i].Op2[0] && reclistcolumn[i].Type == COLTYPE_FILETHENCOMMAND ? reclistcolumn[i].Op2 : "") != -1) {
         mysetup.RecListColumn[i].Type         = reclistcolumn[i].Type;
         STRN0CPY(mysetup.RecListColumn[i].Name, reclistcolumn[i].Name);
         mysetup.RecListColumn[i].Width        = reclistcolumn[i].Width;
