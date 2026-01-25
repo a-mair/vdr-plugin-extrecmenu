@@ -16,7 +16,7 @@
 
 using namespace std;
 
-static const char *VERSION        = "2.0.14";
+static const char *VERSION        = "2.0.15";
 static const char *DESCRIPTION    = trNOOP("Extended recordings menu");
 static const char *MAINMENUENTRY  = trNOOP("ExtRecMenuNG");
 
