@@ -70,8 +70,9 @@ private:
   char start_name[NAME_MAX];
   int name_preselect = 0; // default: 'Manual'
   int old_name_preselect = 0;
-  int name_0_percent = false;
-  bool old_name_0_percent = false;
+  int name_0_cut_mark = false;
+  bool old_name_0_cut_mark = false;
+  char cut_mark = '%';
   const char *description;
   bool description_clear = false;
   bool InfoModified = false;

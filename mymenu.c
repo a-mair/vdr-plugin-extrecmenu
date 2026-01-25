@@ -626,11 +626,14 @@ myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTo
         }
      description = info->Description();
   }
-  old_name_0_percent = name_0_percent = (name[0] == '%');
+#ifdef ALTERNATE_CUT_MARK
+  cut_mark = name[0] == '@' ? '@' : '%';
+#endif
+  old_name_0_cut_mark = name_0_cut_mark = (name[0] == cut_mark);
   menuRename[0] = tr("Manual");
-  menuRename[1] = "EPG T";
-  menuRename[2] = "EPG S";
-  menuRename[3] = "EPG T+S";
+  menuRename[1] = tr("EPG T");
+  menuRename[2] = tr("EPG S");
+  menuRename[3] = tr("EPG T+S");
   priority = recording->Priority();
   lifetime = recording->Lifetime();
   whatTodoRec = WhatTodoRec;
@@ -676,8 +679,8 @@ void myMenuRecordingEdit::Set(void)
      Add(new cOsdItem(cString::sprintf("%s:\t%s", tr("EPG T+S"), isempty(title_shorttext) ? tr("(empty)") : title_shorttext), osUnknown, false));
      Add(p = new cMenuEditStraItem(tr("Rename"), &name_preselect, 4, menuRename));
      p->SetSelectable(!recordingIsInUse);
-     name_0_percent = (name[0] == '%');
-     Add(p = new cMenuEditBoolItem(tr("Add %"), &name_0_percent));
+     name_0_cut_mark = (name[0] == cut_mark);
+     Add(p = new cMenuEditBoolItem(tr("Add %"), &name_0_cut_mark));
      p->SetSelectable(!recordingIsInUse);
      }
   if (doAll || doRest) {
@@ -826,8 +829,8 @@ eOSState myMenuRecordingEdit::SetName(void)
 {
   char PresetName[NAME_MAX] = ""; //default
   int offset = 0;
-  if (name_preselect == 0 && (name[0] == '%')) {
-     if (name_0_percent == false) {
+  if (name_preselect == 0 && (name[0] == cut_mark)) {
+     if (name_0_cut_mark == false) {
         strshift(name, 1);
         if (!*name) {
            *name = ' '; // name must not be empty!
@@ -835,10 +838,10 @@ eOSState myMenuRecordingEdit::SetName(void)
            }
         }
      }
-  else if (name_preselect != 0 || (name[0] != '%')) {
-     if (name_0_percent == true) {
-        PresetName[0] = '%';
-        PresetName[1] = '0';
+  else if (name_preselect != 0 || (name[0] != cut_mark)) {
+     if (name_0_cut_mark == true) {
+        PresetName[0] = cut_mark;
+        PresetName[1] = 0;
         offset = 1;
         }
      switch (name_preselect) {
@@ -1020,15 +1023,15 @@ eOSState myMenuRecordingEdit::ProcessKey(eKeys Key)
         return osBack; // the recording has vanished, so close this menu
      }
   eOSState state = cOsdMenu::ProcessKey(Key);
-  if (Key != kNone && (strcmp(old_name, name) || name_0_percent != old_name_0_percent || name_preselect != old_name_preselect)) {
+  if (Key != kNone && (strcmp(old_name, name) || name_0_cut_mark != old_name_0_cut_mark || name_preselect != old_name_preselect)) {
      if (strcmp(old_name, name)) {
-        name_0_percent = (name[0] == '%');
+        name_0_cut_mark = (name[0] == cut_mark);
         }
      if (name_preselect != old_name_preselect && name_preselect == 0)
         strn0cpy(name, start_name, sizeof(start_name));
      SetName();
      strn0cpy(old_name, name, sizeof(name));
-     old_name_0_percent = name_0_percent;
+     old_name_0_cut_mark = name_0_cut_mark;
      old_name_preselect = name_preselect;
      }
   if (state == osUnknown) {
