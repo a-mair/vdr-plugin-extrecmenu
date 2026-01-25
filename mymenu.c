@@ -1071,8 +1071,12 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
   originalFileName = recording->FileName();
   withButtons = WithButtons;
   deletedRecording = DeletedRecording;
-  if (withButtons)
-    SetHelp(trVDR("Button$Play"), trVDR("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
+  if (withButtons) {
+     if (deletedRecording)
+        SetHelp(NULL, NULL, tr("Button$Details"), tr("Button$Back"));
+     else
+        SetHelp(trVDR("Button$Play"), trVDR("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
+     }
   else
     SetHelp(tr("Button$RECORDINGS"), NULL, NULL, tr("Button$Back"));
 }
