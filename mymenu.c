@@ -1098,17 +1098,20 @@ bool myMenuRecording::RefreshRecording(void)
   if (const cRecordings *Recordings = deletedRecording ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey)
                                                        : cRecordings::GetRecordingsRead(recordingsStateKey)) {
      if ((recording = Recordings->GetByName(originalFileName)) != NULL) {
-        if (!mysetup.UseVDRsRecInfoMenu)
+        if (mysetup.UseVDRsRecInfoMenu) {
+           Display();
            recordingsStateKey.Remove();
-        Display();
+           }
+        else {
+           recordingsStateKey.Remove();
+           Display();
+           }
         }
      else {
         recordingsStateKey.Remove();
         Skins.Message(mtWarning, trVDR("Recording vanished!"));
         return false;
         }
-     if (mysetup.UseVDRsRecInfoMenu)
-        recordingsStateKey.Remove();
      }
   return true;
 }
