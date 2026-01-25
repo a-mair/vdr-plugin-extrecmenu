@@ -599,7 +599,7 @@ eOSState myMenuPathEdit::ProcessKey(eKeys Key)
 // --- myMenuRecordingEdit ----------------------------------------------------
 
 myMenuRecordingEdit::myMenuRecordingEdit(const cRecording *Recording, int WhatTodoRec)
-:cOsdMenu("", 12)
+:cOsdMenu("", 15)
 {
   SetMenuCategory(mcRecordingEdit);
   recording = Recording;
@@ -1078,7 +1078,19 @@ myMenuRecording::myMenuRecording(const cRecording *Recording, bool WithButtons, 
         SetHelp(trVDR("Button$Play"), trVDR("Button$Rewind"), tr("Button$Details"), tr("Button$Back"));
      }
   else
-    SetHelp(tr("Button$RECORDINGS"), NULL, NULL, tr("Button$Back"));
+     SetHelp(tr("Button$Rercordings"), NULL, NULL, tr("Button$Back"));
+#if APIVERSNUM >= 30010
+  if (recording->Deleted()) {
+     int t = recording->Deleted() + Setup.DeleteRetention * SECSINDAY - time(NULL);
+     cString buffer;
+     // Note how '2 * ...' is used to avoid the plural/singular problem ;-).
+     if      (t > 2 * SECSINDAY) buffer = cString::sprintf(trVDR("Deleted recording (%d days left)"),    int(t / SECSINDAY));
+     else if (t > 2 *      3600) buffer = cString::sprintf(trVDR("Deleted recording (%d hours left)"),   int(t / 3600));
+     else if (t > 2 *        60) buffer = cString::sprintf(trVDR("Deleted recording (%d minutes left)"), int(t / 60));
+     else                        buffer = cString::sprintf(trVDR("Deleted recording (expired)"));
+     SetTitle(*buffer);
+     }
+#endif
 }
 
 bool myMenuRecording::RefreshRecording(void)
