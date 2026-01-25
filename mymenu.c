@@ -22,9 +22,9 @@
 #include "mysetup.h"
 #include "mytools.h"
 
-#define DISKSPACECHEK     5 // seconds between disk space checks
-#define RECEXT       ".rec"
-#define DELEXT       ".del"
+#define DISKSPACECHECK   5 // seconds between disk space checks
+#define RECEXT           ".rec"
+#define DELEXT           ".del"
 
 #define osUserRecRenamed osUser1
 #define osUserRecMoved   osUser2
@@ -33,7 +33,7 @@
 #define osUserRecCopied  osUser5
 #define osUserBraked     osUser6
 
-int Ebene = 0;
+int Level = 0;
 
 using namespace std;
 
@@ -1651,8 +1651,8 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   hascutter = false;
   hasmovecopy = false;
   counter = 0;
-  Ebene++;
-  ebene = Ebene;
+  Level++;
+  ebene = Level;
 
   Display(); // this keeps the higher level menus from showing up briefly when pressing 'Back' during replay
 
@@ -1719,12 +1719,12 @@ myMenuRecordings::~myMenuRecordings()
         SetRecording(ri->Recording()->FileName());
      } */
   free(base);
-  Ebene--;
+  Level--;
 }
 
 int myMenuRecordings::FreeMB()
 {
-  if (lastFreeMB <= 0 || (time(NULL) - lastDiskSpaceCheck) > DISKSPACECHEK) {
+  if (lastFreeMB <= 0 || (time(NULL) - lastDiskSpaceCheck) > DISKSPACECHECK) {
      int freediskspace = 0;
      if (mysetup.FileSystemFreeMB == 2) {
         string path = cVideoDirectory::Name();
@@ -1941,7 +1941,7 @@ void myMenuRecordings::SetHelpKeys(void)
 // create the menu list
 void myMenuRecordings::Set(bool Refresh)
 {
-  if ((ebene == Ebene) && delRecMenu ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) {
+  if ((ebene == Level) && delRecMenu ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
      const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
      cRecordings *Recordings = delRecMenu ? cRecordings::GetDeletedRecordingsWrite(recordingsStateKey) : cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
