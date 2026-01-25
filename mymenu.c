@@ -17,6 +17,7 @@
 #include <vdr/menu.h>
 #include <vdr/menuitems.h>
 #include <vdr/recording.h>
+#include <vdr/tools.h>
 #include "myreplaycontrol.h"
 #include "mymenu.h"
 #include "mysetup.h"
@@ -1149,57 +1150,86 @@ void myMenuRecording::Display(void)
            }
         text << "\n\n";
         if (Info->Description())
-           text << Info->Description() << "\n\n";
+           text << Info->Description() << "\n";
         }
 
-    string recname = recording->Name();
-    string::size_type i = recname.rfind('~');
-    if (i != string::npos)
-       text << trVDR("Name") << ": " << recname.substr(i + 1, recname.length()) << "\n"
-            << tr("Path") << ": " << recname.substr(0, i) << "\n";
-    else
-       text << trVDR("Name") << ": " << recname << "\n";
+      text << std::endl;
 
-    if (Info->ChannelName() && (strlen(Info->ChannelName()) > 0)) {
-        // take use of ChannelName provided by 'info'
-        text << trVDR("Channel") << ": " << Info->ChannelName() << "\n";
-    } else {
-        // fallback: lookup ChannelName by ChannelID in active channels
-	{
-        LOCK_CHANNELS_READ;
-        if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)Info)->ChannelID()))
-           text << trVDR("Channel") << ": " << *ChannelString(channel, 0) << "\n";
-	}
-    }
+      if (Info->GetEvent()->ParentalRating())
+         text << tr("Parental rating") << ": " << (const char*)Info->GetEvent()->GetParentalRatingString() << "\n\n";
 
-    int recmb = DirSizeMB(recording->FileName());
-    if (recmb < 0)
-       recmb = 0;
-    if (recmb > 1023)
-       text << tr("Size") << ": " << setprecision(3) << recmb / 1024.0 << " GB\n";
-    else
-       text << tr("Size") << ": " << recmb << " MB\n";
+      if (Info->ChannelName() && (strlen(Info->ChannelName()) > 0)) {
+         // take use of ChannelName provided by 'info'
+         text << trVDR("Channel") << ": " << Info->ChannelName() << "\n";
+      } else {
+         // fallback: lookup ChannelName by ChannelID in active channels
+	      {
+         LOCK_CHANNELS_READ;
+         if (const cChannel *channel = Channels->GetByChannelID(((cRecordingInfo*)Info)->ChannelID()))
+            text << trVDR("Channel") << ": " << *ChannelString(channel, 0) << "\n";
+	      }
+      }
 
-    int prio = recording->Priority();
-    int lft = recording->Lifetime();
-    text << trVDR("Priority") << ": " << prio << "\n";
-    text << trVDR("Lifetime") << ": " << lft << "\n";
+      int totalSeconds = recording->LengthInSeconds();
+      if (totalSeconds >= 0) {
+         int hours = totalSeconds / 3600;
+         int minutes = (totalSeconds % 3600) / 60;
+         int seconds = totalSeconds % 60;
+         text << tr("Length") << ": " <<  *cString::sprintf("%d:%02d:%02d %s", hours, minutes, seconds, tr("h"));
+#if (APIVERSNUM >= 20608)
+         totalSeconds = recording->LengthInSecondsAfterEdit();
+         if (totalSeconds >= 0) {
+            hours = totalSeconds / 3600;
+            minutes = (totalSeconds % 3600) / 60;
+            seconds = totalSeconds % 60;
+            text << " (" << tr("cut") << ": " <<  *cString::sprintf("%d:%02d:%02d %s", hours, minutes, seconds, tr("h"));
+            }
+#endif
+         text << std::endl;
+         }
 
-#if (APIVERSNUM >= 20506)
-    text << trVDR("errors") << ": " << Info->Errors() << "\n";
+      int prio = recording->Priority();
+      int lft = recording->Lifetime();
+      text << trVDR("Priority") << ": " << prio << "\n";
+      text << trVDR("Lifetime") << ": " << lft << "\n";
+
+#if (APIVERSNUM >= 20505)
+      text << std::endl;
 #endif
 
 #if (APIVERSNUM >= 20605)
-    // Draw video format
-    if (!isempty(Info->FrameParams())) {
-       text << std::endl << tr("Frame Parameters") << ": " << *Info->FrameParams();
-    }
+      // Draw video format
+      if (!isempty(Info->FrameParams())) {
+         text << tr("Frame Parameters") << ": " << *Info->FrameParams() << std::endl;
+         }
+#endif
+#if (APIVERSNUM >= 20505)
+      text << trVDR("errors") << ": " << Info->Errors() << "\n";
 #endif
 
-    const char *temp = strdup(*cString::sprintf("%s", text.str().c_str()));
-    DisplayMenu()->SetText(temp, false);
-    cStatus::MsgOsdTextItem(text.str().c_str());
-    }
+      text << std::endl;
+
+      string recname = recording->Name();
+      string::size_type i = recname.rfind('~');
+      if (i != string::npos) {
+         text << tr("Path") << ": " << recname.substr(0, i) << "\n";
+         text << trVDR("Name") << ": " << recname.substr(i + 1, recname.length()) << "\n";
+         }
+      else
+         text << trVDR("Name") << ": " << recname << "\n";
+
+      int recmb = recording->FileSizeMB();
+      if (recmb >= 0) {
+         if (recmb < 1024)
+            text << tr("Size") << ": " << recmb << " MB\n";
+         else
+            text << tr("Size") << ": " << setprecision(3) << recmb / 1024.0 << " GB\n";
+         }
+
+      const char *temp = strdup(*cString::sprintf("%s", text.str().c_str()));
+      DisplayMenu()->SetText(temp, false);
+      cStatus::MsgOsdTextItem(text.str().c_str());
+  }
 }
 
 eOSState myMenuRecording::ProcessKey(eKeys Key)
@@ -1802,22 +1832,24 @@ void myMenuRecordings::Title()
      double MBperMinute = Recordings->MBperMinute();
      minutes = int(double(freemb) / (MBperMinute > 0 ? MBperMinute : MB_PER_MINUTE));
      }
-     SetTitle(cString::sprintf("%s%s%s (%i:%02i %s)",
+     SetTitle(cString::sprintf("%s%s%s%s (%i:%02i %s)",
                                hasmovecopy ? Icons::MovingRecording()
                                            : hascutter ? Icons::Scissor()
                                                        : "",
                                (hasmovecopy || hascutter) ? " " : "",
+                               base && delRecMenu ? tr("Deleted in ") : "",
                                base ? base
                                     : delRecMenu ? tr("Deleted Recordings")
                                                  : trVDR("Recordings"),
                                minutes/60, minutes%60, trVDR("free")));
      }
   else
-     SetTitle(cString::sprintf("%s%s%s",
+     SetTitle(cString::sprintf("%s%s%s%s",
                                hasmovecopy ? Icons::MovingRecording()
                                            : hascutter ? Icons::Scissor()
                                                        : "",
                                (hasmovecopy || hascutter) ? " " : "",
+                               base && delRecMenu ? tr("Deleted in ") : "",
                                base ? base
                                     : delRecMenu ? tr("Deleted Recordings")
                                                  : trVDR("Recordings")));
