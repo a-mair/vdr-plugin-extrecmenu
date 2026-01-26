@@ -181,11 +181,17 @@ msgstr "Skript 'dvdarchive.sh' wurde nicht gefunden!"
 msgid "Restore recording?"
 msgstr "Aufnahme wiederherstellen?"
 
-msgid "Error while removing recording!"
-msgstr "Fehler beim L�schen der Aufnahme!"
-
 msgid "Error while restoring recording!"
 msgstr "Fehler bei der Wiederherstellung der Aufnahme!"
+
+msgid "Permanently delete recording?"
+msgstr "Aufzeichnung endgültig löschen?"
+
+msgid "Are you sure? This can't be undone!"
+msgstr "Sind Sie sicher? Das lässt sich nicht rückgängig machen!"
+
+msgid "Error while removing recording!"
+msgstr "Fehler beim Löschen der Aufzeichnung!"
 
 msgid "Really cancel?"
 msgstr "Wirklich abbrechen?"

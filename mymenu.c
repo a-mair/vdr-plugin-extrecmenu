@@ -38,6 +38,7 @@ int Level = 0;
 
 using namespace std;
 
+#if APIVERSNUM < 30010
 static bool UndeleteRecording(const cRecording *Recording)
 {
   bool result = true;
@@ -66,6 +67,7 @@ static bool UndeleteRecording(const cRecording *Recording)
      }
   return result;
 }
+#endif
 
 // --- myMenuFolderItem ------------------------------------------------------
 
@@ -2341,7 +2343,6 @@ eOSState myMenuRecordings::Delete(void)
            ForceFreeMbUpdate();
            StateKey.Remove();
            recordingsStateKey.Remove();
-        // SetDeleted(Recording->FileName());
            Display();
            if (!Count())
               return osUserRecEmpty;
@@ -2362,66 +2363,71 @@ eOSState myMenuRecordings::Restore(void)
 {
   if (HasSubMenu() || Count() == 0)
      return osContinue;
-  if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
-     if (ri->IsDirectory())
-        return osContinue;
-     else { 
-        if (Interface->Confirm(tr("Restore recording?"))) {
-           cRecording *recording = ((cRecording *)ri->Recording());
-           if (recording) {
-              if (UndeleteRecording(recording)) {
-                 cOsdMenu::Del(Current());
-                 if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
-                    DeletedRecordings->Del(recording);
-                    recordingsStateKey.Remove(true);
-                    }
-                 else
-                    Skins.Message(mtError, tr("Error while removing recording!"));
-                 Display();
-                 if (!Count())
-                    return osUserRecEmpty;
-                 return osUserRecRemoved;
-                 }
-              else
-                 Skins.Message(mtError, tr("Error while restoring recording!"));
-              }
-           } 
+
+  myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current());
+  if (!ri || ri->IsDirectory())
+     return osContinue;
+
+  if (Interface->Confirm(tr("Restore recording?"))) {
+     if (cRecording *Recording = ((cRecording *)ri->Recording())) {
+        cStateKey StateKey;
+        cRecordings *Recordings = cRecordings::GetRecordingsWrite(StateKey);
+        cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey);
+#if APIVERSNUM >= 30010
+        if (Recording->Undelete()) {
+#else
+        if (UndeleteRecording(Recording)) {
+#endif
+           DeletedRecordings->Del(Recording, false);
+           Recordings->Add(Recording);
+           cOsdMenu::Del(Current());
+           SetHelpKeys();
+           cVideoDiskUsage::ForceCheck();
+           StateKey.Remove();
+           recordingsStateKey.Remove();
+           SetRecording(Recording->FileName());
+           Display();
+           if (!Count())
+              return osUserRecEmpty;
+           return osUserRecRemoved;
+           }
+        else
+           Skins.Message(mtError, tr("Error while restoring recording!"));
         }
      }
   return osContinue;
-} 
+}
 
 // purge (erase) a deleted recording
 eOSState myMenuRecordings::Purge(void)
 {
   if (HasSubMenu() || Count() == 0)
      return osContinue;
+
   if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
-     if (ri->IsDirectory())
+     if (!ri || ri->IsDirectory())
         return osContinue;
-     else {
-        if (Interface->Confirm(trVDR("Delete recording?"))) {
-           cRecording *recording = ((cRecording *)ri->Recording());
-           if (recording) {
-              if (recording->Remove()) {
-                 cOsdMenu::Del(Current());
-                 if (cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey)) { // write access is necessary for sorting!
-                    DeletedRecordings->Del(recording);
-                    recordingsStateKey.Remove(true);
-                    }
-                 else
-                    Skins.Message(mtError, tr("Error while removing recording!"));
-                 Display();
-                 if (!Count())
-                    return osUserRecEmpty;
-                 return osUserRecRemoved;
-                 }
-              else
-                 Skins.Message(mtError, tr("Error while removing recording!"));
+
+     if (Interface->Confirm(tr("Permanently delete recording?")) && Interface->Confirm(tr("Are you sure? This can't be undone!"))) {
+        if (cRecording *recording = ((cRecording *)ri->Recording())) {
+           cRecordings *DeletedRecordings = cRecordings::GetDeletedRecordingsWrite(recordingsStateKey);
+           if (recording->Remove()) {
+              DeletedRecordings->Del(recording);
+              cOsdMenu::Del(Current());
+              SetHelpKeys();
+              cVideoDiskUsage::ForceCheck();
+              recordingsStateKey.Remove(true);
+              Display();
+              if (!Count())
+                 return osUserRecEmpty;
+              return osUserRecRemoved;
               }
+           else
+              Skins.Message(mtError, tr("Error while permanently deleting recording!"));
            }
         }
      }
+  SetHelpKeys();
   return osContinue;
 }
 
