@@ -1655,6 +1655,7 @@ time_t myMenuRecordings::lastDiskSpaceCheck = 0;
 int myMenuRecordings::lastFreeMB = -1;
 cString myMenuRecordings::path;
 cString myMenuRecordings::fileName;
+cString myMenuRecordings::deletedName;
 
 myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenus, const cRecordingFilter *Filter, bool DelRecMenu)
 :cOsdMenu("")
@@ -1748,7 +1749,7 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
   Set();
   if (Current() < 0)
      SetCurrent(First());
-  else if ((mysetup.GoLastReplayed || mysetup.ReturnToRec) && (myReplayControl::LastReplayed() || *path || *fileName)) {
+  else if ((mysetup.GoLastReplayed || mysetup.ReturnToRec) && (myReplayControl::LastReplayed() || *path || (delRecMenu ? *deletedName : *fileName))) {
      if (!*path || Level < strcountchr(path, FOLDERDELIMCHAR)) {
         if (Open(true))
            return;
@@ -1761,10 +1762,13 @@ myMenuRecordings::myMenuRecordings(const char *Base, int Level, bool OpenSubMenu
 
 myMenuRecordings::~myMenuRecordings()
 {
-/*  if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
+  if (myMenuRecordingItem *ri = (myMenuRecordingItem *)Get(Current())) {
      if (!ri->IsDirectory())
-        SetRecording(ri->Recording()->FileName());
-     } */
+       if (delRecMenu)
+           SetDeleted(ri->Recording()->FileName());
+        else
+           SetRecording(ri->Recording()->FileName());
+     }
   free(base);
   Level--;
 }
@@ -1992,14 +1996,22 @@ void myMenuRecordings::Set(bool Refresh)
 {
   if ((ebene == Level) && delRecMenu ? cRecordings::GetDeletedRecordingsRead(recordingsStateKey) : cRecordings::GetRecordingsRead(recordingsStateKey)) {
      recordingsStateKey.Remove();
-     const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
+//     const char *CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
      cRecordings *Recordings = delRecMenu ? cRecordings::GetDeletedRecordingsWrite(recordingsStateKey) : cRecordings::GetRecordingsWrite(recordingsStateKey); // write access is necessary for sorting!
+     const char *CurrentRecording = NULL;
+     myMenuRecordingItem *CurrentItem = NULL;
      myMenuRecordingItem *LastItem = NULL;
      hascutter = false;
      hasmovecopy = false;
      fsid = 0;
      if (myMenuRecordingItem *ri = (myMenuRecordingItem*)Get(Current()))
         CurrentRecording = ri->Recording()->FileName();
+     if (!CurrentRecording) {
+        if (delRecMenu)
+           CurrentRecording = *deletedName;
+        else
+           CurrentRecording = *fileName ? *fileName : myReplayControl::LastReplayed();
+        }
      int current = Current();
      Clear();
      GetRecordingsSortMode(DirectoryName());
@@ -2050,10 +2062,10 @@ void myMenuRecordings::Set(bool Refresh)
                  }
               if (*path) {
                  if (strcmp(path, Recording->Folder()) == 0)
-                    SetCurrent(LastDir ? LastDir : LastItem);
+                    CurrentItem = (LastDir ? LastDir : LastItem);
                  }
               else if (CurrentRecording && strcmp(CurrentRecording, Recording->FileName()) == 0) {
-                 SetCurrent(LastDir ? LastDir : LastItem);
+                 CurrentItem = (LastDir ? LastDir : LastItem);
 #if APIVERSNUM >= 20402
                  cMutexLock mutexLock;
                  if (Item && !Item->IsDirectory() && (Item->IsDVD() || Item->IsHDD()) && !cControl::Control(mutexLock))
@@ -2067,6 +2079,7 @@ void myMenuRecordings::Set(bool Refresh)
               LastDir->IncrementCounter(Recording->IsNew());
            }
         }
+     SetCurrent(CurrentItem);
      if (Current() < 0)
         SetCurrent(Get(current)); // last resort, in case the recording was deleted
      SetMenuSortMode(RecordingsSortMode == rsmName ? msmName : msmTime);
@@ -2078,6 +2091,11 @@ void myMenuRecordings::Set(bool Refresh)
         Display();
         }
      }
+}
+
+void myMenuRecordings::SetDeleted(const char *FileName)
+{
+  deletedName = FileName;
 }
 
 void myMenuRecordings::SetRecording(const char *FileName)
@@ -2338,6 +2356,7 @@ eOSState myMenuRecordings::Delete(void)
            ForceFreeMbUpdate();
            StateKey.Remove();
            recordingsStateKey.Remove();
+           SetDeleted(Recording->FileName());
            Display();
            if (!Count())
               return osUserRecEmpty;

@@ -172,6 +172,7 @@ class myMenuRecordings : public cOsdMenu
   const cRecordingFilter *filter;
   static cString path;
   static cString fileName;
+  static cString deletedName;
   char *base;
   int level;
   int counter;
@@ -208,13 +209,13 @@ class myMenuRecordings : public cOsdMenu
   eOSState ChangeSorting(void);
   eOSState state;
   int FreeMB();
+  void SetDeleted(const char *FileName);
  protected:
   cString DirectoryName(void);
  public:
   myMenuRecordings(const char *Base = NULL, int Level = 0, bool OpenSubMenus = false, const cRecordingFilter *Filter = NULL, bool DelRecMenu = false);
   ~myMenuRecordings();
   virtual eOSState ProcessKey(eKeys Key);
-  static void SetPath(const char *Path);
   static void SetRecording(const char *FileName);
 #ifdef USE_GRAPHTFT
   virtual const char* MenuKind() {return"MenuExtRecordings";}
