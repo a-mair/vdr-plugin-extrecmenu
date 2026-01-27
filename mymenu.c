@@ -2080,11 +2080,6 @@ void myMenuRecordings::Set(bool Refresh)
      }
 }
 
-void myMenuRecordings::SetPath(const char *Path)
-{
-  path = Path;
-}
-
 void myMenuRecordings::SetRecording(const char *FileName)
 {
   fileName = FileName;
