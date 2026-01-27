@@ -17,8 +17,8 @@
 using namespace std;
 
 static const char *VERSION        = "2.0.14";
-static const char *DESCRIPTION    = tr("Extended recordings menu");
-static const char *MAINMENUENTRY  = "ExtRecMenuNG";
+static const char *DESCRIPTION    = trNOOP("Extended recordings menu");
+static const char *MAINMENUENTRY  = trNOOP("ExtRecMenuNG");
 
 // --- cPluginExtrecmenu ------------------------------------------------------
 class cPluginExtrecmenung:public cPlugin
@@ -26,23 +26,23 @@ class cPluginExtrecmenung:public cPlugin
   private:
   public:
     cPluginExtrecmenung(void);
-    virtual ~cPluginExtrecmenung();
-    virtual const char *Version(void){return VERSION;}
-    virtual const char *Description(void){return tr(DESCRIPTION);}
-    virtual const char *CommandLineHelp(void);
-    virtual bool ProcessArgs(int argc,char *argv[]);
-    virtual bool Initialize(void);
-    virtual bool Start(void);
-    virtual void Stop(void);
-    virtual void Housekeeping(void);
-    virtual cString Active(void);
-    virtual const char *MainMenuEntry(void){return mysetup.HideMainMenuEntry ? NULL : MAINMENUENTRY;}
-    virtual cOsdObject *MainMenuAction(void);
-    virtual cMenuSetupPage *SetupMenu(void);
-    virtual bool SetupParse(const char *Name,const char *Value);
-    virtual bool Service(const char *Id,void *Data = NULL);
-    virtual const char **SVDRPHelpPages(void);
-    virtual cString SVDRPCommand(const char *Command, const char *Option, int &ReplyCode);
+    virtual ~cPluginExtrecmenung() override;
+    virtual const char *Version(void) override { return VERSION; }
+    virtual const char *Description(void) override { return tr(DESCRIPTION); }
+    virtual const char *CommandLineHelp(void) override;
+    virtual bool ProcessArgs(int argc,char *argv[]) override;
+    virtual bool Initialize(void) override;
+    virtual bool Start(void) override;
+    virtual void Stop(void) override;
+    virtual void Housekeeping(void) override;
+    virtual cString Active(void) override;
+    virtual const char *MainMenuEntry(void) override { return mysetup.HideMainMenuEntry ? NULL : tr(MAINMENUENTRY); }
+    virtual cOsdObject *MainMenuAction(void) override;
+    virtual cMenuSetupPage *SetupMenu(void) override;
+    virtual bool SetupParse(const char *Name,const char *Value) override;
+    virtual bool Service(const char *Id,void *Data = NULL) override;
+    virtual const char **SVDRPHelpPages(void) override;
+    virtual cString SVDRPCommand(const char *Command, const char *Option, int &ReplyCode) override;
 };
 
 cPluginExtrecmenung::cPluginExtrecmenung(void)
