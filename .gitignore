@@ -1,0 +1,26 @@
+# directories
+/.settings/
+
+# supplemental files
+.cproject
+.dependencies
+.project
+.vscode
+apply-patches.sh
+vdr-buttons.txt
+*~
+*.bak
+*.code-workspace
+*.new
+*.old
+*.orig
+*.rej
+*.sav
+*.tmp
+
+# compilation results
+*.a
+*.mo
+*.o
+*.pot
+*.so
